@@ -31,14 +31,15 @@ your own risk.
  *
  */
 
-#include <linux/mm.h>
 #include <linux/config.h>
+#include <linux/mm.h>
 #include <linux/pci.h>
 #include <linux/elf.h>
 #include <linux/kernel_stat.h>
 
 #include <asm/hwrpb.h>
 #include <asm/pgtable.h>
+#include <asm/core_pyxis.h>
 
 #include "milo.h"
 #include "impure.h"
@@ -50,10 +51,12 @@ your own risk.
  * the floppy to a known state before anything else happens
  */
 
-#if defined(CONFIG_BLK_DEV_FD) && !defined(CONFIG_ALPHA_NONAME) && \
- 	!defined(CONFIG_ALPHA_AVANTI) 	&& !defined(CONFIG_ALPHA_SX164)
+#ifdef CONFIG_BLK_DEV_FD
+#if !defined(MINI_ALPHA_NONAME) && !defined(MINI_ALPHA_AVANTI) 	\
+	&& !defined(MINI_ALPHA_SX164)
 #define FLOPPY_HACK
 #include "floppy.h"
+#endif
 #else
 #undef FLOPPY_HACK
 #endif
@@ -117,15 +120,11 @@ extern void entIF(void);
 extern void entUna(void);
 
 extern void kfree(void *);
-#if defined(CONFIG_ALPHA_PC164) || defined(CONFIG_ALPHA_LX164)
+#if defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
 extern void SMC93x_Init(void);
 #endif
 
 extern struct alpha_machine_vector alpha_mv;
-
-#if 0
-extern struct alpha_machine_vector *get_milovector(void);
-#endif
 
 /*
  *  function prototypes.
@@ -659,7 +658,7 @@ static U64 memory_size(void)
 {
 	U64 size = 0;
 
-#ifndef CONFIG_ALPHA_RUFFIAN
+#ifndef MINI_ALPHA_RUFFIAN
 	U64 PalImpureBase;
 #endif
 
@@ -679,11 +678,11 @@ static U64 memory_size(void)
 /*
  *  HACK ALERT! EB66 mem size is at 368 and the EB64+ is at 350
  */
-#ifdef CONFIG_ALPHA_EB64
+#ifdef MINI_ALPHA_EB64
 	size = 0x2000000;
 #else
 
-#if defined(CONFIG_ALPHA_RUFFIAN)
+#if defined(MINI_ALPHA_RUFFIAN)
 	/* RUFFIAN doesn't save the memory size in the impure area... */
 	size = ruffian_get_bank_size(0x0800UL);
 	size += ruffian_get_bank_size(0x0840UL);
@@ -700,7 +699,7 @@ static U64 memory_size(void)
 #endif
 
 	if (size == 0) {
-#if defined(CONFIG_ALPHA_NONAME)
+#if defined(MINI_ALPHA_NONAME)
 #ifdef DEBUG_BOOT
 		printk
 		    ("Failed to determine memory size from PAL impure area - using size of 24MB\n");
@@ -911,13 +910,13 @@ void __main(void)
 	/* let's get explicit about some variables we care about. */
 	num_l2_pages = num_l3_pages = 0;
 
-#if !defined(CONFIG_ALPHA_RUFFIAN)
+#if !defined(MINI_ALPHA_RUFFIAN)
 	/* not sure about this, their source still has it active... ??? */
 	/* This will not work, since there's no mv yet?!? */
 	set_hae(alpha_mv.hae_cache);
 #endif				/* !RUFFIAN */
 
-#if defined(CONFIG_ALPHA_PC164) || defined(CONFIG_ALPHA_LX164)
+#if defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
 /*
  *  The PC164/LX164 employ the SMC FDC37C93X Ultra I/O Controller.
  *  After reset all of the devices are disabled. SMC93x_Init() will
@@ -938,7 +937,7 @@ void __main(void)
 	/* change the sp to be under the palcode minus a quad */
 	wrsp(PALCODE_AT - 1024);
 
-#if !defined(CONFIG_ALPHA_RUFFIAN)
+#if !defined(MINI_ALPHA_RUFFIAN)
 	wrfen();
 #endif				/* !RUFFIAN */
 
@@ -980,7 +979,7 @@ void __main(void)
 	 *   So, we just carry straight on.  We'll swap to the new PALcode when we 
 	 * start up Linux */
 
-#if defined(DEBUG_USE_DBM) || defined(CONFIG_ALPHA_MIKASA)
+#if defined(DEBUG_USE_DBM) || defined(MINI_ALPHA_MIKASA)
 	boot_main_cont();
 #else
 
@@ -1019,11 +1018,6 @@ void boot_main_cont(void)
 	/* we need the hwrpb set up before we can do this */
 	/* This gets us keyboard and VGA (I hope) */
 	milo_cpu_init();
-
-#if 0
-	/* get alpha_machine_vector */
-	alpha_mv=*get_milovector();
-#endif
 
 	/* Initialize the machine. Usually has to do with 
 	   setting DMA windows and the like.  */

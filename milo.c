@@ -104,7 +104,7 @@ static void parse_command(void);
 static void boot_parse(void);
 static void help_parse(void);
 
-#if defined(CONFIG_ALPHA_CABRIOLET) || defined(CONFIG_ALPHA_EB66P) || defined(CONFIG_ALPHA_EB164) || defined(CONFIG_ALPHA_PC164)
+#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164)
 static void bootopt_parse(void);
 #endif
 
@@ -209,7 +209,7 @@ static struct command commands[] = {
 /*
  *  System specific commands
  */
-#if defined(CONFIG_ALPHA_CABRIOLET) || defined(CONFIG_ALPHA_EB66P) || defined(CONFIG_ALPHA_EB164) || defined(CONFIG_ALPHA_PC164)
+#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164)
 	{"bootopt",
 	 "num",
 	 "Select firmware type to use on next power up",
@@ -1160,7 +1160,7 @@ static void read_parse(void)
 		read_cmd(dev, blknum);
 }
 
-#if defined(CONFIG_ALPHA_CABRIOLET) || defined(CONFIG_ALPHA_EB66P) || defined(CONFIG_ALPHA_EB164) || defined(CONFIG_ALPHA_PC164)
+#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164)
 static void bootopt_parse(void)
 {
 	unsigned int opt = 0;

@@ -1,6 +1,13 @@
-/* This File contains lots of minimal kernel functions
+/* kernel.c
+ *
+ * This File contains lots of minimal or dummy kernel functions
  * needed to handle kernel drivers of v2.2+
- * by Stefan Reinauer, <stepan@suse.de>
+ *
+ * This file is subject to the terms and conditions of the GNU General
+ * Public License.  See the file "COPYING" in the main directory of this
+ * archive for more details.
+ *
+ * Stefan Reinauer, <stepan@suse.de>
  */
 
 #include <linux/kernel.h>
@@ -14,6 +21,7 @@
 #include <linux/malloc.h>
 #include <linux/init.h>
 #include <linux/unistd.h>
+#include <linux/utsname.h>
 #include <linux/smp_lock.h>
 #include <linux/module.h>
 #include <linux/vmalloc.h>
@@ -104,6 +112,7 @@ asmlinkage int sys_exit(int error_code)
 	do_exit((error_code & 0xff) << 8);
 }
 
+#if 0
 void generic_kill_arch(int mode, char *restart_cmd)
 {
 #ifdef DEBUG_KERNEL
@@ -111,7 +120,7 @@ void generic_kill_arch(int mode, char *restart_cmd)
 #endif
 	halt();
 }
-
+#endif
 /*****************************************************
  *     Output fucntions                              *
  *****************************************************/
@@ -222,7 +231,14 @@ int kill_proc(pid_t pid, int sig, int priv)
 {
 #ifdef DEBUG_KERNEL
 	printk("kill_proc()\n");
-#endif	return 0;
+#endif
+	return 0;
+}
+
+int in_group_p(gid_t grp) /* stolen from kernel/sys.c */
+{
+	printk("is_orphaned_pgrp()\n");
+	return 0;
 }
 
 int is_orphaned_pgrp(int pgrp)
@@ -386,5 +402,7 @@ do_entIF(unsigned long type, unsigned long a1,
 
 void es1888_init(void)
 {
-	// We don't need sound in MILO
 }
+
+struct new_utsname system_utsname;
+int alpha_using_srm=0, alpha_use_srm_setup=0;

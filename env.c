@@ -43,10 +43,9 @@ your own risk.
 #include <linux/kernel.h>
 #include <string.h>
 
-
 #include "milo.h"
 
-#ifdef CONFIG_ALPHA_NONAME
+#ifdef MINI_ALPHA_NONAME
 #define ENVIRON_SIZE    2*1024
 #else
 #define ENVIRON_SIZE	8192

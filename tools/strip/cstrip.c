@@ -90,7 +90,7 @@ void FGET(FILE *file, int offset, void *buffer, int size)
 	fprintf(stderr, "ERROR: positioning file too %d\n", (offset));
 	exit(0);
     }
-    if (fread((char *) buffer, sizeof(char) , size, file) == NULL) {
+    if (fread((char *) buffer, sizeof(char) , size, file) == (unsigned)NULL) {
 	fprintf(stderr, "ERROR: reading file at position %d\n", offset);
 	exit(0);
     }

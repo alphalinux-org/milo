@@ -71,11 +71,15 @@ void __panic(char *where, const char *fmt, ...)
 	error(buf);
 }
 
+extern void init_machvec(void);
+
 void doinitdata(void)
 {
 	extern unsigned long long _edata, _end;
 
 	memset(&_edata, 0, (unsigned int) &_end - (unsigned int) &_edata);
+
+        init_machvec();
 }
 
 unsigned long cserve_rd_icsr(void)

@@ -19,3 +19,5 @@ install: all
 
 clean:
 	rm -f srmbootfat miloctl srmbootraw
+	rm -f ../bin/srmbootfat ../bin/miloctl ../bin/srmbootraw
+

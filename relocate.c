@@ -31,7 +31,8 @@ your own risk.
  */
 
 /*
- *  If you turn DEBUG_RELOCATE on, you'll have to include uart.o, printf.o and so on.
+ *  If you turn DEBUG_RELOCATE on, you'll have 
+ *  to include uart.o, printf.o and so on.
  */
 
 #include <linux/kernel.h>
@@ -82,8 +83,10 @@ void boot_main_cont(void)
 {
 }
 
+extern void init_machvec(void);
 void doinitdata(void)
 {
+	init_machvec();
 }
 
 void __panic(void)
@@ -109,7 +112,7 @@ unsigned long __main(void)
 	milo_global_flags = *(unsigned long *) (DECOMP_PARAMS + 768 + 8);
 
 #ifdef DEBUG_RELOCATE
-#if defined(CONFIG_ALPHA_PC164) || defined(CONFIG_ALPHA_LX164)
+#if defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
 /*
  *  The PC164 employs the SMC FDC37C93X Ultra I/O Controller.
  *  After reset all of the devices are disabled. SMC93X_Init() will

@@ -6,6 +6,87 @@
 comment 'Alpha Linux Miniloader setup'
 #
 string 'Path to kernel sources' KSRC /usr/src/linux
+choice 'Alpha system type' \
+	"Alcor/Alpha-XLT	MINI_ALPHA_ALCOR		\
+	 Alpha-XL		MINI_ALPHA_XL			\
+	 AlphaBook1		MINI_ALPHA_BOOK1		\
+	 Avanti			MINI_ALPHA_AVANTI		\
+	 Cabriolet		MINI_ALPHA_CABRIOLET		\
+	 EB164			MINI_ALPHA_EB164		\
+	 EB64+			MINI_ALPHA_EB64P		\
+	 EB66			MINI_ALPHA_EB66		\
+	 EB66+			MINI_ALPHA_EB66P		\
+	 LX164			MINI_ALPHA_LX164		\
+	 Miata			MINI_ALPHA_MIATA		\
+	 Mikasa			MINI_ALPHA_MIKASA		\
+	 Noname			MINI_ALPHA_NONAME		\
+	 PC164			MINI_ALPHA_PC164		\
+	 Platform2000		MINI_ALPHA_P2K		\
+	 Ruffian		MINI_ALPHA_RUFFIAN		\
+	 SX164			MINI_ALPHA_SX164		\
+	 Takara			MINI_ALPHA_TAKARA" Ruffian
+
+# clear all implied options (don't want default values for those):
+unset MINI_ALPHA_EV4 MINI_ALPHA_EV5 MINI_ALPHA_EV6
+unset MINI_ALPHA_LCA MINI_ALPHA_APECS MINI_ALPHA_CIA
+unset MINI_ALPHA_T2 MINI_ALPHA_PYXIS MINI_ALPHA_POLARIS
+unset MINI_ALPHA_TSUNAMI MINI_ALPHA_MCPCIA
+
+if [ "$MINI_ALPHA_BOOK1" = "y" ]
+then
+	define_bool MINI_ALPHA_NONAME y
+fi
+if [ "$MINI_ALPHA_NONAME" = "y" -o "$MINI_ALPHA_EB66" = "y" \
+	-o "$MINI_ALPHA_EB66P" = "y" -o "$MINI_ALPHA_P2K" = "y" ]
+then
+	define_bool MINI_ALPHA_EV4 y
+	define_bool MINI_ALPHA_LCA y
+fi
+if [ "$MINI_ALPHA_CABRIOLET" = "y" -o "$MINI_ALPHA_AVANTI" = "y" \
+	-o "$MINI_ALPHA_EB64P" = "y" -o "$MINI_ALPHA_XL" = "y" ]
+then
+	define_bool MINI_ALPHA_EV4 y
+	define_bool MINI_ALPHA_APECS y
+fi
+if [ "$MINI_ALPHA_EB164" = "y" -o "$MINI_ALPHA_PC164" = "y" \
+	-o "$MINI_ALPHA_ALCOR" = "y" -o "$MINI_ALPHA_XLT" = "y" \
+	-o "$MINI_ALPHA_TAKARA" = "y" ]
+then
+	define_bool MINI_ALPHA_EV5 y
+	define_bool MINI_ALPHA_CIA y
+fi
+
+if [ "$MINI_ALPHA_MIKASA" = "y" -o "$MINI_ALPHA_NORITAKE" = "y" ]
+then
+	bool 'EV5 CPU daughtercard (model 5/xxx)?' MINI_ALPHA_PRIMO
+	if [ "$MINI_ALPHA_PRIMO" = "y" ]
+	then
+		define_bool MINI_ALPHA_EV5 y
+		define_bool MINI_ALPHA_CIA y
+	else
+		define_bool MINI_ALPHA_EV4 y
+		define_bool MINI_ALPHA_APECS y
+	fi
+	define_bool MINI_PCI y
+fi
+if [ "$MINI_ALPHA_MIATA" = "y" -o "$MINI_ALPHA_LX164" = "y" \
+	-o "$MINI_ALPHA_SX164" = "y" -o "$MINI_ALPHA_RUFFIAN" = "y" ]
+then
+	define_bool MINI_ALPHA_EV5 y
+	define_bool MINI_ALPHA_PYXIS y
+fi
+
+if [ "$MINI_ALPHA_DP264" = "y" -o "$MINI_ALPHA_EIGER" = "y" ]
+then
+	define_bool MINI_ALPHA_EV6 y
+	define_bool MINI_ALPHA_TSUNAMI y
+fi
+
+if [ "$MINI_ALPHA_XL" = "y" ]
+then
+	define_bool MINI_ALPHA_AVANTI y
+fi
+
 bool 'Echo output to the serial port' MINI_SERIAL_ECHO y
 if [ $MINI_SERIAL_ECHO = 'y' ]; then
     int '    Serial port (1 or 2)' SERIAL_PORT 1

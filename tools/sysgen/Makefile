@@ -1,34 +1,30 @@
-#Genmake v1.1 01/09/92  Copyright(c) 1990,'91,'92 by Kyle Saunders
-CC		= cc 
-CFLAGS		= -g -I. -I../include
-LFLAGS		= -lc
-COMMON		= ../common
-INCLUDE		= ../include
-ifeq ($(EB_TOOLBOX),)
- TOOLBOX    	= ../bin
-else
- TOOLBOX    	= $(EB_TOOLBOX)
-endif
+PROG	= sysgen
+OBJS	= sysgen.o
 
-TOUCH = /usr/bin/touch
-#
+BIN	= ../bin
 
-all:		sysgen
+CC	= gcc
+STRIP	= strip
+CHMOD	= chmod
+RM	= rm -f
+CP	= cp -fp
 
-sysgen:		sysgen.c
-		$(CC) $(CFLAGS) -o sysgen sysgen.c $(LFLAGS)
+CFLAGS	= -O2
 
-install:    	sysgen
-		cp -fp sysgen $(TOOLBOX)/.
-		chmod 775 $(TOOLBOX)/sysgen
+all: $(PROG)
 
-depend: 	sysgen.c
-		makedepend -I../include sysgen.c
+$(PROG): $(OBJS)
+	$(CC) -o $(PROG) $(OBJS)
+	$(STRIP) $(PROG)
 
-clean:		
-		rm -f *.o *~ \#*\# *.bak *.a core\
-		sysgen  
-		rcsclean
+install: $(PROG)
+	$(CP) $(PROG) $(BIN)
+	$(CHMOD) 775 $(BIN)/$(PROG)
 
-# DO NOT DELETE THIS LINE -- make depend depends on it.
+clean:
+	$(RM) $(BIN)/$(PROG) $(PROG) *.o *~
+
+
+.c.o:
+	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<
 

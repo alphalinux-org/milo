@@ -34,7 +34,6 @@ your own risk.
 #include "uart.h"
 
 extern volatile unsigned long jiffies;
-
 extern int uart_enabled;
 
 #ifdef MINI_SERIAL_IO
@@ -236,8 +235,7 @@ enum kbdstates keyboard_state = KBD_NORMAL;
 #define KBD_KCC		    (unsigned int) 0x40
 
 #define TIMEOUT_CONST	500000
-#define NO_KERNEL_KBD_INIT 1
-#if NO_KERNEL_KBD_INIT
+
 static int kbd_wait_for_input(void)
 {
 	int n;
@@ -353,7 +351,6 @@ void kbd_init(void)
 
 	return;
 }
-#endif /* NO_KERNEL_KEYBOARD_INIT */
 
 int kbd_getc_with_timeout(int nsecs)
 {

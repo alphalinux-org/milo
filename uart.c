@@ -28,6 +28,7 @@ your own risk.
  * david.rusling@reo.mts.dec.com
  */
 
+#include <asm/io.h>
 #include "milo.h"
 #include "uart.h"
 #include "flags.h"

@@ -37,7 +37,7 @@ your own risk.
 #include "milo.h"
 #include "flash.h"
 
-#ifdef CONFIG_ALPHA_NONAME
+#ifdef MINI_ALPHA_NONAME
 /*****************************************************************************
  *  Build Controlling Definitions.                                           *
  *****************************************************************************/

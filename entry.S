@@ -2,6 +2,9 @@
  * alpha/entry.S
  *
  * kernel entry-points
+ * based on entry.S from Kernel 2.2.x
+ *
+ * Stefan Reinauer, <stepan@suse.de>
  */
 
 #include <alpha/regdef.h>

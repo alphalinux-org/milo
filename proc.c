@@ -1,6 +1,10 @@
 /*
  *  milo/proc.c based on linux/fs/proc/array.c
  *
+ *  This file is subject to the terms and conditions of the GNU General
+ *  Public License.  See the file "COPYING" in the main directory of this
+ *  archive for more details.
+ *
  *  Stefan Reinauer, <stepan@suse.de>
  *
  *  Copyright (C) 1992  by Linus Torvalds

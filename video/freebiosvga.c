@@ -99,8 +99,7 @@ static int vga_delay = 2;	/* 200000 */
  *  video device.  This has the advantage of being free and modifiable but
  *  it's not so complete as Digitals.  
  */
-/* #include "x86emu/x86emui.h" */
-#include "x86emu.h"
+#include "x86emu/x86emui.h"
 
 #define KB		1024
 #define MEM_SIZE	(64*KB)	/* should be plenty for now */
@@ -442,7 +441,7 @@ static int vgabios_init(void)
 	outb(0x54, 0x43);	/* counter 1: refresh timer */
 	outb(0x18, 0x41);
 
-#if !defined(CONFIG_ALPHA_RUFFIAN)
+#if !defined(MINI_ALPHA_RUFFIAN)
 	outb(0x36, 0x43);	/* counter 0: system timer */
 	outb(0x00, 0x40);
 	outb(0x00, 0x40);

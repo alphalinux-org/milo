@@ -52,8 +52,8 @@ extern void write_cpureg_quad(U64 v, U64 addr);
 extern U64 read_cpureg_quad(U64 addr);
 
 
-#if defined(CONFIG_ALPHA_EB66) || defined(CONFIG_ALPHA_EB66P) \
- || defined(CONFIG_ALPHA_NONAME) || defined(CONFIG_ALPHA_TAKARA)
+#if defined(MINI_ALPHA_EB66) || defined(MINI_ALPHA_EB66P) \
+ || defined(MINI_ALPHA_NONAME) || defined(MINI_ALPHA_TAKARA)
 static void alpha_pic_init(void)
 {
 
@@ -72,7 +72,7 @@ static void alpha_pic_init(void)
 
 #endif
 
-#ifndef CONFIG_ALPHA_NONAME
+#ifndef MINI_ALPHA_NONAME
 
 	/*  Initialize PIC ELR to set all IRQ interrupts to Edge trigger, This
 	 * should be power-up default, but let's do it any way and let EISA bus
@@ -87,9 +87,9 @@ static void alpha_pic_init(void)
 	outb(0xff, 0x21);	/* CTRL1 */
 }
 
-#endif				/* CONFIG_ALPHA_EB66 ||
-				 * CONFIG_ALPHA_EB66P ||
-				 * CONFIG_ALPHA_NONAME */
+#endif				/* MINI_ALPHA_EB66 ||
+				 * MINI_ALPHA_EB66P ||
+				 * MINI_ALPHA_NONAME */
 
 void milo_cpu_init(void)
 {
@@ -97,7 +97,7 @@ void milo_cpu_init(void)
 
 	/* set-up the address constants used for IO and memory space  accesses
 	 * first */
-#ifdef CONFIG_ALPHA_EB64
+#ifdef MINI_ALPHA_EB64
 
 	high_page_byte = 0x00;	/* straighforward map */
 
@@ -185,7 +185,7 @@ void milo_cpu_init(void)
 
 #endif
 
-#ifdef CONFIG_ALPHA_EB66
+#ifdef MINI_ALPHA_EB66
 
 	/* JAE: NOTE: this may be different for other platforms;  but this does
 	 * work for EB66 at the moment */
@@ -227,7 +227,7 @@ void milo_cpu_init(void)
 #endif
 
 
-#ifdef CONFIG_ALPHA_EB66P
+#ifdef MINI_ALPHA_EB66P
 
 	/* JAE: NOTE: this may be different for other platforms;  but this does
 	 * work for EB66 at the moment */
@@ -272,7 +272,7 @@ void milo_cpu_init(void)
 
 #endif
 
-#ifdef CONFIG_ALPHA_NONAME
+#ifdef MINI_ALPHA_NONAME
 
 	/* JAE: NOTE: this may be different for other platforms;  but this does
 	 * work for EB66 at the moment */
@@ -314,7 +314,7 @@ void milo_cpu_init(void)
 #endif
 
 #if 0
-#ifdef CONFIG_ALPHA_EB64P
+#ifdef MINI_ALPHA_EB64P
 
 	/* JAE: NOTE: this may be different for other platforms;  but this does
 	 * work for EB66 at the moment */

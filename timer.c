@@ -90,7 +90,6 @@ void rtc_init_pit(void)
 }
 #endif
 
-#if defined(CONFIG_ALPHA_GENERIC) || defined(CONFIG_ALPHA_LX164)
 void
 generic_init_pit (void)
 {
@@ -123,7 +122,6 @@ generic_init_pit (void)
         outb(0x31, 0x42);
         outb(0x13, 0x42);
 }
-#endif
 
 #ifdef DEBUG_TIMER
 /*****************************************************************************

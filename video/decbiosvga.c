@@ -46,7 +46,6 @@ your own risk.
 #include <linux/string.h>
 #include <linux/errno.h>
 #include <linux/pci.h>
-#include <linux/bios32.h>
 #include <linux/kd.h>
 
 #include <asm/io.h>
@@ -98,7 +97,7 @@ static int vga_delay = 2;	/* 200000 */
  */
 extern int uart_enabled;
 
-void abort()
+void abort(void)
 {
 	uart_enabled = 1;
 	printk("Aborted\n");
@@ -301,7 +300,7 @@ static int vgabios_init(void)
 	vga.ncols = 80;
 	vga.video_base = 0xb8000UL;
 
-#ifdef CONFIG_ALPHA_RUFFIAN
+#ifdef MINI_ALPHA_RUFFIAN
 	init_timers();
 #endif
 

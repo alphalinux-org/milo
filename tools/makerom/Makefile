@@ -1,56 +1,33 @@
-#Genmake v1.1 01/09/92  Copyright(c) 1990,'91,'92 by Kyle Saunders
-CC		= cc
-QUICKSTRIP	:= $(KSRC)/arch/alpha/boot/tools/objstrip 
-CFLAGS		= -g -O -I. -I../include
-LFLAGS		= -lc
-COMMON		= ../common
-INCLUDE		= ../include
-COMMONLIB	= $(COMMON)/commlib.a
-ifeq ($(EB_TOOLBOX),)
- TOOLBOX	= ../bin
-else
- TOOLBOX	= $(EB_TOOLBOX)
-endif
-OFILES		= makerom.o compress.o
+PROG	= makerom
+OBJS	= makerom.o compress.o
 
-tools:		makerom
+COMMON          = ../common
+COMMONLIB       = $(COMMON)/commlib.a
 
-makerom:	$(OFILES) $(COMMONLIB)
-		$(CC) $(CFLAGS) -o makerom $(OFILES) $(COMMONLIB) $(LFLAGS)
+BIN	= ../bin
 
-makerom.o:	makerom.c \
-		../include/c_32_64.h 
-		$(CC) $(CFLAGS) -c makerom.c
+CC	= gcc
+STRIP	= strip
+CHMOD	= chmod
+RM	= rm -f
+CP	= cp -fp
 
-compress.o:	compress.c \
-		../include/c_32_64.h 
-		$(CC) $(CFLAGS) -c compress.c
+CFLAGS	= -O2
+INCLUDES = -I../include
 
-install:    	makerom
-		cp -fp makerom $(TOOLBOX)
-		$(QUICKSTRIP) $(TOOLBOX)/makerom
-		chmod 775 $(TOOLBOX)/makerom
+all: $(PROG)
 
-depend: makerom.c compress.c
-		makedepend -f $(MAKEFILE) -- $(CFLAGS) -- makerom.c compress.c
+$(PROG): $(OBJS) $(COMMONLIB)
+	$(CC) -o $(PROG) $(OBJS) $(COMMONLIB)
+	$(STRIP) $(PROG)
+
+install: $(PROG)
+	$(CP) $(PROG) $(BIN)
+	$(CHMOD) 775 $(BIN)/$(PROG)
 
 clean:
-		rm -f *.o *~ \#*\# *.bak *.a core\
-		makerom
-		rcsclean
+	$(RM) $(BIN)/$(PROG) $(PROG) *.o *~
 
-# DO NOT DELETE THIS LINE -- make depend depends on it.
+.c.o:
+	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<
 
-compress.o: /usr/include/stdio.h /usr/include/libio.h
-compress.o: /usr/include/_G_config.h /usr/include/ctype.h
-compress.o: /usr/include/features.h /usr/include/sys/cdefs.h
-compress.o: /usr/include/string.h
-compress.o: /usr/include/stdlib.h /usr/include/errno.h
-compress.o: /usr/include/linux/errno.h /usr/include/asm/errno.h
-compress.o: /usr/include/alloca.h
-makerom.o: /usr/include/stdio.h /usr/include/libio.h /usr/include/_G_config.h
-makerom.o: /usr/include/ctype.h /usr/include/features.h
-makerom.o: /usr/include/sys/cdefs.h /usr/include/string.h
-makerom.o: /usr/include/stdlib.h /usr/include/errno.h
-makerom.o: /usr/include/linux/errno.h /usr/include/asm/errno.h
-makerom.o: /usr/include/alloca.h

@@ -306,7 +306,7 @@ void init_HWRPB(void)
 {
 	struct percpu_struct *percpu;
 	unsigned int pfn;
-#if !defined(CONFIG_ALPHA_RUFFIAN)
+#if !defined(MINI_ALPHA_RUFFIAN)
 #if defined(MILO_TRUST_IMPURE)
 	U64 PalImpureBase;
 #endif
@@ -345,7 +345,7 @@ void init_HWRPB(void)
 		/* System serial number ?? */
 		hwrpb->sys_revision = 0;
 
-#if !defined(CONFIG_ALPHA_RUFFIAN)
+#if !defined(MINI_ALPHA_RUFFIAN)
 
 		hwrpb->cycle_freq = 0;
 
@@ -399,39 +399,39 @@ void init_HWRPB(void)
 /*
  * the EV5/EV56 based platforms
  */
-#ifdef CONFIG_ALPHA_EB164
+#ifdef MINI_ALPHA_EB164
 		hwrpb->sys_type = ST_DEC_EB164;
 		hwrpb->sys_variation = 1L << 10;	/* EB164 266mhz */
 #endif
-#ifdef CONFIG_ALPHA_PC164
+#ifdef MINI_ALPHA_PC164
 		hwrpb->sys_type = ST_DEC_EB164;
 		hwrpb->sys_variation = 3L << 10;	/* PC164 366mhz */
 #endif
-#ifdef CONFIG_ALPHA_LX164
+#ifdef MINI_ALPHA_LX164
 		hwrpb->sys_type = ST_DEC_EB164;
 		hwrpb->sys_variation = 8L << 10;	/* PC164-LX 400mhz */
 #endif
-#ifdef CONFIG_ALPHA_SX164
+#ifdef MINI_ALPHA_SX164
 		hwrpb->sys_type = ST_DEC_EB164;
 		hwrpb->sys_variation = 12L << 10;	/* PC164-SX 400mhz */
 #endif
-#ifdef CONFIG_ALPHA_MIATA
+#ifdef MINI_ALPHA_MIATA
 		hwrpb->sys_type = ST_DEC_MIATA;
 		hwrpb->sys_variation = 1L << 10;	/* 433mhz */
 #endif
-#ifdef CONFIG_ALPHA_TAKARA
+#ifdef MINI_ALPHA_TAKARA
 		hwrpb->sys_type = ST_DEC_TAKARA;
 		hwrpb->sys_variation = 1L << 10;	/* ???mhz */
 #endif
-#ifdef CONFIG_ALPHA_ALCOR
+#ifdef MINI_ALPHA_ALCOR
 		hwrpb->sys_type = ST_DEC_ALCOR;	/* 300mhz */
 		hwrpb->sys_variation = 1L << 10;	/* ALCOR */
 #endif
-#ifdef CONFIG_ALPHA_XLT
+#ifdef MINI_ALPHA_XLT
 		hwrpb->sys_type = ST_DEC_ALCOR;	/* 300mhz */
 		hwrpb->sys_variation = 12L << 10;	/* BRET */
 #endif
-#ifdef CONFIG_ALPHA_RUFFIAN
+#ifdef MINI_ALPHA_RUFFIAN
 		hwrpb->sys_type = ST_DTI_RUFFIAN;
 		hwrpb->sys_variation = 1L << 10;
 #endif
@@ -439,56 +439,56 @@ void init_HWRPB(void)
 /*
  * the EV4/EV45/LCA4/LCA45 based platforms
  */
-#ifdef CONFIG_ALPHA_EB64
+#ifdef MINI_ALPHA_EB64
 		hwrpb->sys_type = ST_DEC_EB64;
 		hwrpb->sys_variation = 1L << 10;
 #endif
-#ifdef CONFIG_ALPHA_EB66
+#ifdef MINI_ALPHA_EB66
 		hwrpb->sys_type = ST_DEC_EB66;
 		hwrpb->sys_variation = 1L << 10;
 #endif
-#ifdef CONFIG_ALPHA_EB66P
+#ifdef MINI_ALPHA_EB66P
 		hwrpb->sys_type = ST_DEC_EB66;
 		hwrpb->sys_variation = 2L << 10;
 #endif
-#ifdef CONFIG_ALPHA_EB64P
+#ifdef MINI_ALPHA_EB64P
 		hwrpb->sys_type = ST_DEC_EB64P;
 		hwrpb->sys_variation = 1L << 10;
 #endif
-#ifdef CONFIG_ALPHA_CABRIOLET
+#ifdef MINI_ALPHA_CABRIOLET
 		hwrpb->sys_type = ST_DEC_EB64P;
 		hwrpb->sys_variation = 2L << 10;
 #endif
-#ifdef CONFIG_ALPHA_AVANTI
+#ifdef MINI_ALPHA_AVANTI
 		hwrpb->sys_type = ST_DEC_2100_A50;
 		hwrpb->sys_variation = 5L << 10;	/* 233mhz */
 #endif
-#ifdef CONFIG_ALPHA_XL
+#ifdef MINI_ALPHA_XL
 		hwrpb->sys_type = ST_DEC_XL;
 		hwrpb->sys_variation = 1L << 10;	/* 233mhz */
 #endif
-#ifdef CONFIG_ALPHA_NONAME
+#ifdef MINI_ALPHA_NONAME
 		hwrpb->sys_type = ST_DEC_AXPPCI_33;
 		hwrpb->sys_variation = 1L << 10;
 #endif
-#ifdef CONFIG_ALPHA_LCA
+#ifdef MINI_ALPHA_LCA
 		percpu->variation = ~PASS1_LCA_TYPE;
 #endif
 
 /*
  * platforms that could have either EV4 or EV5 CPUs
  */
-#ifdef CONFIG_ALPHA_MIKASA
+#ifdef MINI_ALPHA_MIKASA
 		hwrpb->sys_type = ST_DEC_1000;
-#ifdef CONFIG_ALPHA_EV5
+#ifdef MINI_ALPHA_EV5
 		hwrpb->sys_variation = 4L << 10;
 #else
 		hwrpb->sys_variation = 1L << 10;
 #endif
 #endif
-#ifdef CONFIG_ALPHA_NORITAKE
+#ifdef MINI_ALPHA_NORITAKE
 		hwrpb->sys_type = ST_DEC_NORITAKE;
-#ifdef CONFIG_ALPHA_EV5
+#ifdef MINI_ALPHA_EV5
 		hwrpb->sys_variation = 2L << 10;
 #else
 		hwrpb->sys_variation = 1L << 10;
@@ -504,7 +504,7 @@ void init_HWRPB(void)
 		hwrpb->intr_freq = HZ * 4096;
 
 		/* Max ASN */
-#ifdef CONFIG_ALPHA_EV5
+#ifdef MINI_ALPHA_EV5
 		hwrpb->max_asn = 127;
 #else
 		hwrpb->max_asn = 63;
@@ -520,7 +520,7 @@ void init_HWRPB(void)
 		hwrpb->pagesize = 8192;
 
 		/* Physical address bits. */
-#ifdef CONFIG_ALPHA_EV5
+#ifdef MINI_ALPHA_EV5
 		hwrpb->pa_bits = 40;
 #else
 		hwrpb->pa_bits = 34;

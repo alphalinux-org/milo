@@ -1,34 +1,30 @@
-#Genmake v1.1 01/09/92  Copyright(c) 1990,'91,'92 by Kyle Saunders
-CC		= cc 
-CFLAGS		= -g -I. -I../include
-LFLAGS		= -lc
-COMMON		= ../common
-INCLUDE		= ../include
-ifeq ($(EB_TOOLBOX),)
- TOOLBOX    	= ../bin
-else
- TOOLBOX    	= $(EB_TOOLBOX)
-endif
+PROG	= data
+OBJS	= data.o
 
-TOUCH = /usr/bin/touch
-#
+BIN	= ../bin
 
-all:		data
+CC	= gcc
+STRIP	= strip
+CHMOD	= chmod
+RM	= rm -f
+CP	= cp -fp
 
-data:		data.c
-		$(CC) $(CFLAGS) -o data data.c $(LFLAGS)
+CFLAGS	= -O2
 
-install:    	data
-		cp -fp data $(TOOLBOX)/.
-		chmod 775 $(TOOLBOX)/data
+all: $(PROG)
 
-depend: 	data.c
-		makedepend -I../include data.c
+$(PROG): $(OBJS)
+	$(CC) -o $(PROG) $(OBJS)
+	$(STRIP) $(PROG)
 
-clean:		
-		rm -f *.o *~ \#*\# *.bak *.a core\
-		data  
-		rcsclean
+install: $(PROG)
+	$(CP) $(PROG) $(BIN)
+	$(CHMOD) 775 $(BIN)/$(PROG)
 
-# DO NOT DELETE THIS LINE -- make depend depends on it.
+clean:
+	$(RM) $(BIN)/$(PROG) $(PROG) *.o *~
+
+
+.c.o:
+	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<
 

@@ -9,7 +9,7 @@ TOUCH = /usr/bin/touch
 install:	commlib.a
 
 commlib.a:	disassm.o romhead.o
-		-rm commlib.a
+		-rm -f commlib.a
 		ar cr commlib.a disassm.o romhead.o
 		ar ts commlib.a >/dev/null
 

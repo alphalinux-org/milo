@@ -272,7 +272,7 @@ void dev_config(void)
 					     dev->vendor, dev->device);
 				}
 			}
-#ifdef CONFIG_ALPHA_SX164
+#ifdef MINI_ALPHA_SX164
 		case PCI_VENDOR_ID_CONTAQ:
 			if (dev->device == PCI_DEVICE_ID_CONTAQ_82C693)
 				continue;	/* skip completely */

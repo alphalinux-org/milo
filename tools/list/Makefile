@@ -1,31 +1,33 @@
-#Genmake v1.1 01/09/92  Copyright(c) 1990,'91,'92 by Kyle Saunders
-CC		= cc
-CFLAGS		= -g -O2 -I. -I../include
-LFLAGS		= -lc
-COMMON		= ../common
-INCLUDE		= ../include
-COMMONLIB	= $(COMMON)/commlib.a
-LOADLIBES	+= $(COMMONLIB)
-ifeq ($(EB_TOOLBOX),)
- TOOLBOX    	= ../bin
-else
- TOOLBOX    	= $(EB_TOOLBOX)
-endif
+PROG	= clist
+OBJS	= clist.o
 
+COMMON          = ../common
+COMMONLIB       = $(COMMON)/commlib.a
 
-TOUCH = /usr/bin/touch
-#
+BIN	= ../bin
 
-tools:		clist
+CC	= gcc
+STRIP	= strip
+CHMOD	= chmod
+RM	= rm -f
+CP	= cp -fp
 
-disassembler.o: disassembler.o
-		$(CC) $(CFLAGS) -c disassembler.c
+CFLAGS	= -O2
+INCLUDES = -I../include
 
-install:	clist
-		cp clist $(TOOLBOX)/.
-    	    	
+all: $(PROG)
+
+$(PROG): $(OBJS) $(COMMONLIB)
+	$(CC) -o $(PROG) $(OBJS) $(COMMONLIB)
+	$(STRIP) $(PROG)
+
+install: $(PROG)
+	$(CP) $(PROG) $(BIN)
+	$(CHMOD) 775 $(BIN)/$(PROG)
+
 clean:
-		rm -f *.o *~ core alist
+	$(RM) $(BIN)/$(PROG) $(PROG) *.o *~
 
-# DO NOT DELETE THIS LINE -- make depend depends on it.
+.c.o:
+	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<
 

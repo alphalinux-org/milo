@@ -149,39 +149,39 @@ void init_HWRPB(void)
  *  Set up the system type.  This is based on configure-time #defines 
  */
 
-#ifdef CONFIG_ALPHA_EV5
+#ifdef MINI_ALPHA_EV5
 	hwrpb->max_asn = 127;
 #else
 	hwrpb->max_asn = 63;
 #endif
 
 	/* weird i/o subsystems */
-#ifdef CONFIG_ALPHA_EB64
+#ifdef MINI_ALPHA_EB64
 	hwrpb->sys_type = 18;
 #endif
 
 	/* apecs/21064 i/o */
-#ifdef CONFIG_ALPHA_APECS
-#ifdef CONFIG_ALPHA_EB64P
+#ifdef MINI_ALPHA_APECS
+#ifdef MINI_ALPHA_EB64P
 	hwrpb->sys_type = ST_DEC_EB64P;
 #endif
-#ifdef CONFIG_ALPHA_CABRIOLET
+#ifdef MINI_ALPHA_CABRIOLET
 	hwrpb->sys_type = ST_DEC_EB64P;
 #endif
-#ifdef CONFIG_ALPHA_AVANTI
+#ifdef MINI_ALPHA_AVANTI
 	hwrpb->sys_type = ST_DEC_2100_A50;
 #endif
 #endif
 
 	/* 21066/68 style i/o */
-#ifdef CONFIG_ALPHA_LCA
-#ifdef CONFIG_ALPHA_EB66
+#ifdef MINI_ALPHA_LCA
+#ifdef MINI_ALPHA_EB66
 	hwrpb->sys_type = ST_DEC_EB66;
 #endif
-#ifdef CONFIG_ALPHA_EB66P
+#ifdef MINI_ALPHA_EB66P
 	hwrpb->sys_type = ST_DEC_EB66;
 #endif
-#ifdef CONFIG_ALPHA_NONAME
+#ifdef MINI_ALPHA_NONAME
 	hwrpb->sys_type = ST_DEC_AXPPCI_33;
 #endif
 #endif
@@ -238,20 +238,20 @@ void __main(void)
  */
 #ifdef CONFIG_PCI
 
-#ifdef CONFIG_ALPHA_LCA
+#ifdef MINI_ALPHA_LCA
 #ifdef DEBUG_FLASH
 	printk("...LCA specific initialization\n");
 #endif
 	start_mem = lca_init(start_mem, end_mem);
 #endif
-#ifdef CONFIG_ALPHA_APECS
+#ifdef MINI_ALPHA_APECS
 #ifdef DEBUG_FLASH
 	printk("...APECS specific initialization\n");
 #endif
 	start_mem = apecs_init(start_mem, end_mem);
 #endif
 
-#ifdef CONFIG_ALPHA_CIA
+#ifdef MINI_ALPHA_CIA
 #ifdef DEBUG_FLASH
 	printk("...CIA specific initialization\n");
 #endif

@@ -32,20 +32,18 @@ your own risk.
  */
 
 #include <linux/config.h>
+#include "milo.h"
 
 #if defined(MINI_NVRAM)
-
 #include <asm/io.h>
 #include <asm/system.h>
 #include <asm/segment.h>
 #include <linux/kernel.h>
 #include <linux/pci.h>
-#include <linux/config.h>
 
-#include "milo.h"
 #include "flash/28f008sa.h"
 
-#ifdef CONFIG_ALPHA_NONAME
+#ifdef MINI_ALPHA_NONAME
 
 #define NVRAM_ADDRHI	0xC00
 #define NVRAM_ADDRLO	0x800

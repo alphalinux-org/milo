@@ -293,7 +293,7 @@ void __main(void)
 	milo_video = NULL;
 
 #ifdef DEBUG_STUB
-#if defined(CONFIG_ALPHA_PC164) || defined(CONFIG_ALPHA_LX164)
+#if defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
 /*
  *  The PC164 employs the SMC FDC37C93X Ultra I/O Controller.
  *  After reset all of the devices are disabled. SMCInit() will

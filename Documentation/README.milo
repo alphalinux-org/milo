@@ -5,16 +5,16 @@ This is the Milo 2.2 release
    Since major changes were necessary, I won't release a patchfile to the
    old 2.0 based MILO versions.
    
-   This version is working on a Ruffian, it is far away from being a generic
-   milo :-( To compile it, 
+   This version is only working (tested) on a Ruffian, and it is not a
+   generic milo, but it doesn't need a platform specific kernel anymore.
+   To compile it, 
 
-    * you have to build a platform specific kernel for the Ruffian hardware 
-
+    * you have to build a generic kernel
     * and then a specific Milo.
 
    Please note: These sources are currently only working/tested on Ruffian. 
    I was not able to get MILO 2.2 up and running for an 164LX board,but
-   fixing this may be trivial. Other boards are totally untested.
+   fixing this may be trivial. Other boards haven't been tested at all.
 
 Software Requirements:
    * Kernel 2.2.x. I successfully built MILO against Kernel 2.2.12 and
@@ -32,7 +32,7 @@ Software Requirements:
    
    Have fun and please send me thousands of comments....
 
-   Many thanks to Ruediger Oertel, Nikita Schmist and Jay
+   Many thanks to Ruediger Oertel, Nikita Schmidt and Jay
    Estabrook for their never ending help :)
    
    Regards, 

@@ -2,23 +2,13 @@
 # build MILO tools
 #
 
-TOOLS=	arc data sysgen
+TOOLS	= common arc boot list data sysgen  makerom list strip
 
-#
-#  At  data.c  there is ifdef of "GNU_LIBC", which uses
-#  printf format data of style:  "%016llx"
-#  That is, "long long", I presume.
-#  At OSF/1 single "l" is enough.
-#
+all:
+	set -e; for i in $(TOOLS); do $(MAKE) -C $$i KSRC=$(KSRC); done
 
-CC=cc
-CFLAGS=-O
-
-all: $(TOOLS)
+install:
+	set -e; for i in $(TOOLS); do $(MAKE) -C $$i install; done
 
 clean:
-	rm -f $(TOOLS) *.o *~
-
-arc:	arc.o
-data:	data.o
-sysgen: sysgen.o
+	set -e; for i in $(TOOLS); do $(MAKE) -C $$i clean; done

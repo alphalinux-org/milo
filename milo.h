@@ -177,10 +177,10 @@ unsigned int allocate_many_pfn(unsigned int count, int type);
 #endif
 
 #ifdef DC21066
-#if defined(CONFIG_ALPHA_NONAME) || defined(CONFIG_ALPHA_EB66P) || defined(CONFIG_ALPHA_EB66)
+#if defined(MINI_ALPHA_NONAME) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB66)
 #define IMPURE_SIGNATURE	0xDECa0001
 #endif
-#if defined(CONFIG_ALPHA_P2K)
+#if defined(MINI_ALPHA_P2K)
 #define IMPURE_SIGNATURE        0xDECb0001
 #endif
 #endif

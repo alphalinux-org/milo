@@ -12,6 +12,7 @@
  */
 
 #include <linux/proc_fs.h>
+#include "milo.h"
 
 #define proc_dummy_operations proc_array_inode_operations 
 

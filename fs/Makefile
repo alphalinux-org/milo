@@ -5,19 +5,18 @@ include ../.config
 include $(KSRC)/.config
 
 TOPDIR=..
+CC = gcc
 DEFINES	=
-INCLUDES = -I../../include -I. -I.. -I$(KSRC)/include -I$(KSRC) -I$(KSRC)/include/linux
+INCLUDES = -I. -I.. 
 CFLAGS  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 	   -pipe -mno-fp-regs -ffixed-8  -Wa,-m21164a -D__KERNEL__ -D__linux__ \
 	   -mcpu=ev56 -fno-strict-aliasing 
 
 LDFLAGS	= -O
 
-LOBJS	= \
-	ext2.o isofs.o fs.o dos.o
+LOBJS	= ext2.o isofs.o fs.o dos.o
 
 FSLIB	= fs-milo.a
-LOADLIBES = $(FSLIB)
 
 all:	$(FSLIB) 
 

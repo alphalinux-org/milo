@@ -3210,7 +3210,7 @@ sys_cserve_jtopal:
         hw_ldq/p    $19 , 0x378 ($25 ) 
         srl     $19 , 16, $1                
 
-	ldah	 $2  , (( 0xDECB +0x8000) >> 16)($31 ); lda	 $2  , ( 0xDECB &0xffff)( $2  ) 			 
+	ldah	 $2  , (( 0xDECA +0x8000) >> 16)($31 ); lda	 $2  , ( 0xDECA &0xffff)( $2  ) 			 
 
         cmpeq   $1 , $2 , $1                
         blbc    $1 , 1f                   

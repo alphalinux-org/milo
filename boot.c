@@ -417,8 +417,11 @@ U64 load_image_from_memory(char *address, unsigned int pages)
 	       (char *) kernel_at + kernel_filesize,
 	       (char *) kernel_at + kernel_memsize);
 #endif
-	memset((char *) kernel_at + kernel_filesize, 0,
-	       kernel_memsize - kernel_filesize);
+//	memset((char *) kernel_at + kernel_filesize, 0,
+//	       kernel_memsize - kernel_filesize);
+#ifdef DEBUG_BOOT
+	printk("... done.\n");	
+#endif
 	return kernel_entry;
 }
 
@@ -500,9 +503,11 @@ U64 load_image_from_device(char *fs_type, char *device, char *file)
 
 	/* ok, now load the kernel image from wherever we allocated memory */
 	kernel_entry =
-	    load_image_from_memory((char *) where,
+		load_image_from_memory((char *) where,
 				   _PHYSICAL_TO_PFN(MAX_KERNEL_SIZE));
-
+#ifdef DEBUG_BOOT
+	printk("... Image loaded.\n");	
+#endif
 	/* free off the allocated memory */
 	kfree(where);
 

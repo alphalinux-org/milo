@@ -26,6 +26,27 @@
 
 int alpha_use_srm_setup;
 
+#if defined(MINI_ALPHA_NONAME) || defined(MINI_ALPHA_P2K) || defined(MINI_ALPHA_AVANTI) || defined(MINI_ALPHA_XL)
+#include <linux/tty.h>
+struct screen_info screen_info;
+
+int pcibios_read_config_dword (unsigned char bus, unsigned char dev_fn,
+                               unsigned char where, unsigned int *val)
+{
+	return 0;
+}
+
+int pcibios_write_config_dword (unsigned char bus, unsigned char dev_fn,
+                                unsigned char where, unsigned int val)
+{
+	return 0;
+}
+
+struct pci_dev   *pci_devices;
+
+#endif
+
+
 void
 enable_irq(unsigned int irq_nr)
 {
@@ -55,7 +76,7 @@ process_mcheck_info(unsigned long vector, unsigned long la_ptr,
 }
 
 /* ---- */
-#if defined(MINI_ALPHA_EV5) || defined (MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_MIKASA)
+
 void ev5_flush_tlb_current(struct mm_struct *mm)
 {
 }
@@ -80,9 +101,6 @@ ev5_get_mmu_context(struct task_struct *p)
 
 }
 
-#endif
-
-#if defined(MINI_ALPHA_EV4) || defined(MINI_ALPHA_EB164)
 void ev4_flush_tlb_current(struct mm_struct *mm)
 {
 }
@@ -106,7 +124,6 @@ ev4_get_mmu_context(struct task_struct *p)
 {
 
 }
-#endif
 
 #ifndef MINI_ALPHA_RUFFIAN
 
@@ -163,6 +180,5 @@ int common_swizzle(struct pci_dev *dev, int *pinp)
 }
 
 
-#if defined(MINI_ALPHA_CABRIOLET) || defined (MINI_ALPHA_EB164) || defined(MINI_ALPHA_SX164)
 unsigned long loops_per_sec = 100000000UL;
-#endif
+

@@ -1704,6 +1704,7 @@ void milo(void)
 	if (command_string == NULL) {
 		error("Not enough memory");
 	}
+
 	scratch = command_string + 256;
 
 #ifdef MINI_NVRAM

@@ -191,7 +191,8 @@ unsigned int allocate_many_pfn(unsigned int count, int type);
 #endif
 
 #ifndef MAX_KERNEL_SIZE
-#define MAX_KERNEL_SIZE		0x400000
+// #define MAX_KERNEL_SIZE		0x400000
+#define MAX_KERNEL_SIZE		0x800000
 #endif
 
 /*****************************************************************************

@@ -48,7 +48,7 @@ your own risk.
 #include "milo.h"
 #include "video.h"
 
-#ifdef MINI_ALPHA_P2K
+#if defined(MINI_ALPHA_P2K) || defined(MINI_ALPHA_AVANTI) || defined(MINI_ALPHA_NONAME) || defined (MINI_ALPHA_XL)
 #include <linux/tty.h>
 struct screen_info screen_info;
 #endif

@@ -36,12 +36,12 @@ extern struct alpha_machine_vector cabriolet_mv;
 extern struct alpha_machine_vector eb164_mv;
 #endif
 #ifdef MINI_ALPHA_EB64P
-//extern struct alpha_machine_vector eb64p_mv;
-extern struct alpha_machine_vector cabriolet_mv;
-
+extern struct alpha_machine_vector eb64p_mv;
+struct alpha_machine_vector cabriolet_mv;
 #endif
 #ifdef MINI_ALPHA_EB66
 extern struct alpha_machine_vector eb66_mv;
+struct alpha_machine_vector cabriolet_mv;
 #endif
 #ifdef MINI_ALPHA_EB66P
 extern struct alpha_machine_vector eb66p_mv;
@@ -100,7 +100,7 @@ void init_machvec(void)
 	alpha_mv = eb164_mv;
 #endif
 #ifdef MINI_ALPHA_EB64P
-	alpha_mv = cabriolet_mv;
+	alpha_mv = eb64p_mv;
 #endif
 #ifdef MINI_ALPHA_EB66
 	alpha_mv = eb66_mv;

@@ -1,0 +1,34 @@
+#!/bin/bash
+set -e
+for i in \
+	"Alpha-XLT	XLT"		\
+	"Alpha-XL	XL"		\
+	"AlphaBook1	BOOK1"		\
+	"Avanti		AVANTI"		\
+	"Cabriolet	CABRIOLET"	\
+	"EB66		EB66"		\
+	"EB66+		EB66P"		\
+	"EB64+		EB64P"		\
+	"EB164		EB164"		\
+	"PC164		PC164"		\
+	"LX164		LX164"		\
+	"SX164		SX164"		\
+	"Noname		NONAME"		\
+	"Takara		TAKARA"		\
+	"Mikasa		MIKASA"		\
+	"Alcor		ALCOR"		\
+	"Miata		MIATA"		\
+	"Ruffian	RUFFIAN"	\
+	"Platform2000	P2K"
+do
+	p=($i)
+
+	sed -e 1,\$s/^#\ \\\(MINI_ALPHA_${p[1]}\\\)\ is\ not.\*\$/\\\1=y/ \
+	    -e 1,\$s/^#\ \\\(MINI_ALPHA_${p[2]}\\\)\ is\ not.\*\$/\\\1=y/ \
+		Documentation/defconfig.milo > .config
+	make clean
+	make oldconfig
+	make subdirs milo
+	miloname=`echo milo-2.2-14-${p[1]}|tr "A-Z" "a-z"`
+	cp milo binaries/$miloname
+done

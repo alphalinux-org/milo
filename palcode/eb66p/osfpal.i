@@ -5013,7 +5013,7 @@ pal_reset_cont:
 
 	srl	$19 , 16, $8 		 
 
-	ldah	 $7  , (( 0xDECB +0x8000) >> 16)($31 ); lda	 $7  , ( 0xDECB &0xffff)( $7  ) 			 
+	ldah	 $7  , (( 0xDECA +0x8000) >> 16)($31 ); lda	 $7  , ( 0xDECA &0xffff)( $7  ) 			 
 
 	cmpeq	$8 , $7 , $8 		 
 	beq	$8 , 2f			 

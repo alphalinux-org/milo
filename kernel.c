@@ -10,6 +10,7 @@
  * Stefan Reinauer, <stepan@suse.de>
  */
 
+#include <linux/config.h>
 #include <linux/kernel.h>
 #include <linux/types.h>
 #include <linux/kdev_t.h>
@@ -33,6 +34,7 @@
 #include <asm/ucontext.h>
 
 #include <linux/smp_lock.h>
+#include "milo.h"
 
 #define PIDHASH_SZ (NR_TASKS >> 2)
 
@@ -400,6 +402,104 @@ do_entIF(unsigned long type, unsigned long a1,
 #endif
 }
 
+#if 1
+
+/*
+ * Event timer code
+ */
+#define TVN_BITS 6
+#define TVR_BITS 8
+#define TVN_SIZE (1 << TVN_BITS)
+#define TVR_SIZE (1 << TVR_BITS)
+#define TVN_MASK (TVN_SIZE - 1)
+#define TVR_MASK (TVR_SIZE - 1)
+
+struct timer_vec {
+        int index;
+        struct timer_list *vec[TVN_SIZE];
+};
+
+struct timer_vec_root {
+        int index;
+        struct timer_list *vec[TVR_SIZE];
+};
+
+static struct timer_vec tv5 = { 0 };
+static struct timer_vec tv4 = { 0 };
+static struct timer_vec tv3 = { 0 };
+static struct timer_vec tv2 = { 0 };
+static struct timer_vec_root tv1 = { 0 };
+ 
+
+static unsigned long timer_jiffies = 0;
+
+static inline void insert_timer(struct timer_list *timer,
+                                struct timer_list **vec, int idx)
+{
+        if ((timer->next = vec[idx]))
+                vec[idx]->prev = timer;
+        vec[idx] = timer;
+        timer->prev = (struct timer_list *)&vec[idx];
+}
+
+static inline void internal_add_timer(struct timer_list *timer)
+{
+        /*
+         * must be cli-ed when calling this
+         */
+        unsigned long expires = timer->expires;
+        unsigned long idx = expires - timer_jiffies;
+
+        if (idx < TVR_SIZE) {
+                int i = expires & TVR_MASK;
+                insert_timer(timer, tv1.vec, i);
+        } else if (idx < 1 << (TVR_BITS + TVN_BITS)) {
+                int i = (expires >> TVR_BITS) & TVN_MASK;
+                insert_timer(timer, tv2.vec, i);
+        } else if (idx < 1 << (TVR_BITS + 2 * TVN_BITS)) {
+                int i = (expires >> (TVR_BITS + TVN_BITS)) & TVN_MASK;
+                insert_timer(timer, tv3.vec, i);
+        } else if (idx < 1 << (TVR_BITS + 3 * TVN_BITS)) {
+                int i = (expires >> (TVR_BITS + 2 * TVN_BITS)) & TVN_MASK;
+                insert_timer(timer, tv4.vec, i);
+        } else if ((signed long) idx < 0) {
+                /* can happen if you add a timer with expires == jiffies,
+                 * or you set a timer to go off in the past
+                 */
+                insert_timer(timer, tv1.vec, tv1.index);
+        } else if (idx <= 0xffffffffUL) {
+                int i = (expires >> (TVR_BITS + 3 * TVN_BITS)) & TVN_MASK;
+                insert_timer(timer, tv5.vec, i);
+        } else {
+                /* Can only get here on architectures with 64-bit jiffies */
+                timer->next = timer->prev = timer;
+        }
+}
+
+static inline int detach_timer(struct timer_list *timer)
+{
+        struct timer_list *prev = timer->prev;
+        if (prev) {
+                struct timer_list *next = timer->next;
+                prev->next = next;
+                if (next)
+                        next->prev = prev;
+                return 1;
+        }
+        return 0;
+}
+
+void mod_timer(struct timer_list *timer, unsigned long expires)
+{
+        unsigned long flags;
+
+        spin_lock_irqsave(&timerlist_lock, flags);
+        timer->expires = expires;
+        detach_timer(timer);
+        internal_add_timer(timer);
+        spin_unlock_irqrestore(&timerlist_lock, flags);
+}
+#endif
 void es1888_init(void)
 {
 }

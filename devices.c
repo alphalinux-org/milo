@@ -229,6 +229,7 @@ void dev_config(void)
 {
 	struct pci_dev *dev;
 	int scsi_index = 0;
+	unsigned char dlc;
 	unsigned short cmd;
 
 	/* go through PCI devices and setup things that we know about: */
@@ -265,7 +266,14 @@ void dev_config(void)
 			case PCI_DEVICE_ID_INTEL_82378:
 				saturn_config(dev->bus, dev->devfn);
 				break;
-
+			case PCI_DEVICE_ID_INTEL_82371SB_0:
+				pci_read_config_byte(dev, 0x82, &dlc);
+				if (!(dlc & 1<<1)) {
+					printk("PIIX3: Enabling Passive Release\n");
+					dlc |= 1<<1;
+					pci_write_config_byte(dev, 0x82, dlc);
+				}
+				break;
 			default:
 				if ((dev->class >> 8) ==
 				    PCI_CLASS_BRIDGE_ISA) {

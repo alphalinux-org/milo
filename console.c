@@ -13,6 +13,8 @@
 #include <linux/vt_kern.h>
 #include <linux/init.h>
 
+#include "milo.h"
+
 /*
  *  Dummy console driver
  */

@@ -1,7 +1,23 @@
+*** 99/12/02 *** stepan@suse.de ***********************************************
+
+  * Fixed kernel.c to compile with IDE drivers again :o)
+  * told milo.c about optimization of Intel 82371SB ISA bridge
+  * compile fixes to add support for the following platforms:
+    * LX164
+    * PC164
+    * EB64+
+    * EB66
+    * EB66+
+    * Avanti
+    * Plattform2000
+    * Noname
+    * XL
+    * AlphaBOOK 1
+
 *** 99/11/29 *** stepan@suse.de ***********************************************
 
   * Minor compile fixes. The following targets are at least compiling cleanly:
-    * Alcor
+    * Alcor/XLT
     * Cabriolet
     * EB164
     * Miata

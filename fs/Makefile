@@ -1,16 +1,17 @@
 #
 # First, where's the linux kernel that we're building against?
 #
-include ../.config
+TOPDIR=..
+
+include $(TOPDIR)/.config
 include $(KSRC)/.config
 
-TOPDIR=..
 CC = gcc
 DEFINES	=
 INCLUDES = -I. -I.. 
 CFLAGS  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
-	   -pipe -mno-fp-regs -ffixed-8  -Wa,-m21164a -D__KERNEL__ -D__linux__ \
-	   -mcpu=ev56 -fno-strict-aliasing 
+	   -pipe -mno-fp-regs -ffixed-8  -Wa,-mev6 -D__KERNEL__ -D__linux__ \
+	   -mcpu=ev5 -fno-strict-aliasing -I$(KSRC)/include
 
 LDFLAGS	= -O
 

@@ -56,8 +56,10 @@ OBJSTRIP = $(KSRC)/arch/alpha/boot/tools/objstrip
 #
 
 LINKFLAGS =  -non_shared -N 
-CFLAGS	  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 \
-             -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__ -D__linux__
+CFLAGS	  =	-Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
+		-fno-strict-aliasing -mcpu=ev5 -pipe -mno-fp-regs \
+		-ffixed-8 -Wa,-mev6 -D__KERNEL__ -D__linux__ \
+		-I$(KSRC)/include
 
 LIBS	  =   $(KSRC)/lib/lib.a $(KSRC)/arch/alpha/lib/lib.a generic.o
 
@@ -94,7 +96,7 @@ MILOLINKFLAGS := $(LINKFLAGS) -Ttext $(DECOMP_BASE)
 FSLIB  		= fs-milo.a
 VIDEOLIB	= video-milo.a
 
-MINI_LIBS	:= $(LIBS) fs/$(FSLIB) video/$(VIDEOLIB)
+MINI_LIBS	:= fs/$(FSLIB) video/$(VIDEOLIB)
 
 #
 #  The kernel config utility tells us what sort of system it is.  Here we derive
@@ -104,6 +106,10 @@ MINI_LIBS	:= $(LIBS) fs/$(FSLIB) video/$(VIDEOLIB)
 
 KPATH	:= $(KSRC)/arch/alpha/kernel
 
+#
+# AlphaBook1 is a NONAME.
+#
+
 ifdef MINI_ALPHA_NONAME
 MACHINE_TYPE 	=  -DDC21066
 PALCODE_DIR  	=  palcode/noname
@@ -111,6 +117,9 @@ SYSTEM_SPECIFIC =  -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
 ALL		:= $(ALL) mboot milo.dd #fmu.gz
 ASFLAGS   	=  -m21066
+PLATFORM_OBJECTS   := $(KPATH)/sys_sio.o $(KPATH)/core_lca.o
+# unwanted:
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_P2K
@@ -118,6 +127,9 @@ MACHINE_TYPE 	=  -DDC21066
 PALCODE_DIR  	=  palcode/p2k
 SYSTEM_SPECIFIC = 
 ASFLAGS   	=  -m21066
+PLATFORM_OBJECTS   := $(KPATH)/sys_sio.o $(KPATH)/core_apecs.o
+# unwanted:
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o
 endif
 
 ifdef MINI_ALPHA_CABRIOLET
@@ -127,6 +139,9 @@ SYSTEM_SPECIFIC	=  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
 ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
 ASFLAGS  	=  -m21064
+PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_apecs.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o kernel/core_pyxis.o kernel/core_cia.o
 endif
 
 ifdef MINI_ALPHA_EB164
@@ -136,6 +151,9 @@ SYSTEM_SPECIFIC =  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
 ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
 ASFLAGS   	=  -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_cia.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o kernel/core_pyxis.o kernel/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_PC164
@@ -145,6 +163,9 @@ SYSTEM_SPECIFIC	=  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
 ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
 ASFLAGS   	= -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_cia.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o kernel/core_pyxis.o kernel/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_LX164
@@ -154,6 +175,9 @@ SYSTEM_SPECIFIC =  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
 ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
 ASFLAGS   	=  -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_pyxis.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o kernel/core_cia.o kernel/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_SX164
@@ -162,6 +186,7 @@ PALCODE_DIR 	=  palcode/sx164
 SYSTEM_SPECIFIC =  -DI28F008SA #-DMINI_NVRAM
 ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
 ASFLAGS   	=  -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_sx164.o $(KPATH)/core_pyxis.o
 endif
 
 ifdef MINI_ALPHA_RUFFIAN
@@ -170,6 +195,7 @@ PALCODE_DIR 	=  palcode/pc164
 SYSTEM_SPECIFIC = 
 ALL		:= $(ALL) mboot
 ASFLAGS		= -m21164a
+PLATFORM_OBJECTS   := $(KPATH)/sys_ruffian.o $(KPATH)/core_pyxis.o
 endif
 
 ifdef MINI_ALPHA_TAKARA
@@ -178,6 +204,7 @@ PALCODE_DIR	=  palcode/takara
 SYSTEM_SPECIFIC	=  -DI28F008SA #-DMINI_NVRAM
 ALL		:= $(ALL) mboot milo.dd milo.rom #fmu.gz
 ASFLAGS   	=  -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_takara.o $(KPATH)/core_cia.o
 endif
 
 ifdef MINI_ALPHA_ALCOR
@@ -186,6 +213,7 @@ PALCODE_DIR 	=  palcode/eb164
 SYSTEM_SPECIFIC = 
 ALL		:= $(ALL) mboot  milo.dd
 ASFLAGS   	=  -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_alcor.o $(KPATH)/core_cia.o
 endif
 
 ifdef MINI_ALPHA_XLT
@@ -194,6 +222,7 @@ PALCODE_DIR	=  palcode/eb164
 SYSTEM_SPECIFIC	= 
 ALL		:= $(ALL) mboot  milo.dd
 ASFLAGS   	=  -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_alcor.o $(KPATH)/core_cia.o
 endif
 
 ifdef MINI_ALPHA_MIATA
@@ -202,6 +231,7 @@ PALCODE_DIR 	=  palcode/miata
 SYSTEM_SPECIFIC = 
 ALL		:= $(ALL) mboot  milo.dd
 ASFLAGS   	=  -m21164
+PLATFORM_OBJECTS   := $(KPATH)/sys_miata.o $(KPATH)/core_pyxis.o
 endif
 
 ifdef MINI_ALPHA_EB66
@@ -209,6 +239,9 @@ MACHINE_TYPE	=  -DDC21066
 PALCODE_DIR	=  palcode/eb66
 SYSTEM_SPECIFIC = 
 ASFLAGS   	=  -m21066
+PLATFORM_OBJECTS   := $(KPATH)/sys_eb64p.o $(KPATH)/core_lca.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_apecs.o 
 endif
 
 ifdef MINI_ALPHA_EB64P
@@ -216,8 +249,15 @@ MACHINE_TYPE	=  -DDC21064
 PALCODE_DIR	=  palcode/eb64p
 SYSTEM_SPECIFIC	= 
 ASFLAGS		=  -m21064
-ALL		:= $(ALL) 
+ALL		:= $(ALL)
+PLATFORM_OBJECTS   := $(KPATH)/sys_eb64p.o $(KPATH)/core_apecs.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o 
 endif
+
+#
+# Alpha XL is Avanti, too!
+#
 
 ifdef MINI_ALPHA_AVANTI
 MACHINE_TYPE	=  -DDC21064
@@ -225,6 +265,9 @@ PALCODE_DIR 	=  palcode/avanti
 SYSTEM_SPECIFIC =  
 ASFLAGS   	=  -m21064
 ALL		:= $(ALL) mboot  milo.dd
+PLATFORM_OBJECTS   := $(KPATH)/sys_sio.o $(KPATH)/core_apecs.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o 
 endif
 
 ifdef MINI_ALPHA_MIKASA
@@ -233,6 +276,9 @@ PALCODE_DIR	=  palcode/mikasa
 SYSTEM_SPECIFIC = 
 ASFLAGS   	=  -m21064
 ALL		:= $(ALL) mboot  milo.dd
+PLATFORM_OBJECTS  := $(KPATH)/sys_mikasa.o  $(KPATH)/core_apecs.o
+#unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_cia.o 
 endif
 
 ifdef MINI_ALPHA_EB66P
@@ -243,6 +289,9 @@ SYSTEM_SPECIFIC =  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
 ALL		:= $(ALL) #fmu.gz
 ASFLAGS   	=  -m21066
+PLATFORM_OBJECTS  := $(KPATH)/sys_cabriolet.o $(KPATH)/core_lca.o
+# unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_cia.o kernel/core_pyxis.o kernel/core_apecs.o
 endif
 
 #
@@ -292,62 +341,63 @@ endif
 
 KERNEL_OBJECTS := $(KSRC)/kernel/softirq.o $(KSRC)/arch/alpha/kernel/irq.o
 
-MILO_EXE_OBJECTS :=  milo.compressed.o uart.o printf.o
-
 FLASH_OBJECTS = head.o flash/flash_main.o flash/flash.o \
 		flash/noname.o flash/eb.o flash/28f008sa.o
 
 STUB_OBJECTS =	head.o stub.o uart.o printf.o support.o \
-		zip/inflate.o zip/unzip.o
+		dumbirq.o zip/inflate.o zip/unzip.o
 
-RELOCATE_OBJECTS = head.o relocate.o
+RELOCATE_OBJECTS = head.o relocate.o uart.o printf.o dumbirq.o
+
+# **********************************************************
+#
+# Platform dependant local files.
+#
 
 ifdef MINI_ALPHA_PC164
-OBJECTS	:= $(OBJECTS) smc.o
+OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-DUMB_OBJECTS	:= $(DUMB_OBJECTS) smc.o
+STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_CABRIOLET
-OBJECTS	:= $(OBJECTS) smc.o
+OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-DUMB_OBJECTS	:=  $(DUMB_OBJECTS) smc.o
+STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_EB66P
-OBJECTS	:= $(OBJECTS) smc.o
+OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-DUMB_OBJECTS	:=  $(DUMB_OBJECTS) smc.o
+STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_EB164
-OBJECTS	:= $(OBJECTS) smc.o
+OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-DUMB_OBJECTS	= smc.o
+STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_LX164
 KERNEL_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c93x.o $(KERNEL_OBJECTS)
-MILO_EXE_OBJECTS := $(MILO_EXE_OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
 STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_MIATA
 PLATFORM_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(PLATFORM_OBJECTS)
 endif
-ifdef MINI_ALPHA_SX164
-DUMB_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(DUMB_OBJECTS)
-endif
 
 ifdef MINI_ALPHA_SX164
-KERNEL_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(KERNEL_OBJECTS)
-MILO_EXE_OBJECTS := $(MILO_EXE_OBJECTS) smc.o
-#FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+PLATFORM_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(PLATFORM_OBJECTS)
+RELOCATE_OBJECTS	:= $(RELOCATE_OBJECTS) smc.o
+STUB_OBJECTS		:= $(STUB_OBJECTS) smc.o
+#FLASH_OBJECTS		:= $(FLASH_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_MIKASA
@@ -358,70 +408,10 @@ ifdef MINI_ALPHA_ALCOR
 OBJECTS		:= $(OBJECTS) pceb.o
 endif
 
+# ************************************************************************************
 #
 #  What objects/libraries that we need from the Linux kernel depends on what 
 #  we're building.
-#
-
-DUMB_OBJECTS	:= dumbirq.o $(DUMB_OBJECTS)
-
-ifdef MINI_ALPHA_LCA
-PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o 
-endif
-ifdef MINI_ALPHA_APECS
-PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_apecs.o 
-endif
-ifdef MINI_ALPHA_CIA
-PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_cia.o 
-endif
-ifdef MINI_ALPHA_PYXIS
-PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_pyxis.o 
-endif
-
-# Board support
-
-ifneq ($(MINI_ALPHA_ALCOR)$(MINI_ALPHA_XLT),)
-PLATFORM_OBJECTS   := $(KPATH)/sys_alcor.o $(PLATFORM_OBJECTS)
-endif
-ifdef MINI_ALPHA_AVANTI
-PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o
-endif
-ifdef MINI_ALPHA_EB64P
-PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o 
-endif
-
-ifneq ($(MINI_ALPHA_CABRIOLET)$(MINI_ALPHA_EB164)$(MINI_ALPHA_EB66P)$(MINI_ALPHA_LX164)$(MINI_ALPHA_PC164),)
-	PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_pyxis.o \
-		$(KPATH)/core_apecs.o $(KPATH)/core_cia.o $(KPATH)/core_lca.o 
-endif
-ifdef MINI_ALPHA_EB64P
-PLATFORM_OBJECTS   := $(KPATH)/sys_eb64p.o $(PLATFORM_OBJECTS)
-endif
-
-ifdef MINI_ALPHA_EB66
-PLATFORM_OBJECTS   := $(KPATH)/sys_eb64p.o $(KPATH)/core_apecs.o $(PLATFORM_OBJECTS)
-endif
-ifdef MINI_ALPHA_MIATA
-PLATFORM_OBJECTS   := $(KPATH)/sys_miata.o $(PLATFORM_OBJECTS)
-endif
-ifdef MINI_ALPHA_MIKASA
-PLATFORM_OBJECTS  := $(KPATH)/sys_mikasa.o  $(KPATH)/core_cia.o $(PLATFORM_OBJECTS)
-endif
-ifneq ($(MINI_ALPHA_BOOK1)$(MINI_ALPHA_AVANTI)$(MINI_ALPHA_NONAME)$(MINI_ALPHA_P2K)$(MINI_ALPHA_XL),)
-PLATFORM_OBJECTS   := $(KPATH)/sys_sio.o $(PLATFORM_OBJECTS)
-endif
-ifneq ($(MINI_ALPHA_NONAME)$(MINI_ALPHA_P2K),)
-PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_apecs.o 
-endif
-ifdef MINI_ALPHA_SX164
-PLATFORM_OBJECTS   := $(KPATH)/sys_sx164.o $(PLATFORM_OBJECTS)
-endif
-ifdef MINI_ALPHA_TAKARA
-PLATFORM_OBJECTS   := $(KPATH)/sys_takara.o $(PLATFORM_OBJECTS)
-endif
-ifdef MINI_ALPHA_RUFFIAN
-PLATFORM_OBJECTS   := $(KPATH)/sys_ruffian.o $(PLATFORM_OBJECTS)
-endif
 
 ifdef CONFIG_PCI
 KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
@@ -443,6 +433,7 @@ KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
 #FMU_OBJECTS := $(FMU_OBJECTS)  \
 #		  $(KSRC)/drivers/pci/oldproc.o
 endif
+
 ifdef CONFIG_PCI_QUIRKS
 KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
 		  $(KSRC)/drivers/pci/quirks.o
@@ -477,7 +468,7 @@ KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/fcntl.o
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/file.o
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/locks.o 
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/inode.o
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/file_table.o
+# KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/file_table.o
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/namei.o
 
 #
@@ -486,6 +477,9 @@ KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/namei.o
 #
 
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/char/random.o
+
+
+# ***********************************************************************
 
 #
 #  The set of targets for this directory depends on what system we're 
@@ -531,9 +525,12 @@ micropal.nh:	micropal $(OBJSTRIP)
 #	The miniloader itself (milo.full)
 # ----------------------------------------------------------------------------
 
-milo.full.exe: version.h $(OBJECTS) $(COMMON_OBJECTS) $(KERNEL_OBJECTS) $(PLATFORM_OBJETCS) $(MINI_LIBS)
+milo.full.exe: version.h $(OBJECTS) $(COMMON_OBJECTS) $(KERNEL_OBJECTS) $(PLATFORM_OBJETCS) $(MINI_LIBS) $(LIBS)
 
-	$(LD) $(FULLLINKFLAGS) $(OBJECTS) $(COMMON_OBJECTS) $(KERNEL_OBJECTS) $(PLATFORM_OBJECTS) $(MINI_LIBS) \
+	$(LD) $(FULLLINKFLAGS) \
+		$(OBJECTS) $(COMMON_OBJECTS) \
+		$(KERNEL_OBJECTS) $(PLATFORM_OBJECTS) \
+		$(MINI_LIBS) $(LIBS) \
 		-o milo.full.exe || \
 		(rm -f milo.full.exe && exit 1)
 	$(NM) milo.full.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > milo.map
@@ -558,9 +555,8 @@ milo.full.s:	tools/bin/data milo.full
 
 milo.full.o:	milo.full.s
 
-milo.compressed.exe: $(STUB_OBJECTS) $(DUMB_OBJECTS) milo.full.o
-	$(LD) $(STUBLINKFLAGS) $(STUB_OBJECTS) $(DUMB_OBJECTS) \
-		milo.full.o $(LIBS) $(PLATFORM_OBJECTS) \
+milo.compressed.exe: $(STUB_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.full.o
+	$(LD) $(STUBLINKFLAGS) $(STUB_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.full.o \
 		-o milo.compressed.exe || \
 		(rm -f milo.compressed.exe && exit 1)
 	$(NM) milo.compressed.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > stub.map
@@ -585,8 +581,8 @@ milo.compressed.s:	tools/bin/data milo.compressed
 
 milo.compressed.o:	milo.compressed.s
 
-milo.exe: $(RELOCATE_OBJECTS) $(PLATFORM_OBJECTS) $(DUMB_OBJECTS) milo.compressed.o # smc.o
-	$(LD) $(MILOLINKFLAGS) $(RELOCATE_OBJECTS) $(MILO_EXE_OBJECTS) $(PLATFORM_OBJECTS) $(DUMB_OBJECTS) $(LIBS) \
+milo.exe: $(RELOCATE_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.compressed.o
+	$(LD) $(MILOLINKFLAGS) $(RELOCATE_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.compressed.o \
 		-o milo.exe || \
 		(rm -f milo.exe && exit 1)
 	$(NM) milo.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > relocate.map
@@ -646,10 +642,10 @@ fmu.gz:	fmu
 	gzip -9 tmp
 	mv tmp.gz fmu.gz
 
-fmu: $(FLASH_OBJECTS) $(COMMON_OBJECTS) $(MINI_LIBS) $(FMU_OBJECTS) flash/flash_image.o
+fmu: $(FLASH_OBJECTS) $(COMMON_OBJECTS) $(MINI_LIBS) $(LIBS) $(FMU_OBJECTS) flash/flash_image.o
 	$(LD) $(FMULINKFLAGS) \
 		$(FLASH_OBJECTS) $(COMMON_OBJECTS) $(PLATFORM_OBJECTS) flash/flash_image.o \
-		$(DUMB_OBJECTS) $(MINI_LIBS) \
+		$(MINI_LIBS) $(LIBS) \
 		-o fmu || \
 		(rm -f fmu && exit 1)
 	$(NM) fmu | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > fmu.map
@@ -699,7 +695,7 @@ clean:
 	rm -f $(ALL) *.nh *.map *.exe *.o flash/*.o flash/flash_image.s *.gz \
 		mboot *~ milo.exe milo.full* milo.dd milo.rom milo.compressed* \
 		*.stripped *.i fmu micropal autoconf.h version.h .config.old \
-		zip/*.o
+		zip/*.o kernel/*.o
 
 	$(MAKE) -C fs clean
 	$(MAKE) -C video clean

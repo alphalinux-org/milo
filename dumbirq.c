@@ -24,7 +24,9 @@
 
 #include "milo.h"
 
+#ifdef CONFIG_ALPHA_GENERIC
 int alpha_use_srm_setup;
+#endif
 
 #if defined(MINI_ALPHA_NONAME) || defined(MINI_ALPHA_P2K) || defined(MINI_ALPHA_AVANTI) || defined(MINI_ALPHA_XL)
 #include <linux/tty.h>

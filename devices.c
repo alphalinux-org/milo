@@ -794,12 +794,14 @@ int check_disk_change(kdev_t dev)
 	return 1;
 }
 
-void invalidate_buffers(kdev_t dev)
+#define DEBUG_DEVICES
+void __invalidate_buffers(kdev_t dev, int i)
 {
 #ifdef DEBUG_DEVICES
 	printk("invalidate_buffers called\n");
 #endif
 }
+#undef DEBUG_DEVICES
 
 void sync_dev(kdev_t dev)
 {

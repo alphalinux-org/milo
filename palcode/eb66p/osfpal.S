@@ -166,6 +166,8 @@
         .asciz "$Id: osfpal.S,v 1.1.1.1 1995/08/01 17:33:56 paradis Exp $"
 #endif
 
+	.set	noat
+
 #include	"dc21064.h"	/* DECchip 21064 specific definitions	*/
 #include	"osf.h"		/* OSF/1 specific definitions		*/
 #include	"macros.h"	/* Common macro definitions		*/

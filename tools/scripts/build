@@ -29,6 +29,6 @@ do
 	make clean
 	make oldconfig
 	make subdirs milo
-	miloname=`echo milo-2.2-14-${p[1]}|tr "A-Z" "a-z"`
+	miloname=`echo milo-2.2-15-${p[1]}|tr "A-Z" "a-z"`
 	cp milo binaries/$miloname
 done

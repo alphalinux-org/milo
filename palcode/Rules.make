@@ -125,6 +125,8 @@ depend:
 clean:
 	rm -f core osfpal.o $(IFILES)
 	rm -f osfpal.lis osfpal.nh osfpal.map osfpal
+	rm -f osfpal.i
+	rm -f platform.i
 
 else
 
@@ -136,6 +138,5 @@ osfpal.nh:	osfpal.nh.uu
 
 clean:
 	rm -f osfpal.nh
-
 
 endif

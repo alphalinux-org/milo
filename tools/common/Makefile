@@ -24,7 +24,6 @@ depend: disassm.c romhead.c
 
 clean:
 		rm -f *.o *~ \#*\# *.bak core
-		rcsclean
 
 # DO NOT DELETE THIS LINE -- make depend depends on it.
 

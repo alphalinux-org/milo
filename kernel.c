@@ -123,6 +123,7 @@ void generic_kill_arch(int mode, char *restart_cmd)
 	halt();
 }
 #endif
+
 /*****************************************************
  *     Output fucntions                              *
  *****************************************************/
@@ -305,6 +306,14 @@ int __down_interruptible(struct semaphore *sem)
 	return 0;
 }
 
+#if 1
+struct file *inuse_filps = NULL;
+
+void fput(struct file *file)
+{
+	printk("fput called\n");
+}
+#endif
 void __fput(struct file *filp)
 {
 	struct dentry *dentry = filp->f_dentry;
@@ -505,4 +514,7 @@ void es1888_init(void)
 }
 
 struct new_utsname system_utsname;
+
+#ifdef CONFIG_ALPHA_GENERIC
 int alpha_using_srm=0, alpha_use_srm_setup=0;
+#endif

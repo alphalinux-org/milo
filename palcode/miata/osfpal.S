@@ -248,6 +248,8 @@
 	.asciz "$Id: osfpal.s,v 1.46 1997/05/23 20:47:05 fdh Exp $"
 #endif
 
+	.set	noat
+
 #include "dc21164.h"		// DECchip 21164 specific definitions
 #include "osf.h"		// OSF/1 specific definitions
 #include "macros.h"		// Global macro definitions

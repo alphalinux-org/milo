@@ -48,6 +48,12 @@ your own risk.
 #include "milo.h"
 #include "video.h"
 
+#ifdef MINI_ALPHA_P2K
+#include <linux/tty.h>
+struct screen_info screen_info;
+#endif
+
+
 extern struct bootvideo decbiosvideo;
 extern struct bootvideo freebiosvideo;
 extern struct bootvideo vgavideo;

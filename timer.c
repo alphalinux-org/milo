@@ -28,6 +28,7 @@ your own risk.
 #include <linux/timer.h>
 #include <linux/sched.h>
 #include <linux/mc146818rtc.h>
+#include <linux/ioport.h>
 #include <asm/io.h>
 
 #include "milo.h"

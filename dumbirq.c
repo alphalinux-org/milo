@@ -16,10 +16,13 @@
 #include <linux/kernel.h>
 #include <linux/ptrace.h>
 #include <linux/sched.h>
+#include <linux/pci.h>
 #include <asm/current.h>
 #include <asm/io.h>
 #include <asm/machvec.h> 
 #include <asm/mmu_context.h> 
+
+#include "milo.h"
 
 int alpha_use_srm_setup;
 
@@ -52,11 +55,9 @@ process_mcheck_info(unsigned long vector, unsigned long la_ptr,
 }
 
 /* ---- */
-
+#if defined(MINI_ALPHA_EV5) || defined (MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_MIKASA)
 void ev5_flush_tlb_current(struct mm_struct *mm)
 {
-//        get_new_mmu_context(current, mm);
-//        reload_context(current);
 }
 
 void
@@ -78,3 +79,90 @@ ev5_get_mmu_context(struct task_struct *p)
 {
 
 }
+
+#endif
+
+#if defined(MINI_ALPHA_EV4) || defined(MINI_ALPHA_EB164)
+void ev4_flush_tlb_current(struct mm_struct *mm)
+{
+}
+
+void
+ev4_flush_tlb_other(struct mm_struct *mm)
+{
+        mm->context = 0;
+}
+
+void
+ev4_flush_tlb_current_page(struct mm_struct * mm,
+                           struct vm_area_struct *vma,
+                           unsigned long addr)
+{
+
+}
+
+void
+ev4_get_mmu_context(struct task_struct *p)
+{
+
+}
+#endif
+
+#ifndef MINI_ALPHA_RUFFIAN
+
+void isa_device_interrupt(unsigned long vector, struct pt_regs * regs) 
+{
+
+}
+void layout_all_busses(unsigned long io_base, unsigned long mem_base)
+{
+
+}
+
+void common_pci_fixup(int (*map_irq)(struct pci_dev *dev, int slot, int pin),
+                 int (*swizzle)(struct pci_dev *dev, int *pin))
+{
+
+}
+
+void generic_init_pit(void)
+{
+}
+
+void generic_ack_irq(unsigned long irq)
+{
+
+}
+
+int alpha_using_srm=0;
+
+void es1888_init(void)
+{
+
+}
+
+unsigned long _alpha_irq_masks[2] = {~0UL, ~0UL };
+
+#endif
+
+#if !defined(MINI_ALPHA_RUFFIAN) && !defined(MINI_ALPHA_MIATA)
+void enable_ide(void)
+{
+}
+#endif
+
+
+void srm_device_interrupt(unsigned long vector, struct pt_regs * regs)
+{
+
+}
+
+int common_swizzle(struct pci_dev *dev, int *pinp)
+{
+	return 0;
+}
+
+
+#if defined(MINI_ALPHA_CABRIOLET) || defined (MINI_ALPHA_EB164) || defined(MINI_ALPHA_SX164)
+unsigned long loops_per_sec = 100000000UL;
+#endif

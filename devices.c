@@ -37,8 +37,10 @@ your own risk.
 #include <linux/interrupt.h>
 #include <linux/vmalloc.h>
 #include <asm/uaccess.h>
-
 #include "milo.h"
+#ifdef MINI_ALPHA_LCA
+#include <asm/core_lca.h>
+#endif
 #include "uart.h"
 #include "fs.h"
 

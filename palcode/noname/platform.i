@@ -3294,7 +3294,7 @@ sys_cserve_jtopal:
         hw_ldq/p    $19 , 0x378 ($25 ) 
         srl     $19 , 16, $1                
 
-	ldiq  $2  ,  0xDECB  			 
+	ldiq  $2  ,  0xDECA  			 
 
         cmpeq   $1 , $2 , $1                
         blbc    $1 , 1f                   

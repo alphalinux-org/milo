@@ -1,5 +1,17 @@
 *** 99/11/29 *** stepan@suse.de ***********************************************
 
+  * Minor compile fixes. The following targets are at least compiling cleanly:
+    * Alcor
+    * Cabriolet
+    * EB164
+    * Miata
+    * Mikasa
+    * Ruffian (tested/working)
+    * SX164
+    * Takara
+
+*** 99/11/29 *** stepan@suse.de ***********************************************
+
   * Updated Configure Script (from linux-2.2.13)
   * Added machine choice to config.
   * moved text stuff to Documentation/ directory.

@@ -95,7 +95,6 @@ FSLIB  		= fs-milo.a
 VIDEOLIB	= video-milo.a
 
 MINI_LIBS	:= $(LIBS) fs/$(FSLIB) video/$(VIDEOLIB)
-
 #
 #  The kernel config utility tells us what sort of system it is.  Here we derive
 #  some more information from this, like where's the PALcode?  Some of these control 
@@ -294,7 +293,7 @@ KERNEL_OBJECTS := $(KSRC)/kernel/softirq.o $(KSRC)/arch/alpha/kernel/irq.o
 
 MILO_EXE_OBJECTS :=  milo.compressed.o uart.o printf.o
 
-FLASH_OBJECTS = head.o flash/flash_main.o flash/flash.o flash/noname.o flash/eb.o flash/28f008sa.o generic.o
+FLASH_OBJECTS = head.o flash/flash_main.o flash/flash.o flash/noname.o flash/eb.o flash/28f008sa.o
 
 STUB_OBJECTS = \
 	head.o stub.o uart.o printf.o support.o \
@@ -308,12 +307,33 @@ ifdef MINI_ALPHA_PC164
 STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
 endif
 
+ifdef MINI_ALPHA_CABRIOLET
+OBJECTS	:= $(OBJECTS) smc.o
+#FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
+#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+DUMB_OBJECTS	= smc.o
+endif
+
+ifdef MINI_ALPHA_EB164
+OBJECTS	:= $(OBJECTS) smc.o
+#FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
+#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+DUMB_OBJECTS	= smc.o
+endif
+
 ifdef MINI_ALPHA_LX164
 KERNEL_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c93x.o $(KERNEL_OBJECTS)
 MILO_EXE_OBJECTS := $(MILO_EXE_OBJECTS) smc.o
 
 #FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
 STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+endif
+
+ifdef MINI_ALPHA_MIATA
+PLATFORM_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(PLATFORM_OBJECTS)
+endif
+ifdef MINI_ALPHA_SX164
+DUMB_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(DUMB_OBJECTS)
 endif
 
 ifdef MINI_ALPHA_SX164
@@ -336,7 +356,7 @@ endif
 #  we're building.
 #
 
-DUMB_OBJECTS=dumbirq.o
+DUMB_OBJECTS	:= dumbirq.o $(DUMB_OBJECTS)
 KPATH	:= $(KSRC)/arch/alpha/kernel
 
 ifdef MINI_ALPHA_LCA
@@ -357,8 +377,15 @@ endif
 ifneq ($(MINI_ALPHA_ALCOR)$(MINI_ALPHA_XLT),)
 PLATFORM_OBJECTS   := $(KPATH)/sys_alcor.o $(PLATFORM_OBJECTS)
 endif
+ifdef MINI_ALPHA_AVANTI
+PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o
+endif
+ifdef MINI_ALPHA_EB64P
+PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o $(KPATH)/sys_cabriolet.o
+endif
+
 ifneq ($(MINI_ALPHA_CABRIOLET)$(MINI_ALPHA_EB164)$(MINI_ALPHA_EB66P)$(MINI_ALPHA_LX164)$(MINI_ALPHA_PC164),)
-PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_pyxis.o \
+	PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_pyxis.o \
 		$(KPATH)/core_apecs.o $(KPATH)/core_cia.o $(KPATH)/core_lca.o 
 endif
 ifneq ($(MINI_ALPHA_EB64P)$(MINI_ALPHA_EB66),)
@@ -368,10 +395,13 @@ ifdef MINI_ALPHA_MIATA
 PLATFORM_OBJECTS   := $(KPATH)/sys_miata.o $(PLATFORM_OBJECTS)
 endif
 ifdef MINI_ALPHA_MIKASA
-PLATFORM_OBJECTS  := $(KPATH)/sys_mikasa.o $(PLATFORM_OBJECTS)
+PLATFORM_OBJECTS  := $(KPATH)/sys_mikasa.o  $(KPATH)/core_cia.o $(PLATFORM_OBJECTS)
 endif
 ifneq ($(MINI_ALPHA_BOOK1)$(MINI_ALPHA_AVANTI)$(MINI_ALPHA_NONAME)$(MINI_ALPHA_P2K)$(MINI_ALPHA_XL),)
 PLATFORM_OBJECTS   := $(KPATH)/sys_sio.o $(PLATFORM_OBJECTS)
+endif
+ifneq ($(MINI_ALPHA_NONAME)$(MINI_ALPHA_P2K),)
+PLATFORM_OBJECTS := $(PLATFORM_OBJECTS) $(KPATH)/core_apecs.o 
 endif
 ifdef MINI_ALPHA_SX164
 PLATFORM_OBJECTS   := $(KPATH)/sys_sx164.o $(PLATFORM_OBJECTS)
@@ -390,12 +420,22 @@ KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
 		  $(KSRC)/drivers/pci/proc.o \
 		  $(KSRC)/drivers/pci/compat.o
 
+FMU_OBJECTS := $(FMU_OBJECTS)  \
+		  $(KSRC)/arch/alpha/kernel/bios32.o \
+		  $(KSRC)/drivers/pci/pci.o \
+		  $(KSRC)/drivers/pci/proc.o \
+		  $(KSRC)/drivers/pci/compat.o
+
 ifdef CONFIG_PCI_OLD_PROC
 KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
+		  $(KSRC)/drivers/pci/oldproc.o
+FMU_OBJECTS := $(FMU_OBJECTS)  \
 		  $(KSRC)/drivers/pci/oldproc.o
 endif
 ifdef CONFIG_PCI_QUIRKS
 KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
+		  $(KSRC)/drivers/pci/quirks.o
+FMU_OBJECTS := $(FMU_OBJECTS)  \
 		  $(KSRC)/drivers/pci/quirks.o
 endif
 endif
@@ -582,10 +622,10 @@ milo.rom:	milo tools/bin/makerom
 
 ifdef MINI_ALPHA_NONAME
 flash/flash_image.s:	tools/bin/data milo 
-	tools/bin/data -v milo flash_image.s
+	tools/bin/data -v milo flash/flash_image.s
 else
 flash/flash_image.s:	tools/bin/data milo.rom
-	tools/bin/data -v milo.rom flash_image.s
+	tools/bin/data -v milo.rom flash/flash_image.s
 endif
 
 flash/flash_image.o:	flash/flash_image.s
@@ -595,9 +635,9 @@ fmu.gz:	fmu
 	gzip -9 tmp
 	mv tmp.gz fmu.gz
 
-fmu: $(FLASH_OBJECTS) $(COMMON_OBJECTS) $(MINI_LIBS) flash/flash_image.o
+fmu: $(FLASH_OBJECTS) $(COMMON_OBJECTS) $(MINI_LIBS) $(FMU_OBJECTS) flash/flash_image.o
 	$(LD) $(FMULINKFLAGS) \
-		$(FLASH_OBJECTS) $(COMMON_OBJECTS) flash/flash_image.o \
+		$(FLASH_OBJECTS) $(COMMON_OBJECTS) $(PLATFORM_OBJECTS) $(FMU_OBJECTS) flash/flash_image.o \
 		$(MINI_LIBS) \
 		-o fmu || \
 		(rm -f fmu && exit 1)

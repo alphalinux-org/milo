@@ -69,6 +69,8 @@ volatile struct timeval xtime;	/* The current time */
 
 unsigned long volatile jiffies = 0;
 unsigned long loops_per_sec = 100000000UL;
+static unsigned long memory_start = 0;
+static unsigned long memory_end = 0;
 
 void *high_memory;
 U64 milo_memory_size = 0;
@@ -228,38 +230,24 @@ void __main(void)
 	/* Get some temporary memory. */
 	start_mem = (unsigned long) kmalloc(8 * PAGE_SIZE, 0);
 	end_mem = start_mem + (8 * PAGE_SIZE);
+
 #ifdef DEBUG_FLASH
 	printk("...start_mem @ 0x%lx, end_mem @ 0x%lx\n", start_mem,
 	       end_mem);
 #endif
 
+	/* Initialize the machine. Usually has to do with
+	   setting DMA windows and the like.  */
+	if (alpha_mv.init_arch)
+		alpha_mv.init_arch(&memory_start, &memory_end);
+
 /*
  *  If we are setting up PCI, then do so.   
  */
 #ifdef CONFIG_PCI
-
-#ifdef MINI_ALPHA_LCA
-#ifdef DEBUG_FLASH
-	printk("...LCA specific initialization\n");
-#endif
-	start_mem = lca_init(start_mem, end_mem);
-#endif
-#ifdef MINI_ALPHA_APECS
-#ifdef DEBUG_FLASH
-	printk("...APECS specific initialization\n");
-#endif
-	start_mem = apecs_init(start_mem, end_mem);
-#endif
-
-#ifdef MINI_ALPHA_CIA
-#ifdef DEBUG_FLASH
-	printk("...CIA specific initialization\n");
-#endif
-	start_mem = cia_init(start_mem, end_mem);
-#endif
-
 	printk("Configuring PCI\n");
 	pci_init();
+	alpha_mv.pci_fixup();
 #endif
 
 	/* init the video */

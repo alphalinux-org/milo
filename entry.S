@@ -167,6 +167,7 @@ entMM:
 	br	ret_from_sys_call
 .end entMM
 
+#if 0
 .align 3
 .globl	entArith
 .ent	entArith
@@ -177,7 +178,8 @@ entArith:
 	bic	$30,$8,$8
 	jsr	$31,do_entArith
 .end entArith
-
+#endif
+#if 0
 .align 3
 .globl	entIF
 .ent	entIF
@@ -188,7 +190,7 @@ entIF:
 	bic	$30,$8,$8
 	jsr	$31,do_entIF
 .end entIF
-
+#endif
 
 /*
  * Fork() is one of the special system calls: it needs to

@@ -8,13 +8,13 @@ endif
 # -I. -I.. -I$(KSRC)/include -I$(KSRC)
 #CFLAGS	= -O2 -Wall $(DEFINES) $(INCLUDES)
 
-CFLAGS    =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 \
+CFLAGS    =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev5 \
              -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__linux__
+# -DDEBUG 
 
 LDFLAGS	= 
-LOBJS	= \
-	x86_decode.o x86_ops.o x86_prim_ops.o x86_fpu.o \
-	x86_debug.o x86_bios.o
+LOBJS	= 	x86_decode.o x86_ops.o x86_prim_ops.o x86_fpu.o \
+		x86_debug.o x86_bios.o
 
 X86LIB	= libx86.a
 LOADLIBES = $(X86LIB)

@@ -125,8 +125,7 @@ depend:
 clean:
 	rm -f core osfpal.o $(IFILES)
 	rm -f osfpal.lis osfpal.nh osfpal.map osfpal
-	rm -f osfpal.i
-	rm -f platform.i
+	rm -f osfpal.i platform.i
 
 else
 

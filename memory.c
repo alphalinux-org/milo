@@ -597,7 +597,7 @@ void reset_mem(U64 Top)
 	lastpfn = _PHYSICAL_TO_PFN(Top - PAGE_SIZE);
 }
 
-
+#if 0
 void do_entMM(u64 a0, u64 a1, u64 a2, u64 ps, u64 pc, u64 gp)
 {
 	/* inform user of memory fault and regs */
@@ -611,7 +611,7 @@ void do_entMM(u64 a0, u64 a1, u64 a2, u64 ps, u64 pc, u64 gp)
 	printk("\nPress any key to reboot... ");
 	kbd_getc();
 }
-
+#endif
 
 
 #ifdef DEBUG_MALLOC

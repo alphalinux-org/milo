@@ -17,12 +17,16 @@ This is the Milo 2.2 release
    Since major changes were necessary, I won't release a patchfile to the
    old 2.0 based MILO versions.
 
-   This version has known problems with some platforms. Please send me any
-   positive or negative test reports since I can only test on Ruffian 
-   (ev56) at the Moment.
+   NOTE: Nikitas Milo 2.0 releases are much better tested. If you 
+   run a production machine, it might be wiser to use the "older"
+   Milo 2.0. Be prepared for some (minor) glitches when using this 
+   version. 
+   Please send me any positive or negative test reports since I can 
+   currently only test on a Ruffian (ev56).
+
    This is not really a generic milo, but it doesn't need a platform
    specific kernel anymore. (Building for non-generic kernels is untested
-   and very likely broken)
+   and maybe needs a little fixing.)
 
  To compile it:
 
@@ -42,11 +46,10 @@ This is the Milo 2.2 release
  Software Requirements:
 
    * Kernel 2.2.x. You should use at least a 2.2.14 Kernel.
-     I used 2.2.15pre10.
+     I used 2.2.15pre14.
    * binutils: Should work with any recent binutils. I used 2.9.5.0.16
    * Compiler: egcs 1.1.2. Note: gcc 2.95 seems to have problems with
      plain 2.2.14 and newer. Other compilers are untested.
-
 
    The URL to get the current release of the MILO sources is:
               http://www.suse.de/~stepan/

@@ -141,7 +141,7 @@ void PutChar(int c)
 	cons_puts(0, buf);
 }
 
-#if 0
+#if 1
 #ifdef MINI_SERIAL_ECHO
 void cons_gets(char *buf)
 {

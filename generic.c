@@ -11,9 +11,6 @@
  */
 
 #include <asm/system.h>
-#include <asm/io.h>
-#include <asm/hwrpb.h>
-#include <linux/vmalloc.h>
 #include "milo.h"
 
 #ifdef MINI_ALPHA_ALCOR
@@ -109,7 +106,6 @@ void init_machvec(void);
 
 void init_machvec(void)
 {
-
 #ifdef MINI_ALPHA_ALCOR
 	alpha_mv = alcor_mv;
 #endif
@@ -165,16 +161,5 @@ void init_machvec(void)
 	alpha_mv = takara_mv;
 #endif
 
-}
-
-
-/* **************************************** */
-
-void generic_kill_arch(int mode, char *restart_cmd)
-{
-#ifdef DEBUG_KERNEL
-        printk("generic_kill_arch()\n");
-#endif
-        halt();
 }
 

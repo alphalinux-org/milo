@@ -6,19 +6,26 @@ include $(KSRC)/.config
 
 DEFINES	=
 CC	= gcc
-INCLUDES = -I. -I.. 
+INCLUDES = -I. -I..  -I$(KSRC)/include -Ix86
+
 CFLAGS  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 	   -pipe -mno-fp-regs -ffixed-8  -Wa,-mev6 -D__KERNEL__ -D__linux__ \
-	   -mcpu=ev5 -fno-strict-aliasing -I$(KSRC)/include
+	   -mcpu=ev5 -fno-strict-aliasing
 
 LDFLAGS	= -O
 
 ifdef MINI_DIGITAL_BIOSEMU
 LOBJS         := decbiosvga.o x86-digital/biosem.o $(LOBJS)
 endif
+
+#ifdef MINI_FREE_BIOSEMU
+#LOBJS         := freebiosvga.o x86/libx86.a $(LOBJS)
+#endif
+
 ifdef MINI_FREE_BIOSEMU
-LOBJS         := freebiosvga.o x86/libx86.a $(LOBJS)
+LOBJS         := freebiosvga.o $(LOBJS)
 endif
+
 ifdef MINI_VGA_RAW
 LOBJS := rawvga1.o $(LOBJS)
 endif
@@ -60,6 +67,9 @@ extfont.o:	extfont.s
 
 extfont.s:	../tools/bin/data font.tmp
 	../tools/bin/data -vn -l console_font font.tmp extfont.s
+
+x86/libx86.a:
+	make -C x86
 
 x86-digital/biosem.o:
 	(cd x86-digital && uudecode biosem.o.uu)

@@ -11,8 +11,8 @@
 # model from Linux original system Makefile.
 # Rewritten for Version 2.2 by Stefan Reinauer, <stepan@suse.de>
 #
-# Currently MILO 2.2 does only compile on a Linux/ELF system.
-# Old a.out/ecoff targets have been dropped. Sorry.
+# MILO 2.2 needs a Linux/ELF system to be built.
+# Old a.out/ecoff targets have been dropped.
 #
 
 CONFIG_SHELL := $(shell if [ -x "$$BASH" ]; then echo $$BASH; \
@@ -61,7 +61,7 @@ CFLAGS	  =	-Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 		-ffixed-8 -Wa,-mev6 -D__KERNEL__ -D__linux__ \
 		-I$(KSRC)/include
 
-LIBS	  =   $(KSRC)/lib/lib.a $(KSRC)/arch/alpha/lib/lib.a generic.o
+LIBS	  =   $(KSRC)/lib/lib.a $(KSRC)/arch/alpha/lib/lib.a
 
 #
 #  Where do things go in memory?  Be careful with this as you need to have 
@@ -94,7 +94,10 @@ MILOLINKFLAGS := $(LINKFLAGS) -Ttext $(DECOMP_BASE)
 #
 
 FSLIB  		= fs-milo.a
-VIDEOLIB	= video-milo.a
+VIDEOLIB	= video-milo.a 
+ifdef MINI_FREE_BIOSEMU
+VIDEOLIB	:= $(VIDEOLIB) video/x86/libx86.a
+endif
 
 MINI_LIBS	:= fs/$(FSLIB) video/$(VIDEOLIB)
 
@@ -115,7 +118,7 @@ MACHINE_TYPE 	=  -DDC21066
 PALCODE_DIR  	=  palcode/noname
 SYSTEM_SPECIFIC =  -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
-ALL		:= $(ALL) mboot milo.dd #fmu.gz
+ALL		:= $(ALL) mboot milo.dd fmu.gz
 ASFLAGS   	=  -m21066
 PLATFORM_OBJECTS   := $(KPATH)/sys_sio.o $(KPATH)/core_lca.o
 # unwanted:
@@ -137,7 +140,7 @@ MACHINE_TYPE	=  -DDC21064
 PALCODE_DIR	=  palcode/eb64p
 SYSTEM_SPECIFIC	=  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
-ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
+ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS  	=  -m21064
 PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_apecs.o
 # unwanted
@@ -149,7 +152,7 @@ MACHINE_TYPE	=  -DDC21164
 PALCODE_DIR 	=  palcode/eb164
 SYSTEM_SPECIFIC =  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
-ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
+ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_cia.o
 # unwanted
@@ -161,7 +164,7 @@ MACHINE_TYPE	=  -DDC21164
 PALCODE_DIR 	=  palcode/pc164
 SYSTEM_SPECIFIC	=  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
-ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
+ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS   	= -m21164
 PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_cia.o
 # unwanted
@@ -173,7 +176,7 @@ MACHINE_TYPE	=  -DDC21164
 PALCODE_DIR 	=  palcode/lx164
 SYSTEM_SPECIFIC =  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
-ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
+ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(KPATH)/sys_cabriolet.o $(KPATH)/core_pyxis.o
 # unwanted
@@ -184,7 +187,7 @@ ifdef MINI_ALPHA_SX164
 MACHINE_TYPE	=  -DDC21164 -DDC21164PC
 PALCODE_DIR 	=  palcode/sx164
 SYSTEM_SPECIFIC =  -DI28F008SA #-DMINI_NVRAM
-ALL		:= $(ALL) mboot  milo.dd milo.rom #fmu.gz
+ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(KPATH)/sys_sx164.o $(KPATH)/core_pyxis.o
 endif
@@ -202,7 +205,7 @@ ifdef MINI_ALPHA_TAKARA
 MACHINE_TYPE	=  -DDC21164
 PALCODE_DIR	=  palcode/takara
 SYSTEM_SPECIFIC	=  -DI28F008SA #-DMINI_NVRAM
-ALL		:= $(ALL) mboot milo.dd milo.rom #fmu.gz
+ALL		:= $(ALL) mboot milo.dd milo.rom fmu.gz
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(KPATH)/sys_takara.o $(KPATH)/core_cia.o
 endif
@@ -287,7 +290,7 @@ PALCODE_DIR	=  palcode/eb66p
 BUILD_FLASH	=  1
 SYSTEM_SPECIFIC =  -DI28F008SA -DMINI_NVRAM
 SPEC_OBJECTS	=  nvram.o
-ALL		:= $(ALL) #fmu.gz
+ALL		:= $(ALL) fmu.gz
 ASFLAGS   	=  -m21066
 PLATFORM_OBJECTS  := $(KPATH)/sys_cabriolet.o $(KPATH)/core_lca.o
 # unwanted
@@ -330,9 +333,8 @@ INCLUDES = -I. -Ifs -Ivideo  -I$(PALCODE_DIR)
 
 # head.o MUST be the first entry in OBJECTS !!
 OBJECTS	:=	head.o entry.o version.o boot.o hwrpb.o cpu.o milo.o \
-		memory.o env.o flash/28f008sa.o timer.o devices.o \
-		kernel.o console.o zip/misc.o zip/inflate.o zip/unzip.o \
-		$(SPEC_OBJECTS)
+		memory.o env.o flash/28f008sa.o timer.o devices.o kernel.o \
+		zip/misc.o zip/inflate.o zip/unzip.o generic.o $(SPEC_OBJECTS)
 
 COMMON_OBJECTS	= kbd.o printf.o lib.o support.o
 ifdef MINI_SERIAL_ECHO
@@ -342,12 +344,12 @@ endif
 KERNEL_OBJECTS := $(KSRC)/kernel/softirq.o $(KSRC)/arch/alpha/kernel/irq.o
 
 FLASH_OBJECTS = head.o flash/flash_main.o flash/flash.o \
-		flash/noname.o flash/eb.o flash/28f008sa.o
+		flash/noname.o flash/eb.o flash/28f008sa.o generic.o dumbflash.o
 
 STUB_OBJECTS =	head.o stub.o uart.o printf.o support.o \
-		dumbirq.o zip/inflate.o zip/unzip.o
+		dumbirq.o zip/inflate.o zip/unzip.o generic.o
 
-RELOCATE_OBJECTS = head.o relocate.o uart.o printf.o dumbirq.o
+RELOCATE_OBJECTS = head.o relocate.o uart.o printf.o dumbirq.o generic.o
 
 # **********************************************************
 #
@@ -414,39 +416,32 @@ endif
 #  we're building.
 
 ifdef CONFIG_PCI
+
 KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
 		  $(KPATH)/bios32.o \
 		  $(KSRC)/drivers/pci/pci.o \
-		  $(KSRC)/drivers/pci/proc.o \
 		  $(KSRC)/drivers/pci/compat.o
 
-
-#FMU_OBJECTS := $(FMU_OBJECTS)  \
-#		  $(KSRC)/drivers/pci/compat.o
-#		  $(KSRC)/drivers/pci/proc.o \
-#		  $(KSRC)/arch/alpha/kernel/bios32.o \
-#		  $(KSRC)/drivers/pci/pci.o \
+FLASH_OBJECTS := $(FLASH_OBJECTS)  \
+		  $(KPATH)/bios32.o \
+		  $(KSRC)/drivers/pci/pci.o \
+		  $(KSRC)/drivers/pci/compat.o
 
 ifdef CONFIG_PCI_OLD_PROC
-KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
-		  $(KSRC)/drivers/pci/oldproc.o
-#FMU_OBJECTS := $(FMU_OBJECTS)  \
-#		  $(KSRC)/drivers/pci/oldproc.o
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/pci/oldproc.o
 endif
 
 ifdef CONFIG_PCI_QUIRKS
-KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
-		  $(KSRC)/drivers/pci/quirks.o
-#FMU_OBJECTS := $(FMU_OBJECTS)  \
-#		  $(KSRC)/drivers/pci/quirks.o
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/pci/quirks.o
 endif
+
 endif
 
 ifdef CONFIG_SCSI
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/kernel/resource.o
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/block/block.a
 KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/scsi/scsi.a
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/cdrom/cdrom.o
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/cdrom/cdrom.a
 endif
 
 ifdef CONFIG_BLOCK_DEV_FD
@@ -456,28 +451,8 @@ endif
 endif
 
 ifdef CONFIG_PROC_FS
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) proc.o
+OBJECTS	:=	$(OBJECTS) proc.o
 endif
-
-#
-#  Filesystem handling stuff.
-#
-
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/dcache.o
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/fcntl.o
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/file.o
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/locks.o 
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/inode.o
-# KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/file_table.o
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/namei.o
-
-#
-# character devices. Needed for SCSI randomness :o)
-#
-#
-
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/char/random.o
-
 
 # ***********************************************************************
 
@@ -503,6 +478,9 @@ config:	dummy
 oldconfig: 
 	$(CONFIG_SHELL) Configure -d config.in
 
+
+video/x86/libx86.a:
+	$(MAKE) -C video/x86
 	
 # ----------------------------------------------------------------------------
 #	milo (a relocatable image that can be loaded by _anything_!
@@ -530,7 +508,7 @@ milo.full.exe: version.h $(OBJECTS) $(COMMON_OBJECTS) $(KERNEL_OBJECTS) $(PLATFO
 	$(LD) $(FULLLINKFLAGS) \
 		$(OBJECTS) $(COMMON_OBJECTS) \
 		$(KERNEL_OBJECTS) $(PLATFORM_OBJECTS) \
-		$(MINI_LIBS) $(LIBS) \
+		$(MINI_LIBS) $(LIBS)  \
 		-o milo.full.exe || \
 		(rm -f milo.full.exe && exit 1)
 	$(NM) milo.full.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > milo.map
@@ -647,7 +625,7 @@ fmu: $(FLASH_OBJECTS) $(COMMON_OBJECTS) $(MINI_LIBS) $(LIBS) $(FMU_OBJECTS) flas
 		$(FLASH_OBJECTS) $(COMMON_OBJECTS) $(PLATFORM_OBJECTS) flash/flash_image.o \
 		$(MINI_LIBS) $(LIBS) \
 		-o fmu || \
-		(rm -f fmu && exit 1)
+(rm -f fmu && exit 1)
 	$(NM) fmu | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > fmu.map
 	$(STRIP) fmu
 

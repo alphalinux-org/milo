@@ -35,7 +35,6 @@ your own risk.
 #include <linux/locks.h>
 #include <linux/blkdev.h>
 #include <linux/interrupt.h>
-#include <linux/vmalloc.h>
 #include <asm/uaccess.h>
 #include "milo.h"
 #ifdef MINI_ALPHA_LCA
@@ -1265,24 +1264,6 @@ struct buffer_head *bread(kdev_t dev, int block, int size)
 	return NULL;
 }
 
-
-struct buffer_head *breada(kdev_t dev, int block, int bufsize,
-			   unsigned int pos, unsigned int filesize)
-{
-#ifdef DEBUG_DEVICES
-	printk("breada(): called\n");
-#endif
-	return 0;
-}
-
-void __bforget(struct buffer_head * buf)
-{
-#ifdef DEBUG_DEVICES
-	printk("bforget(): called\n");
-#endif
-	return;
-}
-
 /* Buffer functions */
 
 void unlock_buffer(struct buffer_head *bh)
@@ -1330,7 +1311,6 @@ int blkdev_release(struct inode *inode)
 {
 	return 0;
 }
-
 
 int fsync_dev(kdev_t dev)
 {
@@ -1419,7 +1399,6 @@ void set_blocksize(kdev_t dev, int size)
 	blksize_size[MAJOR(dev)][MINOR(dev)] = size;
 }
 
-
 /*
  * entUna has a different register layout to be reasonably simple. It
  * needs access to all the integer registers (the kernel doesn't use
@@ -1472,4 +1451,34 @@ asmlinkage void do_entUna(void *va, unsigned long opcode,
 	printk("Bad unaligned kernel access at %016lx: %p %lx %ld\n",
 	       regs.pc, va, opcode, reg);
 	panic("do_entUna");
+}
+
+/*****************************************************
+ *     Random dummies                                *
+ *****************************************************/
+
+void rand_initialize_irq(int irq)
+{
+#ifdef DEBUG_KERNEL
+	printk("rand_initialize_irq\n");
+#endif
+} 
+
+void add_interrupt_randomness(int irq)
+{
+#ifdef DEBUG_KERNEL
+	printk("add_interrupt_randomness\n");
+#endif
+}
+
+void add_blkdev_randomness(int irq)
+{
+#ifdef DEBUG_KERNEL
+	printk("add_blkdev_randomness\n");
+#endif
+}
+
+void get_random_bytes(void *buf, int nbytes)
+{
+	// leave as is,.. random :-)
 }

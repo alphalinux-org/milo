@@ -275,7 +275,7 @@ static char *__PULL()
 static void boot_cmd(char *fs_type,
 		     char *devname, char *filename, char *boot_string)
 {
-	U64 entry, milo_rd_start, milo_rd_size;
+	U64 entry, milo_rd_start=0, milo_rd_size=0;
 	U64 *kernel_args;
 	char *where;
 
@@ -957,12 +957,16 @@ static void sleep_parse(void)
 static void pci_parse(void)
 {
 #ifdef CONFIG_PCI_OLD_PROC
-	char *buffer = (char *) kmalloc(PAGE_SIZE, 0);
+	char *buffer;
+
+	buffer = (char *) kmalloc(PAGE_SIZE, 0);
 
 	if (buffer == NULL) {
 		printk("pci_parse: kmalloc failed.\n");
 		return;
 	}
+
+	printk("pci_parse: get_pci_list();\n");
 	get_pci_list(buffer);
 	printk(buffer);
 	kfree(buffer);

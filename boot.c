@@ -115,7 +115,6 @@ kernel_cap_t cap_bset = CAP_FULL_SET;
 extern void __start_again(void);	/* --> head.S when swapping palcode */
 
 extern void entMM(void);	/* Memory fault handler */
-extern void entArith(void);
 extern void entIF(void);
 extern void entUna(void);
 
@@ -132,7 +131,7 @@ extern struct alpha_machine_vector alpha_mv;
 
 void __main(void);
 void boot_main_cont(void);
-void trap_init(void);
+// void trap_init(void);
 
 /*
  * The DeskStation Ruffian motherboard firmware does not place
@@ -140,6 +139,7 @@ void trap_init(void);
  * the Bank Configuration Registers in PYXIS to obtain the size.
  */
 
+#ifdef MINI_ALPHA_RUFFIAN
 static unsigned long ruffian_get_bank_size(unsigned long offset)
 {
 	unsigned long bank_addr, bank, ret = 0;
@@ -171,6 +171,7 @@ static unsigned long ruffian_get_bank_size(unsigned long offset)
 
 	return ret;
 }
+#endif
 
 #ifdef FLOPPY_HACK
 static void fdasleep(int nmsec)
@@ -680,6 +681,7 @@ static U64 memory_size(void)
 /*
  *  Try and work out the size from the PALcode impure area.
  */
+
 /*
  *  HACK ALERT! EB66 mem size is at 368 and the EB64+ is at 350
  */
@@ -701,6 +703,7 @@ static U64 memory_size(void)
 		size = ReadQ(PalImpureBase + CNS_Q_MEM_SIZE);
 	}
 #endif				/* RUFFIAN */
+
 #endif
 
 	if (size == 0) {
@@ -1017,6 +1020,12 @@ void boot_main_cont(void)
  *  Do any CPU specific initialisation required                              *
  *****************************************************************************/
 
+	/* Tell PAL-code what global pointer we want in the kernel. */
+
+	register unsigned long gptr __asm__("$29");
+
+	wrkgp(gptr);
+
 	/* enable memory fault handler */
 	wrent(entMM, 2);
 
@@ -1029,7 +1038,7 @@ void boot_main_cont(void)
 	if (alpha_mv.init_arch)
 		alpha_mv.init_arch(&memory_start, &memory_end);
 
-	trap_init();
+//	trap_init();
 
 /*****************************************************************************
  *  Startup any device drivers required                                      *
@@ -1065,6 +1074,9 @@ void load_ramdisk_from_device(char *fs_type, char *device, char *file)
 /*
  * We must read an image from a device
  */
+
+	*(unsigned long *) (ZERO_PGE + 0x100) = 0;
+	*(unsigned long *) (ZERO_PGE + 0x108) = 0;
 
 #ifdef DEBUG_BOOT
 	printk("Searching for %s on device %s\n", file, device);
@@ -1105,7 +1117,7 @@ void load_ramdisk_from_device(char *fs_type, char *device, char *file)
 	blkno = 0;		/* logical block number */
 	while (1) {
 		__bread(fd, blkno++, ptr);
-		printk("#");
+//		printk("#");
 		ptr += IOBUF_SIZE;
 		if ((ptr - where) > initdisk_size)
 			break;
@@ -1125,17 +1137,16 @@ void load_ramdisk_from_device(char *fs_type, char *device, char *file)
 	*(unsigned long *) (ZERO_PGE + 0x108) = initdisk_size;
 }
 
-void trap_init(void)
-{
-	/* Tell PAL-code what global pointer we want in the kernel. */
+//void trap_init(void)
+//{
+//	/* Tell PAL-code what global pointer we want in the kernel. */
 
-	register unsigned long gptr __asm__("$29");
+//	register unsigned long gptr __asm__("$29");
 
-	wrkgp(gptr);
+//	wrkgp(gptr);
 
-	wrent(entArith, 1);
-	wrent(entMM, 2);
-	wrent(entIF, 3);
-	wrent(entUna, 4);
-}
+//	wrent(entMM, 2);
+//	wrent(entIF, 3);
+//	wrent(entUna, 4);
+//}
 

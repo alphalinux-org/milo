@@ -5,7 +5,7 @@
 #
 # Alpha Linux Miniloader setup
 #
-KSRC=/usr/src/linux-2.2.15-9
+KSRC=/usr/src/milo-2.2/kernel/2.2.15pre14
 # MINI_ALPHA_XLT is not set
 # MINI_ALPHA_XL is not set
 # MINI_ALPHA_BOOK1 is not set

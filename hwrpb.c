@@ -29,38 +29,21 @@ your own risk.
  *  david.rusling@reo.mts.dec.com
  */
 
-/* Another lots of dummies - by Stefan Reinauer, <stepan@suse.de> */
-/* This is to go away until any release!! */
-
-#include <linux/errno.h>
-#include <linux/smp_lock.h>
-#include <linux/kernel.h>
 #include <linux/config.h>
-#include <linux/string.h>
 #include <linux/mm.h>
-#include <linux/kernel_stat.h>
-#include <linux/pci.h>
-#include <linux/version.h>
 #include <linux/mc146818rtc.h>
-#include <linux/timex.h>
 
-#include <asm/uaccess.h>
-#include <asm/system.h>
 #include <asm/io.h>
-#include <asm/console.h>
 #include <asm/hwrpb.h>
-#include <asm/page.h>
 
 #define __EXTERN_INLINE
 #include <asm/mmu_context.h>
 #include <asm/pgtable.h>
 #undef __EXTERN_INLINE
-#include <stdarg.h>
 
 #include "milo.h"
 #include "impure.h"
 #include "uart.h"
-#include "fs.h"
 #include "version.h"
 
 int print_cpuinfo(void);
@@ -111,7 +94,6 @@ extern volatile unsigned int firstpfn;
 extern volatile unsigned int lastpfn;
 
 extern unsigned search_exception_table(unsigned long addr);
-
 
 #define CSERVE_K_RD_IMPURE     0x0B
 

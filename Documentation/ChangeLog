@@ -1,3 +1,20 @@
+*** 00/03/12 *** stepan@suse.de ***********************************************
+
+  * threw out new x86emu stuff temporarily and put in old but fixed x86
+    emulation.
+
+*** 00/03/07 *** stepan@suse.de ***********************************************
+
+  * initrd changes
+  * fmu builds again
+  * worked on v86bios vga emulation
+  * code cleanup
+
+*** 00/03/03 *** stepan@suse.de ***********************************************
+
+  * got rid of $(KSRC)/fs/* dependencies (reduced size)
+  * got rid of console.c
+
 *** 00/03/02 *** stepan@suse.de ***********************************************
 
   * Rearranged Makefile to make it readable again.

@@ -83,15 +83,6 @@ extern void bcopy(char *dst, char *src, int count);
 #define MINW(port)		readw((unsigned long)(port))
 #define MOUTW(port, val)	{writew((val), (unsigned long)(port)); mb();}
 
-#if 0
-static int vga_delay = 2;	/* 200000 */
-#define VGA_DELAY()                             \
-  {                                             \
-    volatile int i;                             \
-    for (i = vga_delay; i; i--);                \
-  }
-#endif
-
 /*
  *  Use Digital's BIOS emulation technology to set up the video device.
  */
@@ -246,7 +237,7 @@ void malloc_summary(char *p)
 	printk("malloc_summary: p @ 0x%p\n", p);
 }
 
-static int bios_return_data[2];
+static int bios_return_data[2]= {0,0,0};
 
 
 /*
@@ -274,6 +265,11 @@ static int vgabios_init(void)
 
 	/* first, try and start the emulator */
 	printk("calling StartBiosEmulator()\n");
+
+	bios_return_data[0]=0;
+	bios_return_data[1]=0;
+	bios_return_data[2]=0;
+
 	if (!StartBiosEmulator(bios_return_data)) {
 		printk("...returned (failed)\n");
 		return FALSE;

@@ -1,5 +1,8 @@
 #!/bin/bash
 set -e
+
+RELEASE=2.2-16
+
 for i in \
 	"Alpha-XLT	XLT"		\
 	"Alpha-XL	XL"		\
@@ -28,7 +31,12 @@ do
 		Documentation/defconfig.milo > .config
 	make clean
 	make oldconfig
-	make subdirs milo
-	miloname=`echo milo-2.2-15-${p[1]}|tr "A-Z" "a-z"`
+	make 
+	miloname=`echo milo-$RELEASE-${p[1]}|tr "A-Z" "a-z"`
+	fmuname=`echo fmu-$RELEASE-${p[1]}.gz|tr "A-Z" "a-z"`
 	cp milo binaries/$miloname
+	if [ -f fmu.gz ]
+	then
+		cp fmu.gz binaries/$fmuname
+	fi
 done

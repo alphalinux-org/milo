@@ -30,7 +30,7 @@
 #include "x86_debug.h"
 
 extern int printk(const char *fmt, ...);
-
+extern void cons_gets(char *buf);
 #ifdef DEBUG
 
 static void print_encoded_bytes(SysEnv * m, u16 s, u16 o);
@@ -266,7 +266,7 @@ void x86_single_step(SysEnv * m)
 	offset = m->x86.saved_ip;
 	while (!done) {
 		printk("-");
-		p = fgets(s, 1023, stdin);
+		p = cons_gets(s);
 		cmd = parse_line(s, ps, &ntok);
 		switch (cmd) {
 		case 'u':
@@ -304,7 +304,7 @@ void x86_single_step(SysEnv * m)
 			}
 			break;
 		case 'q':
-			exit(1);
+			return(1);
 		case 't':
 		case 0:
 			done = 1;
@@ -354,7 +354,7 @@ static int parse_line(char *s, int *ps, int *n)
 	while (*s == ' ' || *s == '\t')
 		s++;
 
-	sscanf(s, "%x", &ps[*n]);
+	ps[*n]=atoi(s);
 	*n += 1;
 	return cmd;
 }

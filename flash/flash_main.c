@@ -65,10 +65,12 @@ extern void video_init(void);
 
 extern void FMU(void);
 
+kernel_cap_t cap_bset = CAP_FULL_SET;
+
 volatile struct timeval xtime;	/* The current time */
 
 unsigned long volatile jiffies = 0;
-unsigned long loops_per_sec = 100000000UL;
+extern unsigned long loops_per_sec;
 static unsigned long memory_start = 0;
 static unsigned long memory_end = 0;
 

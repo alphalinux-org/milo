@@ -1,0 +1,157 @@
+set -e; for i in palcode/pc164 fs; do make -C $i KSRC=/usr/src/linux-2.2.12-milo; done
+make[1]: Entering directory `/usr/src/milo/milo-2.2/palcode/pc164'
+/lib/cpp -lang-c++  -DCONSOLE_ENTRY=0x210000 -DEB164 -DPC164 osfpal.S > osfpal.i
+/lib/cpp -lang-c++  -DCONSOLE_ENTRY=0x210000 -DEB164 -DPC164 platform.S > platform.i
+as -m21164 -o osfpal.o osfpal.i platform.i
+ld -e Pal_Reset -T ../osfpal.ld -N -o osfpal osfpal.o
+strip -R .mdebug osfpal
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip -v osfpal osfpal.nh
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: extracting 0000000000000000-0x00000000006fb0 (at 130)
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: copying 28592 byte from osfpal
+make[1]: Leaving directory `/usr/src/milo/milo-2.2/palcode/pc164'
+make[1]: Entering directory `/usr/src/milo/milo-2.2/fs'
+cc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -pipe -mno-fp-regs -ffixed-8  -Wa,-m21164a -D__KERNEL__  -D__linux__ -D__KERNEL__ -I../../include -I. -I.. -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -I/usr/src/linux-2.2.12-milo/include/linux -c -o ext2.o ext2.c
+ar rv fs-milo.a ext2.o
+a - ext2.o
+cc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -pipe -mno-fp-regs -ffixed-8  -Wa,-m21164a -D__KERNEL__  -D__linux__ -D__KERNEL__ -I../../include -I. -I.. -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -I/usr/src/linux-2.2.12-milo/include/linux -c -o isofs.o isofs.c
+ar rv fs-milo.a isofs.o
+a - isofs.o
+cc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -pipe -mno-fp-regs -ffixed-8  -Wa,-m21164a -D__KERNEL__  -D__linux__ -D__KERNEL__ -I../../include -I. -I.. -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -I/usr/src/linux-2.2.12-milo/include/linux -c -o fs.o fs.c
+ar rv fs-milo.a fs.o
+a - fs.o
+cc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -pipe -mno-fp-regs -ffixed-8  -Wa,-m21164a -D__KERNEL__  -D__linux__ -D__KERNEL__ -I../../include -I. -I.. -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -I/usr/src/linux-2.2.12-milo/include/linux -c -o dos.o dos.c
+ar rv fs-milo.a dos.o
+a - dos.o
+make[1]: Leaving directory `/usr/src/milo/milo-2.2/fs'
+gcc -E -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -D__ASSEMBLY__ -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux micropal.S > micropal.i
+as -m21164a -o micropal.o micropal.i
+ld -e Start -non_shared -N  -o micropal micropal.o
+strip micropal
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip -v micropal micropal.nh
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: extracting 0x000001200000b0-0x00000120000520 (at b0)
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: copying 1136 byte from micropal
+echo -n "MILO Init command=" > parblock.nh
+gcc -D__ASSEMBLY__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -mcpu=ev56 -Wa,-m21164a  \
+	-traditional -E -o head.s_p head.S
+as -m21164a -traditional -o head.o head.s_p || rm head.s_p
+rm -f head.s_p
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o relocate.o relocate.c
+(cd tools/data ; make install)
+make[1]: Entering directory `/usr/src/milo/milo-2.2/tools/data'
+cc  -g -I. -I../include -o data data.c -lc
+cp -fp data ../bin/.
+chmod 775 ../bin/data
+make[1]: Leaving directory `/usr/src/milo/milo-2.2/tools/data'
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o stub_main.o stub_main.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o uart.o uart.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o printf.o printf.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o support.o support.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o generic.o generic.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o zip/inflate.o zip/inflate.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o zip/unzip.o zip/unzip.c
+gcc -D__ASSEMBLY__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -mcpu=ev56 -Wa,-m21164a  \
+	-traditional -E -o entry.s_p entry.S
+as -m21164a -traditional -o entry.o entry.s_p || rm entry.s_p
+rm -f entry.s_p
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o version.o version.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o boot_main.o boot_main.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o zip/misc.o zip/misc.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o hwrpb.o hwrpb.c
+hwrpb.c: In function `rpcc':
+hwrpb.c:72: warning: output constraint `=' for operand 0 is not at the beginning
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o cpu.o cpu.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o milo.o milo.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o memory.o memory.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o env.o env.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o flash/28f008sa.o flash/28f008sa.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o timer.o timer.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o devices.o devices.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o kernel.o kernel.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o proc.o proc.c
+proc.c:37: warning: `proc_alloc_map' defined but not used
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o video/video.o video/video.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o video/biosvga.o video/biosvga.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o kbd.o kbd.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o lib.o lib.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o video/font.o video/font.c
+gcc -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__ -DPALCODE_AT=0xfffffc0000200000 -DLOADER_AT=0xfffffc0000d00000 -DSTUB_AT=0xfffffc0000210000 -DDECOMP_PALBASE=0x300000 -DDECOMP_PARAMS=0x300B00 -DDECOMP_BASE=0x300F00	 -DPALCODE_SIZE=0x10000 -DLOADER_SIZE=0x20000  -DDC21164  -I. -Ix86 -Ifs -I/usr/src/linux-2.2.12-milo/include -I/usr/src/linux-2.2.12-milo -Ipalcode/pc164/ -I/usr/src/linux-2.2.12-milo/include/linux -c -o video/x86_sysenv.o video/x86_sysenv.c
+(cd video/x86-digital && uudecode biosem.o.uu)
+ld -non_shared -N  -Ttext 0xfffffc0000d00000 --defsym milo_global_flags=0xfffffc0000210000-8 head.o entry.o version.o boot_main.o zip/misc.o zip/inflate.o zip/unzip.o hwrpb.o cpu.o milo.o memory.o env.o flash/28f008sa.o timer.o devices.o kernel.o  /usr/src/linux-2.2.12-milo/init/version.o /usr/src/linux-2.2.12-milo/kernel/softirq.o /usr/src/linux-2.2.12-milo/arch/alpha/kernel/irq.o /usr/src/linux-2.2.12-milo/arch/alpha/kernel/setup.o /usr/src/linux-2.2.12-milo/arch/alpha/kernel/sys_ruffian.o /usr/src/linux-2.2.12-milo/kernel/resource.o /usr/src/linux-2.2.12-milo/drivers/block/block.a /usr/src/linux-2.2.12-milo/drivers/scsi/scsi.a /usr/src/linux-2.2.12-milo/drivers/cdrom/cdrom.a proc.o /usr/src/linux-2.2.12-milo/fs/proc/generic.o /usr/src/linux-2.2.12-milo/fs/dcache.o /usr/src/linux-2.2.12-milo/fs/fcntl.o /usr/src/linux-2.2.12-milo/fs/file.o /usr/src/linux-2.2.12-milo/fs/locks.o  /usr/src/linux-2.2.12-milo/fs/inode.o /usr/src/linux-2.2.12-milo/fs/file_table.o /usr/src/linux-2.2.12-milo/fs/namei.o /usr/src/linux-2.2.12-milo/fs/proc/proc_tty.o /usr/src/linux-2.2.12-milo/drivers/video/video.a /usr/src/linux-2.2.12-milo/drivers/char/char.a /usr/src/linux-2.2.12-milo/kernel/sys.o \
+video/video.o video/biosvga.o kbd.o printf.o lib.o support.o video/font.o video/x86_sysenv.o  /usr/src/linux-2.2.12-milo/arch/alpha/kernel/core_pyxis.o  /usr/src/linux-2.2.12-milo/arch/alpha/kernel/bios32.o /usr/src/linux-2.2.12-milo/drivers/pci/pci.a video/x86-digital/biosem.o /usr/src/linux-2.2.12-milo/lib/lib.a /usr/src/linux-2.2.12-milo/arch/alpha/lib/lib.a fs/fs-milo.a \
+-o milo.full.exe || \
+	(rm -f milo.full.exe && exit 1)
+nm milo.full.exe | grep -v '\(compiled\)\|\(\.o$\)\|\( a \)' | sort > milo.map
+cp -f milo.full.exe milo.full.stripped
+strip milo.full.stripped
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip -v milo.full.stripped milo.full
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: extracting 0xfffffc0000d00000-0xfffffc0000de6498 (at 80)
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: copying 943256 byte from milo.full.stripped
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: zero-filling bss and aligning to 0 with 180440 bytes
+rm -f milo.full.gz
+cp -f milo.full tmp
+gzip -9 tmp
+mv tmp.gz milo.full.gz
+tools/bin/data -v milo.full.gz milo.full.s
+data [V2.0]
+	image file is milo.full.gz
+	output file is milo.full.s
+as -m21164a -o milo.full.o milo.full.s
+ld -non_shared -N  -Ttext 0xfffffc0000210000 --defsym milo_global_flags=0xfffffc0000210000-8 head.o stub_main.o uart.o printf.o support.o generic.o zip/inflate.o zip/unzip.o \
+milo.full.o /usr/src/linux-2.2.12-milo/lib/lib.a /usr/src/linux-2.2.12-milo/arch/alpha/lib/lib.a \
+-o milo.compressed.exe || \
+	(rm -f milo.compressed.exe && exit 1)
+nm milo.compressed.exe | grep -v '\(compiled\)\|\(\.o$\)\|\( a \)' | sort > stub.map
+cp -f milo.compressed.exe milo.compressed.stripped
+strip milo.compressed.stripped
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip -v milo.compressed.stripped milo.compressed.nh
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: extracting 0xfffffc0000210000-0xfffffc0000271740 (at 80)
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: copying 399168 byte from milo.compressed.stripped
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: zero-filling bss and aligning to 0 with 4580 bytes
+(cd tools/sysgen ; make install)
+make[1]: Entering directory `/usr/src/milo/milo-2.2/tools/sysgen'
+cc  -g -I. -I../include -o sysgen sysgen.c -lc
+cp -fp sysgen ../bin/.
+chmod 775 ../bin/sysgen
+make[1]: Leaving directory `/usr/src/milo/milo-2.2/tools/sysgen'
+tools/bin/sysgen \
+	-s -e0xfffffc0000200000 palcode/pc164/osfpal.nh \
+	-s -e0xfffffc0000210000 milo.compressed.nh \
+	-o milo.compressed
+sysgen, system builder [V3.1]
+00000000 00200000 00006fb0	palcode/pc164/osfpal.nh pad, base/entry, size
+00009050 00210000 00062924	milo.compressed.nh pad, base/entry, size
+tools/bin/data -v milo.compressed milo.compressed.s
+data [V2.0]
+	image file is milo.compressed
+	output file is milo.compressed.s
+as -m21164a -o milo.compressed.o milo.compressed.s
+ld -non_shared -N  -Ttext 0x300F00	 head.o relocate.o milo.compressed.o uart.o printf.o generic.o /usr/src/linux-2.2.12-milo/lib/lib.a /usr/src/linux-2.2.12-milo/arch/alpha/lib/lib.a \
+-o milo.exe || \
+	(rm -f milo.exe && exit 1)
+nm milo.exe | grep -v '\(compiled\)\|\(\.o$\)\|\( a \)' | sort > relocate.map
+strip milo.exe
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip -v milo.exe milo.nh
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: extracting 0x00000000300f00-0x00000000376e18 (at 80)
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: copying 483096 byte from milo.exe
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip: zero-filling bss and aligning to 0 with 4512 bytes
+(cd tools/boot; make install)
+make[1]: Entering directory `/usr/src/milo/milo-2.2/tools/boot'
+gcc -O2 -pipe -Wall  -s -o miloctl miloctl.c
+gcc -O2 -pipe -Wall  -s -o srmbootfat srmbootfat.c
+gcc -O2 -pipe -Wall  -s -o srmbootraw srmbootraw.c
+cp -fp miloctl srmbootfat srmbootraw ../bin
+make[1]: Leaving directory `/usr/src/milo/milo-2.2/tools/boot'
+tools/bin/sysgen \
+	-s -e0x300000 micropal.nh \
+	-s -e0x300B00 parblock.nh \
+	-s -e0x300F00	 milo.nh \
+	-o milo
+sysgen, system builder [V3.1]
+00000000 00300000 00000470	micropal.nh pad, base/entry, size
+00000690 00300b00 00000012	parblock.nh pad, base/entry, size
+000003ee 00300f00 000770b8	milo.nh pad, base/entry, size
+tools/bin/miloctl -v milo +S +V
+MILO parameter block is at offset 0xB00.
+Flags: 0x30 (SERIAL_OUTPUT, VERBOSE).
+/usr/src/linux-2.2.12-milo/arch/alpha/boot/tools/objstrip -v -p milo mboot >/dev/null
+now build a rom, burn some flash or load an image!

@@ -1,0 +1,11 @@
+This is the attempt to enhance milo to compile against Linux Kernel
+versions 2.2 and above. It is really buggy, so don't expect it to work.
+
+It is booting fine on a Ruffian board we have here.
+
+This version is far away from being a generic milo :-(
+
+This version is based on milo-2.0.35-c5.3 from Nikita Schmidt
+<cetus@snowball.ucd.ie> (ftp://genie.ucd.ie/pub/alpha/milo/)
+
+Stefan Reinauer, <stepan@suse.de>

@@ -460,6 +460,7 @@
 **	rdusp		     003A
 **	whami		     003C
 **	retsys		     003D
+**	wtint		     003E
 **	rti		     003F
 */
 
@@ -486,5 +487,6 @@
 #define PAL_RDUSP_ENTRY	    0x003A
 #define PAL_WHAMI_ENTRY	    0x003C
 #define PAL_RETSYS_ENTRY    0x003D
+#define PAL_WTINT_ENTRY     0x003E
 #define PAL_RTI_ENTRY	    0x003F
 

@@ -48,14 +48,28 @@ your own risk.
 #include "milo.h"
 #include "video.h"
 
-extern struct bootvideo biosvideo;
+extern struct bootvideo decbiosvideo;
+extern struct bootvideo freebiosvideo;
+extern struct bootvideo vgavideo;
+extern struct bootvideo vgavideo2;
 extern struct bootvideo tgavideo;
 
 /*
  *  Note, the order here is important...
  */
 static struct bootvideo *bootvideo[] = {
-	&biosvideo,
+#ifdef MINI_VGA_RAW
+	&vgavideo,
+#endif
+#ifdef MINI_VGA_RAW2
+	&vgavideo2,
+#endif
+#ifdef MINI_DIGITAL_BIOSEMU
+	&decbiosvideo,
+#endif
+#ifdef MINI_FREE_BIOSEMU
+	&freebiosvideo,
+#endif
 #ifdef MINI_TGA_CONSOLE
 	&tgavideo
 #endif
@@ -72,13 +86,24 @@ void video_init(void)
 
 	milo_video = NULL;
 	for (i = 0; i < NUM_MILO_VIDEO; i++) {
-		milo_video = bootvideo[i];
 #ifdef MINI_SERIAL_ECHO
-		printk("Trying %s...\n", milo_video->name);
+		printk("Trying %s...\n", bootvideo[i]->name);
 #endif
-		status = (milo_video->init) ();
+		status = (bootvideo[i]->init) ();
 		if (status) {
+			milo_video = bootvideo[i];
 			return;
 		}
 	}
 }
+
+/* This is for BIOS emulators */
+#undef malloc
+
+#if defined(MINI_DIGITAL_BIOSEMU) || defined(MINI_FREE_BIOSEMU)
+void *malloc(int size)
+{
+	return vmalloc(size);
+}
+
+#endif

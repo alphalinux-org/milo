@@ -3274,7 +3274,7 @@ pal_reset_cont:
 */
 	srl	a3, 16, t7		// Shift signature into lower word.
 
-	LDLI(t6,0xDECB)			// Load the expected valid signature.
+	LDLI(t6,0xDECA)			// Load the expected valid signature.
 
 	cmpeq	t7, t6, t7		// Is signature passed in a3 valid?
 	beq	t7, 2f			// If invalid, don't trust input params.

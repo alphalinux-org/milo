@@ -26,35 +26,6 @@ your own risk.
 
 ******************************************************************************/
 
-/*
- *  $Id: uart.h,v 1.5 1995/08/07 16:26:00 rusling Exp $;
- */
-
-/*
- * $Log: uart.h,v $
- * Revision 1.5  1995/08/07  16:26:00  rusling
- * You can now boot from partitions other than 1.
- *
- * Revision 1.2  1995/05/05  09:37:27  rusling
- * Controlled by configuration.
- * PCI supported.
- *
- * Revision 1.1  1995/02/08  14:42:37  rusling
- * Alpha miniloader UART definitions.
- *
- * Revision 1.3  1994/08/05  20:13:47  fdh
- * Updated Copyright header and RCS $Id: identifier.
- *
- * Revision 1.2  1994/06/20  14:18:59  fdh
- * Fixup header file preprocessor #include conditionals.
- *
- * Revision 1.1  1993/06/08  19:56:16  fdh
- * Initial revision
- *
- */
-
-
-
 #define COM1	1
 #define COM2	2
 

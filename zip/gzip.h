@@ -31,26 +31,26 @@ extern int method;		/* compression method */
 #define WSIZE		0x8000	/* window size--must be a power of two, and */
 				/*  at least 32K for zip's deflate method */
 
-unsigned char *inbuf;	/* input buffer */
-unsigned char *window;	/* sliding window and suffix table (unlzw) */
+unsigned char *inbuf;		/* input buffer */
+unsigned char *window;		/* sliding window and suffix table (unlzw) */
 
-extern unsigned insize; /* valid bytes in inbuf */
-extern unsigned inptr;  /* index of next byte to be processed in inbuf */
-extern unsigned outcnt; /* bytes in output buffer */
+extern unsigned insize;		/* valid bytes in inbuf */
+extern unsigned inptr;		/* index of next byte to be processed in inbuf */
+extern unsigned outcnt;		/* bytes in output buffer */
 
-#define	GZIP_MAGIC     "\037\213" /* Magic header for gzip files, 1F 8B */
-#define	OLD_GZIP_MAGIC "\037\236" /* Magic header for gzip 0.5 = freeze 1.x */
-#define	PKZIP_MAGIC  "PK\003\004" /* Magic header for pkzip files */
-#define	PACK_MAGIC     "\037\036" /* Magic header for packed files */
+#define	GZIP_MAGIC     "\037\213"	/* Magic header for gzip files, 1F 8B */
+#define	OLD_GZIP_MAGIC "\037\236"	/* Magic header for gzip 0.5 = freeze 1.x */
+#define	PKZIP_MAGIC  "PK\003\004"	/* Magic header for pkzip files */
+#define	PACK_MAGIC     "\037\036"	/* Magic header for packed files */
 
 /* gzip flag byte */
-#define ASCII_FLAG   0x01 /* bit 0 set: file probably ascii text */
-#define CONTINUATION 0x02 /* bit 1 set: continuation of multi-part gzip file */
-#define EXTRA_FIELD  0x04 /* bit 2 set: extra field present */
-#define ORIG_NAME    0x08 /* bit 3 set: original file name present */
-#define COMMENT      0x10 /* bit 4 set: file comment present */
-#define ENCRYPTED    0x20 /* bit 5 set: file is encrypted */
-#define RESERVED     0xC0 /* bit 6,7:   reserved */
+#define ASCII_FLAG   0x01	/* bit 0 set: file probably ascii text */
+#define CONTINUATION 0x02	/* bit 1 set: continuation of multi-part gzip file */
+#define EXTRA_FIELD  0x04	/* bit 2 set: extra field present */
+#define ORIG_NAME    0x08	/* bit 3 set: original file name present */
+#define COMMENT      0x10	/* bit 4 set: file comment present */
+#define ENCRYPTED    0x20	/* bit 5 set: file is encrypted */
+#define RESERVED     0xC0	/* bit 6,7:   reserved */
 
 /* internal file attribute */
 #define UNKNOWN (-1)
@@ -81,15 +81,15 @@ extern unsigned outcnt; /* bytes in output buffer */
 #define LG(p) ((unsigned long)(SH(p)) | ((unsigned long)(SH((p)+2)) << 16))
 
 /* in unzip.c */
-extern void unzip (int in, int out);
+extern void unzip(int in, int out);
 
 /* in misc.c: */
-extern unsigned long updcrc (unsigned char *s, unsigned n);
-extern void clear_bufs (void);
-extern int  fill_inbuf (void);
-extern void flush_window (void);
+extern unsigned long updcrc(unsigned char *s, unsigned n);
+extern void clear_bufs(void);
+extern int fill_inbuf(void);
+extern void flush_window(void);
 
 /* in inflate.c */
-extern int inflate (void);
+extern int inflate(void);
 
-#endif /* GZIP_H */
+#endif				/* GZIP_H */

@@ -322,6 +322,7 @@ void prepare_flash_image(void)
 
 	return;
 }
+
 #ifdef MINI_SERIAL_IO
 int get_choice(void)
 {
@@ -343,6 +344,7 @@ int get_choice(void)
 		}
 	}
 }
+
 #endif
 
 /* ----------------------------------K-E-Y-B-O-A-R-D---R-O-U-T-I-N-E-S----------------------------------------------------*/
@@ -720,6 +722,7 @@ unsigned int flash_read(unsigned int rom_port,
 	return (data);
 
 }
+
 /*+
  * ===================================================
  * = write_command - write a command byte to the flash=
@@ -917,6 +920,7 @@ void flash_dump(unsigned int rom_port)
 
 	printk("%05x ", flash_size - offset);
 }
+
 #endif
 
 
@@ -1401,6 +1405,7 @@ void flash_prep(unsigned int rom_port)
 	}
 
 }
+
 /*+
  * ===================================================
  * = verify - verify rom has been set to one byte value   =
@@ -1702,6 +1707,7 @@ void flash_program(unsigned int rom_port)
 
 	deactivate_vpp();
 }
+
 /* ----------------------------------------------------------------------------------------*/
 static void noname_program(void)
 {

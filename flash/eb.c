@@ -46,7 +46,6 @@ your own risk.
 #include <stdarg.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"
@@ -222,8 +221,7 @@ static void scan_blocks(void)
 		read_flash_header(&header, blockno * FLASH_BLOCK_SIZE);
 		if (valid_flash_header(&header) == TRUE) {
 			size =
-			    ((header.
-			      romh.V1.rimage_size +
+			    ((header.romh.V1.rimage_size +
 			      header.romh.V0.hsize) / FLASH_BLOCK_SIZE) +
 			    1;
 			for (i = blockno; i < (blockno + size); i++)

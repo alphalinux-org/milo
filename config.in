@@ -13,16 +13,17 @@ if [ $MINI_SERIAL_ECHO = 'y' ]; then
     bool '    Use only serial I/O (?)' MINI_SERIAL_IO n
 fi
 bool "Use Digital's BIOS emulation code (not free)" MINI_DIGITAL_BIOSEMU n
-if [ $MINI_DIGITAL_BIOSEMU != 'y' ]; then
-    bool 'Use free x86 BIOS emulation code' MINI_FREE_BIOSEMU n
-fi
+bool 'Use free x86 BIOS emulation code' MINI_FREE_BIOSEMU n
+bool 'Use raw vga overrides (useful for BIOS problems)' MINI_VGA_RAW y
+bool 'Use alternative raw vga initialisation' MINI_VGA_RAW2 n
 bool 'Enable TGA support' MINI_TGA_CONSOLE n
 bool 'Use external font' MINI_EXTERNAL_FONT y
 if [ $MINI_EXTERNAL_FONT = 'y' ]; then
-    string 'Font file name' MINI_FONT_FILE /usr/share/consolefonts/def2_8x16
-    if ! ls -l $MINI_FONT_FILE | fgrep -q 4096; then
+    string 'Font file name' MINI_FONT_FILE /usr/lib/kbd/consolefonts/def2_8x16.gz
+#    string 'Font file name' MINI_FONT_FILE /usr/lib/kbd/consolefonts/t
+    if ! ls -l $MINI_FONT_FILE | egrep -q '4096|\.gz'; then
 	echo "Warning: this file name may be incorrect; the file must be a"
-	echo "binary image of an 8x16 VGA or TGA font (size 4096)."
+	echo "(possibly compressed) binary image of an 8x16 VGA or TGA font (size 4096)."
     fi
 fi
 bool 'Build PALcode from sources' MINI_BUILD_PALCODE_FROM_SOURCES y

@@ -901,7 +901,7 @@ sys_cserve_jtopal:
         ldq_p   a3, CNS_Q_SIGNATURE(t11)// Read the saved protocol signature.
         srl     a3, 16, t0              // Shift signature into lower word.
 
-	LDLI(t1,0xDECB)			// Load the expected valid signature.
+	LDLI(t1,0xDECA)			// Load the expected valid signature.
 
         cmpeq   t0, t1, t0              // Check if saved signature was valid.
         blbc    t0, 1f                  // If invalid, pass nothing.

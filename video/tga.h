@@ -27,6 +27,22 @@
 #define TGA_RAMDAC_REG                  0x01f0
 #define TGA_CMD_STAT_REG                0x01f8
 
+#define TGA_HORIZ_ODD                   0x80000000
+#define TGA_HORIZ_POLARITY              0x40000000
+#define TGA_HORIZ_ACT_MSB               0x30000000
+#define TGA_HORIZ_BP                    0x0fe00000
+#define TGA_HORIZ_SYNC                  0x001fc000
+#define TGA_HORIZ_FP                    0x00007c00
+#define TGA_HORIZ_ACT_LSB               0x000001ff
+
+#define TGA_VERT_SE                     0x80000000
+#define TGA_VERT_POLARITY               0x40000000
+#define TGA_VERT_RESERVED               0x30000000
+#define TGA_VERT_BP                     0x0fc00000
+#define TGA_VERT_SYNC                   0x003f0000
+#define TGA_VERT_FP                     0x0000f800
+#define TGA_VERT_ACTIVE                 0x000007ff
+
 /*
  * useful defines for managing the BT485 on the 8-plane TGA
  */
@@ -167,8 +183,6 @@ static unsigned int
 	0x00ffffff,
 	0xffffffff
 };
-
-unsigned char PLLbits[7] = { 0x80, 0x04, 0x00, 0x24, 0x44, 0x80, 0xb8 };
 
 const unsigned char Palette[16][3] = {
 

@@ -2,6 +2,7 @@
  *  console.c
  *  derived from linux/drivers/video/dummycon.c -- A dummy console driver
  *
+ *  Stefan Reinauer, <stepan@suse.de>
  */
 
 #include <linux/types.h>
@@ -38,7 +39,6 @@ static void vgacon_init(struct vc_data *conp, int init)
 		conp->vc_rows = DUMMY_ROWS;
 	} else
 		printk("Warning: Unable to resize milo console\n");
-//      vc_resize_con(DUMMY_ROWS, DUMMY_COLUMNS, conp->vc_num);
 }
 
 static int vgacon_dummy(void)

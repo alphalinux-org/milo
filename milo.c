@@ -50,10 +50,12 @@ your own risk.
 #include <stdarg.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"
+
+/* From hwrpb.c - it ought not to be here, but just for now... */
+extern struct hwrpb_struct *hwrpb;
 
 typedef struct {
 	int dev;
@@ -61,7 +63,7 @@ typedef struct {
 } path_t;
 
 /*
- *  External things - all from boot_main.c
+ *  External things - all from boot.c
  */
 extern U64 *pkernel_args;
 extern U64 kernel_at;
@@ -98,7 +100,6 @@ static void cd_parse(void);
 static path_t path_parse(int);
 
 static void parse_command(void);
-
 
 static void boot_parse(void);
 static void help_parse(void);
@@ -246,21 +247,6 @@ int ntokens = 0;
 int curdev = -1;
 #define curpath getwd (curdev)->path
 
-#if 0
-static int yes_no(char *string)
-{
-	char c;
-
-	printk("%s", string);
-	c = kbd_getc();
-	printk("%c\n", c);
-	if (tolower(c) == 'y')
-		return TRUE;
-	else
-		return FALSE;
-}
-#endif
-
 static char *__PULL()
 {
 	char *value = NULL;
@@ -291,6 +277,8 @@ static void boot_cmd(char *fs_type,
 {
 	U64 entry, milo_rd_start, milo_rd_size;
 	U64 *kernel_args;
+	char *where;
+
 #if 0
 	int milo_rd_num_pages;
 #endif
@@ -344,6 +332,10 @@ static void boot_cmd(char *fs_type,
 		/* now set the reboot flag so that we do the right thing next time */
 		milo_reboot_block->flags |= REBOOT_REBOOT;
 	}
+
+	/* Set hwrpb->cycle_freq according to CPU_CLOCK, if any */
+	if ((where = getenv("CPU_CLOCK")))
+	hwrpb->cycle_freq = atoi(where) * 1000000L;
 
 /*****************************************************************************
  *  Build the final memory map                                               *
@@ -682,10 +674,10 @@ static void boot_via_config(char *fs_type, char *devname, char *bootstring)
 
 	fd = __open("/etc/milo.conf");
 	if (fd < 0) {
-		fd = __open("/milo.conf");
+		fd = __open("/milo.cfg");
 		if (fd < 0) {
 			printk
-			    ("MILO: failed to open /etc/milo.conf or /milo.conf\n");
+			    ("MILO: failed to open /etc/milo.conf or /milo.cfg\n");
 			return;
 		}
 	}
@@ -1318,7 +1310,6 @@ static void reboot_parse(void)
 {
 	halt();
 }
-
 #endif
 
 static void show_parse(void)
@@ -1378,6 +1369,7 @@ static void help_parse(void)
 		       "BOOT_STRING           - Specifies the boot string to pass to the kernel\n"
 		       "SCSIn_HOSTID          - Specifies the host id of the n-th SCSI controller\n"
 		       "PCI_LATENCY           - Specifies the PCI master device latency\n"
+		       "CPU_CLOCK             - Specifies the CPU clock speed in MHz\n"
 		       "VERBOSE               - Level of verbosity (0-1)\n\n"
 #endif
 		       "Paths are specified as [<dev>:]<path> with <dev> being e.g. sda1, sr0, ...\n"
@@ -1414,6 +1406,8 @@ static void help_parse(void)
 		printk
 		    ("  PCI_LATENCY      - Specifies the PCI master device latency\n");
 		printk
+		    ("  CPU_CLOCK        - Specifies the CPU clock speed in MHz\n");
+		printk
 		    ("  VERBOSE          - Level of verbosity (0-1)\n\n");
 #else
 		printk("Syntax error: wrong argument count\n");
@@ -1436,6 +1430,7 @@ static void milo_whatami(void)
 	printk("    Built against Linux " UTS_RELEASE "\n");
 	printk("    Using compiler " LINUX_COMPILER "\n");
 
+#if 0
 	/* what sort of video do we have? */
 	printk("    Video is "
 #if defined(MINI_DIGITAL_BIOSEMU)
@@ -1450,28 +1445,29 @@ static void milo_whatami(void)
 	       "Zlxp (TGA)"
 #endif
 	       "\n");
+#endif
 
 	/* what disk and floppy controllers do we know about? */
 	printk("    Device drivers:\n"
 #ifdef CONFIG_SCSI
 	       "        SCSI ("
 #ifdef CONFIG_SCSI_NCR53C7xx
-	       "NCR (53c7,8xx)"
+	       "NCR (53c7,8xx), "
 #endif
 #ifdef CONFIG_SCSI_NCR53C8XX
-	       "NCR (ncr53c8xx)"
+	       "NCR (ncr53c8xx), "
 #endif
 #ifdef CONFIG_SCSI_SYM53C8XX
-	       "Symbios Logic (sym53c8xx)"
+	       "Symbios Logic (sym53c8xx), "
 #endif
 #ifdef CONFIG_SCSI_QLOGIC_ISP
-	       ", Qlogic ISP"
+	       "Qlogic ISP, "
 #endif
 #ifdef CONFIG_SCSI_BUSLOGIC
-	       ", Buslogic"
+	       "Buslogic, "
 #endif
 #ifdef CONFIG_SCSI_AIC7XXX
-	       ", AHA2940UW"
+	       "AIC7XXX"
 #endif
 	       ")\n"
 #endif

@@ -31,33 +31,11 @@ your own risk.
  */
 
 #include <linux/config.h>
-#include <linux/fs.h>
-#include <linux/timer.h>
-#include <linux/signal.h>
-#include <linux/errno.h>
 #include <linux/pci.h>
-#include <linux/tqueue.h>
-#include <linux/sched.h>
 #include <linux/locks.h>
-#include <linux/major.h>
 #include <linux/blkdev.h>
-#include <linux/sched.h>
-#include <linux/proc_fs.h>
-#include <linux/major.h>
-#include <linux/genhd.h>
-#include <linux/string.h>
-#include <asm/io.h>
-#include <asm/hwrpb.h>
-#include <asm/page.h>
-#include <asm/unaligned.h>
-#include <asm/bitops.h>
-#include <asm/segment.h>
 #include <linux/interrupt.h>
-#include <linux/securebits.h>
-
-#include <drivers/scsi/scsi.h>
-
-#include <asm/core_pyxis.h>
+#include <linux/vmalloc.h>
 #include <asm/uaccess.h>
 
 #include "milo.h"
@@ -70,7 +48,6 @@ extern struct blk_dev_struct blk_dev[MAX_BLKDEV];
 /*
  *  Globals
  */
-
 
 struct device_struct {
 	const char *name;
@@ -96,8 +73,6 @@ int need_resched = 0;
 struct wait_queue *wait_for_request;
 
 kdev_t ROOT_DEV = 0;
-
-extern struct gendisk *gendisk_head;
 
 #undef INIT_MM
 #define INIT_MM {					\
@@ -139,9 +114,7 @@ extern char *floppy_track_buffer;
 
 #ifdef CONFIG_SCSI
 int (*dispatch_scsi_info_ptr) (int ino, char *buffer, char **start,
-			       off_t offset, int length, int inout) = NULL;
-struct proc_dir_entry scsi_dir[1];
-struct proc_dir_entry scsi_hba_dir[1];
+			       off_t offset, int length, int inout)=NULL;
 #endif
 
 #define ALIGN(val,align)	(((val) + ((align) - 1)) & ~((align) - 1))
@@ -161,7 +134,7 @@ unsigned int current_device = 0;
 static unsigned char *start_mem = 0;
 static unsigned char *end_mem = 0;
 
-void my_end_io(struct buffer_head *bh, int uptodate);
+void buffer_end_io(struct buffer_head *bh, int uptodate);
 
 
 /*
@@ -513,8 +486,6 @@ void device_init(void)
 	dev_config();
 }
 
-extern struct gendisk *gendisk_head;
-
 void show_devices(void)
 {
 	extern char *disk_name(struct gendisk *hd, int minor, char *buf);
@@ -529,7 +500,6 @@ void show_devices(void)
 			printk("    %s (%04X) ", blkdevs[i].name, i << 8);
 	}
 	printk("\n");
-
 
 	/* for every device */
 	for (p = gendisk_head; p; p = p->next) {
@@ -711,7 +681,7 @@ void device_close(int fd)
 {
 #ifdef DEBUG_DEVICES
 	printk
-	    ("device_close: called, current_device = 0x%04X, release is @0x%p\n",
+	    ("device_close: current_device = 0x%04X, release is @0x%p\n",
 	     current_device, file.f_op->release);
 #endif
 	inode.i_rdev = current_device;
@@ -732,20 +702,19 @@ void device_close(int fd)
  *  various reasons are not taken from the Kernel (as the irq handling
  *  code is).
  */
+
 static inline void __sleep_on(struct wait_queue **p, int state)
 {
 	int *ptr = (int *) p;
 
 #ifdef DEBUG_DEVICES
-	printk("__sleep_on: called, queue = 0x%p, *p = 0x%p\n", p, *p);
+	printk("__sleep_on: queue = 0x%p, *p = 0x%p\n", p, *p);
 #endif
+
+	/* Wait 100us. */
 	*ptr = *ptr + 1;
-/*
- *  Wait 100us.
- */
-	while (*ptr > 0) {
+	while (*ptr > 0)
 		schedule();
-	}
 }
 
 void interruptible_sleep_on(struct wait_queue **p)
@@ -755,8 +724,7 @@ void interruptible_sleep_on(struct wait_queue **p)
 	save_flags(flags);
 	sti();
 #ifdef DEBUG_DEVICES
-	printk("interruptible_sleep_on: called, queue = 0x%p, ipl = %lu\n",
-	       p, flags);
+	printk("interruptible_sleep_on: queue = 0x%p, ipl = %lu\n", p, flags);
 #endif
 	__sleep_on(p, TASK_INTERRUPTIBLE);
 	restore_flags(flags);
@@ -767,7 +735,7 @@ void sleep_on(struct wait_queue **p)
 	unsigned long flags;
 
 #ifdef DEBUG_DEVICES
-	printk("sleep_on called for queue @ 0x%p\n", p);
+	printk("sleep_on: queue @ 0x%p\n", p);
 #endif
 	save_flags(flags);
 	sti();
@@ -780,14 +748,8 @@ void sleep_on(struct wait_queue **p)
 
 int check_disk_change(kdev_t dev)
 {
-	int i;
 	struct file_operations *fops;
-
-#ifdef DEBUG_DEVICES
-#if 0
-	printk("check_disk_change called.\n");
-#endif
-#endif
+	int i;
 
 	/* check for a check_media_change operation from this device */
 	i = MAJOR(dev);
@@ -829,13 +791,6 @@ void invalidate_buffers(kdev_t dev)
 #endif
 }
 
-void synch_dev(void)
-{
-#ifdef DEBUG_DEVICES
-	printk("synch_dev called\n");
-#endif
-}
-
 void sync_dev(kdev_t dev)
 {
 #ifdef DEBUG_DEVICES
@@ -856,8 +811,8 @@ ssize_t block_read(struct file *filp, char *buf, size_t count,
 
 
 #ifdef DEBUG_DEVICES
-	printk("block_read: called for device 0x%04x, f_pos = %lu\n",
-	       inode->i_rdev, (unsigned long) filp->f_pos);
+	printk("block_read: device 0x%04x, f_pos = %lu\n",
+		inode->i_rdev, (unsigned long) filp->f_pos);
 #endif
 
 	major = MAJOR(inode->i_rdev);
@@ -985,10 +940,10 @@ int block_fsync(struct file *file, struct dentry *dir)
 	return 0;
 }
 
-int request_dma(void)
+int request_dma(unsigned int dmanr, const char * device_id)
 {
 #ifdef DEBUG_DEVICES
-	printk("request_dma called\n");
+	printk("request_dma: dmanr=%d, device=%s\n",dmanr,device_id);
 #endif
 	return 0;
 }
@@ -1066,7 +1021,7 @@ struct buffer_head *getblk(kdev_t dev, int block, int size)
 /*    set_bit(BH_Touched, &bh->b_state); */
 /* BH_Touched is deprecated. Don't know if we really need this */
 
-	bh->b_end_io = my_end_io;
+	bh->b_end_io = buffer_end_io;
 	bh->b_next = NULL;
 	bh->b_prev_free = NULL;
 	bh->b_next_free = NULL;
@@ -1173,8 +1128,8 @@ asmlinkage void schedule(void)
 {
 	unsigned long flags;
 
-#if 0
 #ifdef DEBUG_DEVICES
+#if 0
 	printk("[s]");
 #endif
 #endif
@@ -1298,6 +1253,7 @@ struct buffer_head *bread(kdev_t dev, int block, int size)
 	return NULL;
 }
 
+
 struct buffer_head *breada(kdev_t dev, int block, int bufsize,
 			   unsigned int pos, unsigned int filesize)
 {
@@ -1307,9 +1263,40 @@ struct buffer_head *breada(kdev_t dev, int block, int bufsize,
 	return 0;
 }
 
+void __bforget(struct buffer_head * buf)
+{
+#ifdef DEBUG_DEVICES
+	printk("bforget(): called\n");
+#endif
+	return;
+}
+
+/* Buffer functions */
+
+void unlock_buffer(struct buffer_head *bh)
+{
+	clear_bit(BH_Lock, &bh->b_state);
+	wake_up(&bh->b_wait);
+}
+
+void mark_buffer_uptodate(struct buffer_head *bh, int on)
+{
+	if (on)
+		set_bit(BH_Uptodate, &bh->b_state);
+	else
+		clear_bit(BH_Uptodate, &bh->b_state);
+}
+
+void buffer_end_io(struct buffer_head *bh, int uptodate)
+{
+	mark_buffer_uptodate(bh, uptodate);
+	unlock_buffer(bh);
+}
+
 /*
  * Called every time a block special file is opened
  */
+
 int blkdev_open(struct inode *inode, struct file *filp)
 {
 	int i;
@@ -1327,15 +1314,11 @@ int blkdev_open(struct inode *inode, struct file *filp)
 	return 0;
 }
 
-#if 0
-int invalidate_inodes(struct super_block *sb)
+int blkdev_release(struct inode *inode)
 {
-#ifdef DEBUG_DEVICES
-	printk("invalidate_inodes(): called\n");
-#endif
 	return 0;
 }
-#endif
+
 
 int fsync_dev(kdev_t dev)
 {
@@ -1378,17 +1361,19 @@ void free_pages(unsigned long addr, unsigned long order)
 #endif
 }
 
-int proc_register(struct proc_dir_entry *driver, struct proc_dir_entry *x)
+/* filesystem functions */
+
+void exit_fs(struct task_struct *current)
 {
-	return 0;
+#ifdef DEBUG_DEVICES
+	printk("exit_fs() called.\n");
+#endif
 }
 
-
-int proc_unregister(struct proc_dir_entry *driver, int x)
+struct file_operations *is_reg_blkdev(unsigned int major)
 {
-	return 0;
+        return blkdevs[major].fops;
 }
-
 
 char *kdevname(kdev_t dev)
 {
@@ -1396,16 +1381,6 @@ char *kdevname(kdev_t dev)
 	sprintf(buffer, "%02x:%02x", MAJOR(dev), MINOR(dev));
 	return buffer;
 }
-
-#if 0
-void console_map_init(void)
-{
-}
-#endif
-
-
-struct inode_operations proc_scsi_inode_operations;
-struct proc_dir_entry *proc_scsi;
 
 void set_blocksize(kdev_t dev, int size)
 {
@@ -1485,66 +1460,4 @@ asmlinkage void do_entUna(void *va, unsigned long opcode,
 	printk("Bad unaligned kernel access at %016lx: %p %lx %ld\n",
 	       regs.pc, va, opcode, reg);
 	panic("do_entUna");
-}
-
-void tga_console_init(void)
-{
-}
-
-void unlock_buffer(struct buffer_head *bh)
-{
-	clear_bit(BH_Lock, &bh->b_state);
-	wake_up(&bh->b_wait);
-}
-
-void mark_buffer_uptodate(struct buffer_head *bh, int on)
-{
-	if (on)
-		set_bit(BH_Uptodate, &bh->b_state);
-	else
-		clear_bit(BH_Uptodate, &bh->b_state);
-}
-
-int brw_page(int rw, struct page *page, kdev_t dev, int b[], int size, int bmap)
-{
-#ifdef DEBUG_DEVICES
-	printk("brw_page() called\n");
-#endif
-	return 0;
-}
-
-/* int register_symtab(struct symbol_table *intab) */
-int register_symtab_from(void *intab, int count)
-{
-#ifdef DEBUG_DEVICES
-	printk("register_symtab() called\n");
-#endif
-	return 0;
-}
-void my_end_io(struct buffer_head *bh, int uptodate)
-{
-	mark_buffer_uptodate(bh, uptodate);
-	unlock_buffer(bh);
-}
-
-
-void exit_fs(struct task_struct *current)
-{
-	printk("exit_fs() called.\n");
-}
-
-int kerneld_send(int msgtype, int ret_size, int msgsz,
-		 const char *text, const char *ret_val)
-{
-	return -ENOSYS;
-}
-
-/* add some empty functions for the "loop" device */
-
-int blkdev_release(struct inode *inode)
-{
-	return 0;
-}
-void set_writetime(struct buffer_head *buf, int flag)
-{
 }

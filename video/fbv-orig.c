@@ -23,244 +23,85 @@ otherwise; and you rely on the software, documentation and results solely at
 your own risk. 
 
 ******************************************************************************/
-
+/* The following code was stolen from OSF, but it's really Thomas Roell's
+ * VGA code...
+ *
+ * Copyright 1990,91 by Thomas Roell, Dinkelscherben, Germany.
+ *
+ * Permission to use, copy, modify, distribute, and sell this software and its
+ * documentation for any purpose is hereby granted without fee, provided that
+ * the above copyright notice appear in all copies and that both that
+ * copyright notice and this permission notice appear in supporting
+ * documentation, and that the name of Thomas Roell not be used in
+ * advertising or publicity pertaining to distribution of the software without
+ * specific, written prior permission.  Thomas Roell makes no representations
+ * about the suitability of this software for any purpose.  It is provided
+ * "as is" without express or implied warranty.
+ */
+#include <linux/sched.h>
+#include <linux/timer.h>
+#include <linux/tty.h>
 #include <linux/config.h>
-#include <linux/unistd.h>
-#include <linux/string.h>
-
 #include <linux/kernel.h>
-#include <linux/types.h>
-#include <linux/fcntl.h>
-#include <linux/malloc.h>
+#include <linux/string.h>
+#include <linux/errno.h>
 #include <linux/pci.h>
+#include <linux/bios32.h>
+#include <linux/kd.h>
 
 #include <asm/io.h>
+#include <asm/system.h>
+#include <asm/segment.h>
 
-#include "../milo.h"
-//#include "../sysenv.h"
-//#include "../host.h"
+#include "milo.h"
+#include "video.h"
+#include "vgavideo.h"
 
-#undef malloc
+static int vgabios_init(void);
 
-#if defined(MINI_DIGITAL_BIOSEMU) || defined(MINI_FREE_BIOSEMU)
-void *malloc(int size)
-{
-	return vmalloc(size);
-}
-#endif
+struct bootvideo freebiosvideo = {
+	"BIOS VGA (free x86 emulator)",
 
-#ifdef MINI_DIGITAL_BIOSEMU
-/*
- *  Use Digital's BIOS emulation technology to set up the video device.
- */
+	&vgabios_init,
+	&vga_putchar
+};
 
-#ifdef MINI_SERIAL_ECHO
-extern int uart_enabled;
-#endif
-void abort(void)
-{
-#ifdef MINI_SERIAL_ECHO
-	uart_enabled = 1;
-#endif
-	printk("Aborted\n");
-	for (;;);
-}
 
-extern int StartBiosEmulator(int *bios_return_data);
-					/* XX: Dave ?? This was "int bios..."
-					 */
-extern void SetupBiosGraphics(void);
+#define VGA_FB_ADDR     0xa0000UL
+#define VGA_TX_ADDR     0xb8000UL
+
+
+extern void bcopy(char *dst, char *src, int count);
 
 /*
- * Give it all the entrypoints/utility routines that it expects 
+ *  The following definition controls debug printing.
  */
+/* #define DEBUG_PRINT 1   */
 
-unsigned int inportb(unsigned int p)
-{
-	return inb(p);
-}
-unsigned int inportw(unsigned int p)
-{
-	return inw(p);
-}
-unsigned int inportl(unsigned int p)
-{
-	return inl(p);
-}
-unsigned int inport(unsigned int p)
-{
-	return inb(p);
-}
-void outportb(unsigned int p, unsigned int d)
-{
-	outb(d, p);
-}
-void outportw(unsigned int p, unsigned int d)
-{
-	outw(d, p);
-}
-void outportl(unsigned int p, unsigned int d)
-{
-	outl(d, p);
-}
+#define INB(port)		inb((unsigned long)(port))
+#define OUTB(port, val)		{outb_p((val), (unsigned long)(port)); mb();}
+#define OUTW(port, val)		{outw((val), (unsigned long)(port)); mb();}
 
-void outmemb(unsigned int p, unsigned int d)
-{
-	writeb(d, p);
-}
-void outmemw(unsigned int p, unsigned int d)
-{
-	writew(d, p);
-}
-void outmeml(unsigned int p, unsigned int d)
-{
-	writel(d, p);
-}
-unsigned int inmemb(unsigned int p)
-{
-	return readb(p);
-}
-unsigned int inmemw(unsigned int p)
-{
-	return readw(p);
-}
-unsigned long inmeml(unsigned int p)
-{
-	return readl(p);
-}
-
-unsigned int PCIGetNumberOfBusses(void)
-{
-	return pci_root.subordinate;
-}
-
-#ifdef NOT_NOW
-unsigned char InPciCfgB(unsigned int bus, unsigned int dev,
-			unsigned int func, unsigned int reg)
-{
-	unsigned char value;
-
-	pcibios_read_config_byte(bus, PCI_DEVFN(dev, func), reg, &value);
-
-	return value;
-}
-
-unsigned short int InPciCfgW(unsigned int bus, unsigned int dev,
-			     unsigned int func, unsigned int reg)
-{
-	unsigned short int value;
-
-	pcibios_read_config_word(bus, PCI_DEVFN(dev, func), reg, &value);
-
-	return value;
-}
-
-unsigned int InPciCfgL(unsigned int bus, unsigned int dev,
-		       unsigned int func, unsigned int reg)
-{
-	unsigned int value;
-
-	pcibios_read_config_dword(bus, PCI_DEVFN(dev, func), reg, &value);
-
-	return value;
-}
-
-void OutPciCfgB(unsigned int bus, unsigned int dev, unsigned int func,
-		unsigned int reg, unsigned char data)
-{
-	pcibios_write_config_byte(bus, PCI_DEVFN(dev, func), reg, data);
-}
-
-void OutPciCfgW(unsigned int bus, unsigned int dev, unsigned int func,
-		unsigned int reg, unsigned short int data)
-{
-	pcibios_write_config_word(bus, PCI_DEVFN(dev, func), reg, data);
-}
-
-void OutPciCfgL(unsigned int bus, unsigned int dev, unsigned int func,
-		unsigned int reg, unsigned int data)
-{
-	pcibios_write_config_dword(bus, PCI_DEVFN(dev, func), reg, data);
-}
-
-#endif				/* NOT_NOW */
-
-/* used only by the BIOS emulator for delaying before its banner message */
-
-void msleep(int ms)
-{
-	udelay(ms * 1000);
-}
-
-extern struct timeval xtime;	/* The current time */
-unsigned long gettime(void)
-{
-	return xtime.tv_sec;
-}
-
-void __cxx_dispatch(void)
-{
-	printk("__cxx_dispatch() called\n");
-}
-
-void malloc_summary(char *p)
-{
-	printk("malloc_summary: p @ 0x%p\n", p);
-}
-
-static int bios_return_data[2];
-void *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
-{
-
-	/* first, try and start the emulator */
-	printk("Starting x86 BIOS emulation ...");
-	if (!StartBiosEmulator(bios_return_data)) {
-		printk(" returned (failed)\n");
-		return NULL;
-	}
-	printk(" returned (succeeded)\n");
-
-	/* now setup the graphics portion of the emulator */
-#ifdef DEBUG_VGA
-	printk("Switching on VGA graphics using x86 emulation...");
-#endif
-	SetupBiosGraphics();
-#ifdef DEBUG_VGA
-	printk(" returned\n");
-#endif
+#define MINW(port)		readw((unsigned long)(port))
+#define MOUTW(port, val)	{writew((val), (unsigned long)(port)); mb();}
 
 #if 0
-	clean_mem();
+static int vga_delay = 2;	/* 200000 */
+#define VGA_DELAY()                             \
+  {                                             \
+    volatile int i;                             \
+    for (i = vga_delay; i; i--);                \
+  }
 #endif
 
-/*
- *  Place attribute controller into normal mode.
- *  i.e. Connected to CRT controller.
- */
-	outportb(0x3c0, 0x20);
-
-	*row = *col = 0;
-	*nrows = 25;
-	*ncols = 80;
-
-#ifdef CONFIG_ALPHA_RUFFIAN
-//    init_timers();
-#endif
-
-	return (void *) 0xb8000UL;
-}
-
-#endif
-
-#ifdef MINI_FREE_BIOSEMU
 /*
  *  Use David Mosberger-Tang's BIOS emulation technology to set up the
  *  video device.  This has the advantage of being free and modifiable but
  *  it's not so complete as Digitals.  
  */
-#include "x86_decode.h"
-#include "x86_debug.h"
-#include "x86_bios.h"
+#include "x86/x86_decode.h"
+#include "x86/x86_debug.h"
+#include "x86/x86_bios.h"
 
 #define KB		1024
 #define MEM_SIZE	(64*KB)	/* should be plenty for now */
@@ -271,6 +112,9 @@ void *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
 #define VGA_BIOS_BASE	0xc0000
 #define VGA_BIOS_ENTRY	(VGA_BIOS_BASE + 3)
 
+extern void sethae(unsigned long hae);
+
+static struct hae hae;
 
 /*
  * BIOS Video Display Data Area 1:
@@ -293,8 +137,8 @@ struct video_area1 {
 };
 
 
-static inline unsigned long mem_read(SysEnv * m, unsigned long addr,
-				     unsigned long size)
+static inline unsigned long
+mem_read(SysEnv * m, unsigned long addr, unsigned long size)
 {
 	unsigned long val = 0;
 
@@ -362,8 +206,9 @@ static inline unsigned long mem_read(SysEnv * m, unsigned long addr,
 }
 
 
-void mem_write(SysEnv * m, unsigned long addr, unsigned long val,
-	       unsigned long size)
+void
+mem_write(SysEnv * m, unsigned long addr, unsigned long val,
+	  unsigned long size)
 {
 	if (DEBUG_MEM_TRACE(m)) {
 		x86_debug_printf(m, "%#08x %d <- %#x\n", addr, size, val);
@@ -531,12 +376,33 @@ void sys_outl(SysEnv * m, u32 port, u32 val)
 }
 
 
-void *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
+/*
+ *-----------------------------------------------------------------------
+ * vga_init --
+ *      Handle the initialization of VGA register structure.
+ *
+ * Input:
+ *      None
+ *
+ * Results:
+ *      VGA inititalised.
+ *
+ * Side Effects: 
+ *
+ *      None.
+ *
+ *-----------------------------------------------------------------------
+ */
+static int vgabios_init(void)
 {
 	unsigned char bus, devfn;
 	SysEnv sys;
 	struct video_area1 *vid1;
 	u8 *vid2;
+
+#ifdef DEBUG_PRINT
+	printk("vgabios_init (free x86 BIOS emulator): entry\n");
+#endif				/* DEBUG_PRINT */
 
 	memset(&sys, 0, sizeof(sys));
 
@@ -559,13 +425,13 @@ void *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
 	if (sys_rdw(&sys, VGA_BIOS_BASE) != 0xaa55) {
 		printk
 		    ("vga_bios_init: sorry, there seems to be no BIOS\n");
-		return NULL;
+		return FALSE;
 	}
 
 	sys.mem_base = (unsigned long) kmalloc(MEM_SIZE, 0);
 	if (!sys.mem_base) {
-		printk("vga_bios_init: can't alloc memory");
-		return NULL;
+		printk("vgabios_init: can't alloc memory");
+		return FALSE;
 	}
 	sys.mem_size = MEM_SIZE;
 
@@ -590,18 +456,19 @@ void *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
 	sys.x86.R_SS = SEG(sys.mem_size - 8);
 	sys.x86.R_SP = OFF(sys.mem_size - 8);
 
-	printk("vga_bios_init: starting emulation...");
+	printk("vgabios_init: starting emulation...\n");
 	x86_exec(&sys);
-	printk(" done\n");
+
+	printk("vgabios_init: emulation done...\n");
 
 	/* Notice that the first data byte is at 0x449 but we need to make it 0x448
 	 * because of the padding at the beginning of the structure. */
 	vid1 = (struct video_area1 *) (sys.mem_base + 0x448);
 	vid2 = (u8 *) (sys.mem_base + 0x484);
-	*nrows = *vid2 + 1;
-	*ncols = vid1->ncols;
-	*row = vid1->cup[vid1->active_page].row;
-	*col = vid1->cup[vid1->active_page].col;
+	vga.nrows = *vid2 + 1;
+	vga.ncols = vid1->ncols;
+	vga.row = vid1->cup[vid1->active_page].row;
+	vga.col = vid1->cup[vid1->active_page].col;
 
 #if 1
 
@@ -621,7 +488,7 @@ void *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
 	x86_exec(&sys);
 #endif
 
-	return (short *) (0xb8000UL + vid1->start);
-}
+	vga.video_base = 0xb8000UL + vid1->start;
 
-#endif
+	return TRUE;
+}

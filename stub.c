@@ -47,7 +47,6 @@ your own risk.
 #include <stdarg.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"
@@ -65,6 +64,10 @@ your own risk.
 #else
 #define STUBDEBUG(x...)	;
 #endif
+
+#define SHIFT  0xfffffc0018000000UL
+#define BANK   3
+void swap_banks(unsigned long bank);
 
 struct bootvideo *milo_video = NULL;
 
@@ -305,6 +308,12 @@ void __main(void)
 #endif
 
 	STUBDEBUG("Milo Stub: V" STUB_VERSION "\n");
+
+	/*
+	memcpy(SHIFT, IDENT_ADDR, 0x1000000);
+	STUBDEBUG("Now swapping banks...\n");
+	swap_banks(BANK);
+	*/
 
 	/* unzip milo into the appropriate place in memory */
 	STUBDEBUG("Unzipping Milo into position @ 0x%lx\n", LOADER_AT);

@@ -38,10 +38,9 @@ static int input_fd = -1;
  * Clear input and output buffers
  */
 static int block_number = 0;
-void
-clear_bufs(void)
+void clear_bufs(void)
 {
-        block_number = 0 ;
+	block_number = 0;
 	outcnt = 0;
 	insize = inptr = 0;
 	bytes_out = 0;
@@ -61,28 +60,28 @@ clear_bufs(void)
 static int get_method(void)
 {
 	unsigned char flags;
-	char magic[2]; /* magic header */
+	char magic[2];		/* magic header */
 
 	magic[0] = get_byte();
 	magic[1] = get_byte();
 
-	method = -1;                 /* unknown yet */
+	method = -1;		/* unknown yet */
 	if (memcmp(magic, GZIP_MAGIC, 2) == 0
 	    || memcmp(magic, OLD_GZIP_MAGIC, 2) == 0) {
 
 		method = get_byte();
-		flags  = get_byte();
+		flags = get_byte();
 		if ((flags & ENCRYPTED) != 0) {
-		  printk("UNZIP: Input is encrypted\n");
-		  return -1 ;
+			printk("UNZIP: Input is encrypted\n");
+			return -1;
 		}
 		if ((flags & CONTINUATION) != 0) {
-		  printk("UNZIP: Multi part input\n");
-		  return -1 ;
+			printk("UNZIP: Multi part input\n");
+			return -1;
 		}
 		if ((flags & RESERVED) != 0) {
-		  printk("UNZIP: input has invalid flags\n");
-		  return -1 ;
+			printk("UNZIP: input has invalid flags\n");
+			return -1;
 		}
 		get_byte();	/* skip over timestamp */
 		get_byte();
@@ -95,18 +94,21 @@ static int get_method(void)
 		if ((flags & EXTRA_FIELD) != 0) {
 			unsigned len = get_byte();
 			len |= get_byte() << 8;
-			while (len--) get_byte();
+			while (len--)
+				get_byte();
 		}
 
 		/* Get original file name if it was truncated */
 		if ((flags & ORIG_NAME) != 0) {
 			/* skip name */
-			while (get_byte() != 0) /* null */ ;
+			while (get_byte() != 0)	/* null */
+				;
 		}
 
 		/* Discard file comment if any */
 		if ((flags & COMMENT) != 0) {
-			while (get_byte() != 0) /* null */ ;
+			while (get_byte() != 0)	/* null */
+				;
 		}
 	}
 	return method;
@@ -122,10 +124,10 @@ int fill_inbuf(void)
 {
 #ifdef BOOT_VERBOSE
 	if ((block_number % 5) == 0)
-	  printk("#");
+		printk("#");
 #endif
 
-	__bread(input_fd, block_number++, inbuf) ;
+	__bread(input_fd, block_number++, inbuf);
 
 	insize = INBUFSIZ;
 
@@ -138,11 +140,10 @@ int fill_inbuf(void)
  * Write the output window window[0..outcnt-1] holding uncompressed
  * data and update crc.
  */
-void
-flush_window(void)
+void flush_window(void)
 {
 #if 0
-    printk("flush_window: called\n");
+	printk("flush_window: called\n");
 #endif
 
 	if (!outcnt) {
@@ -155,9 +156,9 @@ flush_window(void)
 		/*
 		 * Simply copy adjacent to previous block:
 		 */
-		memcpy((char*)dest_addr, window, outcnt);
+		memcpy((char *) dest_addr, window, outcnt);
 		dest_addr += outcnt;
-	} 
+	}
 }
 
 /*
@@ -178,20 +179,19 @@ int uncompress_kernel(int fd, void *where)
 {
 	input_fd = fd;
 
-	inbuf = (unsigned char*) kmalloc(INBUFSIZ, 0);
-	window = (unsigned char*) kmalloc(WSIZE, 0);
-	dest_addr = (char *)where;
+	inbuf = (unsigned char *) kmalloc(INBUFSIZ, 0);
+	window = (unsigned char *) kmalloc(WSIZE, 0);
+	dest_addr = (char *) where;
 
 	clear_bufs();
 
 	method = get_method();
 	if (method < 0) {
-	  printk("UNZIP: this is not a zipped file\n") ;
-	  return -1 ;
+		printk("UNZIP: this is not a zipped file\n");
+		return -1;
 	}
-
 #ifdef BOOT_VERBOSE
-	printk("UNZIP: this is a zipped file\n") ;
+	printk("UNZIP: this is a zipped file\n");
 #endif
 
 	unzip(0, 0);
@@ -199,5 +199,5 @@ int uncompress_kernel(int fd, void *where)
 #ifdef BOOT_VERBOSE
 	printk("UNZIP: done.\n");
 #endif
-	return 0 ;
+	return 0;
 }

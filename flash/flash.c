@@ -46,7 +46,6 @@ your own risk.
 #include <stdarg.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "flash.h"
@@ -269,6 +268,7 @@ static void bootopt_parse(void)
 		}
 	}
 }
+
 #endif
 
 static void help_parse(void)

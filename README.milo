@@ -1,11 +1,42 @@
-This is the attempt to enhance milo to compile against Linux Kernel
-versions 2.2 and above. It is really buggy, so don't expect it to work.
+This is the Milo 2.2 release
 
-It is booting fine on a Ruffian board we have here.
+   This version is based on the Milo-2.0.35-c7 sources of Nikita
+   Schmidt , which are available on ftp://genie.ucd.ie/pub/alpha/milo/
+   Since major changes were necessary, I won't release a patchfile to the
+   old 2.0 based MILO versions.
+   
+   This version is working on a Ruffian, it is far away from being a generic
+   milo :-( To compile it, 
 
-This version is far away from being a generic milo :-(
+    * you have to build a platform specific kernel for the Ruffian hardware 
 
-This version is based on milo-2.0.35-c5.3 from Nikita Schmidt
-<cetus@snowball.ucd.ie> (ftp://genie.ucd.ie/pub/alpha/milo/)
+    * and then a specific Milo.
 
-Stefan Reinauer, <stepan@suse.de>
+   Please note: These sources are currently only working/tested on Ruffian. 
+   I was not able to get MILO 2.2 up and running for an 164LX board,but
+   fixing this may be trivial. Other boards are totally untested.
+
+Software Requirements:
+   * Kernel 2.2.x. I successfully built MILO against Kernel 2.2.12 and
+     2.2.13-SuSE. 
+   * I think you need binutils older than 2.9.1.0.23 (I used
+     2.9.1.0.19) to build a working MILO. Something changed with the binary
+     format since then and milo still assumes the old format.
+   * I used egcs 1.1.2 and gcc 2.95.[12].. other compilers are
+     untested.
+   * Building MILO on a non-SuSE-System is untested. I guess you won't need
+     lots or even any changes to get it work.
+   
+   The URL to get the current release of the MILO sources is:
+              http://www.stefan-reinauer.de/Milo/
+   
+   Have fun and please send me thousands of comments....
+
+   Many thanks to Ruediger Oertel, Nikita Schmist and Jay
+   Estabrook for their never ending help :)
+   
+   Regards, 
+       Stefan Reinauer, <stepan@suse.de>
+
+
+

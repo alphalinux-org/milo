@@ -48,7 +48,6 @@
 #include <linux/mm.h>
 #include <linux/kernel_stat.h>
 #include <linux/pci.h>
-#include <linux/bios32.h>
 #include <linux/version.h>
 
 #include <asm/system.h>
@@ -61,7 +60,6 @@
 #include <stdarg.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"

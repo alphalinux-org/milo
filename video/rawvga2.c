@@ -23,204 +23,32 @@ otherwise; and you rely on the software, documentation and results solely at
 your own risk. 
 
 ******************************************************************************/
-/* The following code was stolen from OSF, but it's really Thomas Roell's
- * VGA code...
- *
- * Copyright 1990,91 by Thomas Roell, Dinkelscherben, Germany.
- *
- * Permission to use, copy, modify, distribute, and sell this software and its
- * documentation for any purpose is hereby granted without fee, provided that
- * the above copyright notice appear in all copies and that both that
- * copyright notice and this permission notice appear in supporting
- * documentation, and that the name of Thomas Roell not be used in
- * advertising or publicity pertaining to distribution of the software without
- * specific, written prior permission.  Thomas Roell makes no representations
- * about the suitability of this software for any purpose.  It is provided
- * "as is" without express or implied warranty.
- */
-#include <linux/sched.h>
-#include <linux/timer.h>
-#include <linux/tty.h>
-#include <linux/config.h>
-#include <linux/kernel.h>
-#include <linux/string.h>
-#include <linux/errno.h>
-#include <linux/pci.h>
-#include <linux/kd.h>
 
+#include <linux/kernel.h>
+#include <linux/pci.h>
+#include <linux/bios32.h>
 #include <asm/io.h>
-#include <asm/system.h>
-#include <asm/segment.h>
 
 #include "milo.h"
 #include "video.h"
+#include "vgavideo.h"
 
-static int vgabios_init(void);
-static void vgabios_putchar(unsigned char c);
-static void vga_scrollscreen(void);
+static int vgaraw_init(void);
 
-struct bootvideo biosvideo = {
-#if defined (MINI_DIGITAL_BIOSEMU) || defined (MINI_FREE_BIOSEMU)
-	"BIOS VGA",
-#else
+struct bootvideo vgavideo2 = {
 	"VGA",
-#endif
-
-	&vgabios_init,
-	&vgabios_putchar
+	vgaraw_init,
+	vga_putchar
 };
-
-
-#define VGA_FB_ADDR     0xa0000UL
-#define VGA_TX_ADDR     0xb8000UL
-
-static unsigned short int *video_base;
-static unsigned short int *video_addr;
-
-static int col;
-static int row;
-static int nrows;
-static int ncols;
-
-extern void bcopy(char *dst, char *src, int count);
 
 #define INB(port)		inb((unsigned long)(port))
 #define OUTB(port, val)		{outb_p((val), (unsigned long)(port)); mb();}
-#define OUTW(port, val)         {outw((val), (unsigned long)(port)); mb();}
+#define OUTW(port, val)		{outw((val), (unsigned long)(port)); mb();}
 
-#define MINW(port)              readw((unsigned long)(port))
-#define MOUTW(port, val)         {writew((val), (unsigned long)(port)); mb();}
+#define MINW(port)		readw((unsigned long)(port))
+#define MOUTW(port, val)	{writew((val), (unsigned long)(port)); mb();}
 
-/*
- *-----------------------------------------------------------------------
- * vga_init --
- *      Handle the initialization of VGA register structure.
- *
- * Input:
- *      None
- *
- * Results:
- *      VGA inititalised.
- *
- * Side Effects: 
- *
- *      None.
- *
- *-----------------------------------------------------------------------
- */
-static int vgabios_init(void)
-{
-	extern unsigned short *vga_bios_init(int *nrows, int *ncols,
-					     int *row, int *col);
-
-#ifdef DEBUG_PRINT
-	printk("vgabios_init(BIOS VGA): entry\n");
-#endif
-
-	video_base = vga_bios_init(&nrows, &ncols, &row, &col);
-	if (video_base == NULL)
-		return FALSE;
-	video_addr = video_base + ncols * row + col;
-	return TRUE;
-}
-
-static void vga_scrollscreen(void)
-{
-	int i;
-	unsigned short int ioword;
-	unsigned short int *source_tx_addr;
-
-	/* Scroll the screen by copying the entire text buffer up one line. */
-	video_addr = video_base;
-	source_tx_addr = video_addr + ncols;
-
-	for (i = 0; i < (nrows - 1) * ncols; i++) {
-		ioword = MINW(source_tx_addr);
-		MOUTW(video_addr, ioword);
-		video_addr++;
-		source_tx_addr++;
-	}
-
-	/* Clear the last row */
-	ioword = (unsigned short int) ' ';
-	ioword = ioword | (0x07 << 8);
-
-	for (i = 0; i < ncols; i++) {
-		MOUTW(video_addr, ioword);
-		video_addr++;
-	}
-
-	/* Position cursor at bottom of cleared row */
-	row = (nrows - 1);
-	col = 0;
-	video_addr -= ncols;
-}
-
-/*
- *-----------------------------------------------------------------------
- * vgabios_putchar --
- *      Put a character out to screen memory.
- *-----------------------------------------------------------------------
- */
-static void vgabios_putchar(unsigned char c)
-{
-	int cursorloc;
-	unsigned short int outword;
-
-	if (c == '\n') {
-
-		/* just go onto the next row */
-		row++;
-		col = 0;
-	} else if (c == '\r') {
-
-		/* Go to beginning of current row */
-		col = 0;
-	} else if (c == '\b') {
-
-		/* Backspace: go back one col unless we're already at beginning of
-		 * row... */
-		if (col > 0)
-			col--;
-	} else {
-
-		/* build the character */
-		outword = (unsigned short int) c;
-		outword = outword | (0x07 << 8);
-
-		/* output it to the correct location */
-		video_addr = video_base + row * ncols + col;
-		MOUTW(video_addr, outword);
-
-		/* move on where to write the next character */
-		col++;
-	}
-
-	/* check for rows and cols overflowing */
-	if (col > ncols - 1) {
-		col = 0;
-		row++;
-	}
-	if (row > nrows - 1) {
-		vga_scrollscreen();
-	}
-
-	/* Put the cursor at the right spot... */
-	cursorloc = ((row * ncols) + col);
-	OUTB(0x3d4, 14);
-	OUTB(0x3d5, (cursorloc & 0xff00) >> 8);
-	OUTB(0x3d4, 15);
-	OUTB(0x3d5, (cursorloc & 0xff));
-
-}
-
-/* If neither of the two BIOS emulations is selected, we'll just try to put VGA
- * into text mode, assuming that the firmware has already initialised it.
- * Obviously, MILO won't work this way if flashed into the EEPROM.
- */
-
-#if !defined (MINI_DIGITAL_BIOSEMU) && !defined (MINI_FREE_BIOSEMU)
-unsigned short *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
+static int vgaraw_init()
 {
 	unsigned char bus, devfn;
 	unsigned int i, j;
@@ -256,6 +84,8 @@ unsigned short *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
 		0x15153f, 0x3f153f, 0x153f3f, 0x3f3f3f
 	};
 
+	printk("Entering vgaraw_init (alt.)\n");
+
 	if (pcibios_find_class
 	    (PCI_CLASS_NOT_DEFINED_VGA << 8, 0, &bus,
 	     &devfn) == PCIBIOS_SUCCESSFUL
@@ -268,9 +98,8 @@ unsigned short *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
 					   PCI_ROM_ADDRESS_ENABLE);
 	}
 	if (readw(0xc0000) != 0xaa55) {
-		printk
-		    ("vga_bios_init: sorry, there seems to be no BIOS\n");
-		return NULL;
+		printk("vgaraw_init: sorry, there seems to be no BIOS\n");
+		return FALSE;
 	}
 
 	OUTB(0x3c2, 0x67);	/* Miscellaneous output register */
@@ -336,10 +165,10 @@ unsigned short *vga_bios_init(int *nrows, int *ncols, int *row, int *col)
 
 	for (i = 0; i < 25 * 80; i++)
 		writew(' ' | (7 << 8), 0xb8000U + i * 2);
-	*row = *col = 0;
-	*nrows = 25;
-	*ncols = 80;
-	return (short *) (0xb8000UL);
-}
+	vga.row = vga.col = 0;
+	vga.nrows = 25;
+	vga.ncols = 80;
+	vga.video_base = 0xb8000UL;
 
-#endif
+	return TRUE;
+}

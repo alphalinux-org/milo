@@ -3228,8 +3228,14 @@ pal_reset_cont:
 	sll	t7, 32, t7		/* Shift it into correct position.*/
 	mtpr	t7, pt2_iccsr		/* Establish ICCSR and shadow copy.*/
 	ldq_p	t7, 8(t8)		/* Read the default ABOX_CTL value.*/
-	mtpr	t7, aboxCtl		/* Establish ABOX_CTL.*/
-	stq_p	t7, CNS_Q_ABOX_CTL(t11) /* Save a shadow copy in the impure area.*/
+	mfpr	t8, dcStat		/* Load DC_STAT to find out what cpu.*/
+	lda	t0, ABOX_M_DC_16K+ABOX_M_DOUBLE_INVAL(t7) /* Enable 16K cache */
+	zap	t0, 0xf0, t0				  /* for 21064A */
+	and	t8, 5, t8		/* Mask out all but CHIP_ID[2,0] */
+	xor	t8, 1, t8		/* If it's 21064A, it should be 1 */
+	cmovne	t8, t7, t0		/* Back out change if 21064 */
+	mtpr	t0, aboxCtl		/* Establish ABOX_CTL.*/
+	stq_p	t0, CNS_Q_ABOX_CTL(t11) /* Save a shadow copy in the impure area.*/
 /*
 ** Register a3 (r19) contains a signature which identifies that the
 ** transfer from the POST (Power-on Self Test) code is following a

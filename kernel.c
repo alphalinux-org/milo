@@ -69,25 +69,33 @@ struct unaligned_stat {
 
 void machine_halt(void)
 {
+#ifdef DEBUG_KERNEL
 	printk("Milo halted.\n");
+#endif
 	halt();
 }
 
 void machine_power_off(void)
 {
+#ifdef DEBUG_KERNEL
 	printk("Got power off signal. Milo halted.\n");
+#endif
 	halt();
 }
 void machine_restart(char *cmd)
 {
+#ifdef DEBUG_KERNEL
 	printk("Got restart signal. Milo halted.\n");
+#endif
 //      alpha_mv.kill_arch(LINUX_REBOOT_CMD_RESTART, restart_cmd);
 	halt();
 }
 
 void do_exit(long code)
 {
+#ifdef DEBUG_KERNEL
 	printk("Uh oh.. Exiting.\n");
+#endif
 	halt();
 }
 
@@ -98,7 +106,9 @@ asmlinkage int sys_exit(int error_code)
 
 void generic_kill_arch(int mode, char *restart_cmd)
 {
+#ifdef DEBUG_KERNEL
 	printk("generic_kill_arch()\n");
+#endif
 	halt();
 }
 
@@ -126,12 +136,16 @@ void show_regs(struct pt_regs *regs)
 
 void show_mem(void)
 {
-	printk("show_mem(): I am a memory hog :-)\n");
+#ifdef DEBUG_KERNEL
+	printk("show_mem(): Not yet implemented.\n");
+#endif
 }
 
 void show_state(void)
 {
-	printk("show_state(): Milo has no visible processes.\n");
+#ifdef DEBUG_KERNEL
+	printk("show_state()\n");
+#endif
 }
 
 /*****************************************************
@@ -142,12 +156,16 @@ struct console *console_drivers = NULL;
 
 void register_console(struct console *console)
 {
+#ifdef DEBUG_KERNEL
 	printk("register_console()\n");
+#endif
 }
 
 int unregister_console(struct console *console)
 {
+#ifdef DEBUG_KERNEL
 	printk("unregister_console()\n");
+#endif
 	return 0;
 }
 
@@ -157,30 +175,31 @@ int unregister_console(struct console *console)
 
 int kill_pg(pid_t pgrp, int sig, int priv)
 {
+#ifdef DEBUG_KERNEL
 	printk("kill_pg()\n");
+#endif
 	return 0;
 }
 
 void exit_mm(struct task_struct *tsk)
 {
+#ifdef DEBUG_KERNEL
 	printk("exit_mm()\n");
+#endif
 }
 
 /*****************************************************
  *     process handling                              *
  *****************************************************/
 
-/*
- * sys_execve() executes a new program.
- */
-
 int do_execve(char *filename, char **argv, char **envp,
 	      struct pt_regs *regs)
 {
+#ifdef DEBUG_KERNEL
 	printk("do_execve()\n");
+#endif
 	return -E2BIG;
 }
-
 
 int alpha_clone(unsigned long clone_flags, unsigned long usp,
 		struct switch_stack *swstack)
@@ -193,37 +212,48 @@ int alpha_clone(unsigned long clone_flags, unsigned long usp,
 int do_fork(unsigned long clone_flags, unsigned long usp,
 	    struct pt_regs *regs)
 {
+#ifdef DEBUG_KERNEL
 	printk("do_fork()\n");
+#endif
 	return -ENOMEM;
 }
 
 int kill_proc(pid_t pid, int sig, int priv)
 {
+#ifdef DEBUG_KERNEL
 	printk("kill_proc()\n");
-	return 0;
+#endif	return 0;
 }
 
 int is_orphaned_pgrp(int pgrp)
 {
+#ifdef DEBUG_KERNEL
 	printk("is_orphaned_pgrp()\n");
+#endif
 	return 0;
 }
 
 int session_of_pgrp(int pgrp)
 {
+#ifdef DEBUG_KERNEL
 	printk("session_of_pgrp()\n");
+#endif
 	return -1;
 }
 
 int send_sig(int sig, struct task_struct *p, int priv)
 {
+#ifdef DEBUG_KERNEL
 	printk("send_sig()\n");
+#endif
 	return send_sig_info(sig, (void *) (long) (priv != 0), p);
 }
 
 int send_sig_info(int sig, struct siginfo *info, struct task_struct *t)
 {
+#ifdef DEBUG_KERNEL
 	printk("send_sig_info()\n");
+#endif
 	return 0;
 }
 
@@ -231,7 +261,9 @@ asmlinkage int
 do_signal(sigset_t * oldset, struct pt_regs *regs, struct switch_stack *sw,
 	  unsigned long r0, unsigned long r19)
 {
+#ifdef DEBUG_KERNEL
 	printk("do_signal();\n");
+#endif
 	return 0;
 }
 
@@ -349,16 +381,6 @@ do_entIF(unsigned long type, unsigned long a1,
 {
 #ifdef DEBUG_KERNEL
 	printk("Oops: You are lucky, got an instruction fault.\n");
-#endif
-}
-
-asmlinkage void
-do_entDbg(unsigned long type, unsigned long a1,
-	  unsigned long a2, unsigned long a3, unsigned long a4,
-	  unsigned long a5, struct pt_regs regs)
-{
-#ifdef DEBUG_KERNEL
-	printk("Oops: DEBUG, got an instruction fault.\n");
 #endif
 }
 

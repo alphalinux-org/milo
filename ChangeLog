@@ -1,0 +1,18 @@
+*** 99/11/25 *** stepan@suse.de ***********************************************
+
+  * fixed dma_request()
+  * dropped a.out/osf-ecoff stuff from boot.c (kernel always uses ELF)
+  * seperated and disabled alpha_machine_vector handling in machvecs.c
+
+*** 99/11/23 *** stepan@suse.de ***********************************************
+
+  * included patches from Nikitas version c5.3 to c7
+  * merged smc93x.c into smc.c again.
+  * milo compiles against linux-2.2.13-SuSE now.
+  * seperated ___delay() in head.S
+  * this distribution includes standard .config files for Linux and MILO.
+  * renamed boot_main.c to boot.c and stub_main.c to stub.c
+  * code cleanup in devices.c, milo.c
+
+*******************************************************************************
+

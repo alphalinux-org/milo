@@ -390,3 +390,4 @@ void calibrate_delay(void)
 		       (loops_per_sec + 2500) / 500000,
 		       ((loops_per_sec + 2500) / 5000) % 100);
 }
+

@@ -58,7 +58,6 @@ your own risk.
 #include <stdarg.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"
@@ -348,39 +347,35 @@ void init_HWRPB(void)
 
 #if !defined(CONFIG_ALPHA_RUFFIAN)
 
-		/* see if the impure area has a cycle_freq we can use */
 		hwrpb->cycle_freq = 0;
+
+		if (!getenv("CPU_CLOCK")) {
+			/* see if the impure area has a cycle_freq we can use */
 #if defined(MILO_TRUST_IMPURE)
-		PalImpureBase =
-		    (U64) (CNS_Q_BASE + cServe(0, 0, CSERVE_K_RD_IMPURE));
-		if (ReadQ(PalImpureBase + CNS_Q_SIGNATURE) ==
-		    IMPURE_SIGNATURE) {
-			hwrpb->cycle_freq =
-			    1000000000000L / ReadQ(PalImpureBase +
-						   CNS_Q_CYCLE_CNT);
-		}
+			PalImpureBase = (U64)(CNS_Q_BASE + cServe(0, 0, CSERVE_K_RD_IMPURE));
+			if (ReadQ(PalImpureBase + CNS_Q_SIGNATURE) == IMPURE_SIGNATURE)  {
+				hwrpb->cycle_freq =
+					1000000000000L / ReadQ(PalImpureBase + CNS_Q_CYCLE_CNT);
+			}
 #endif
 
-		do {
-		} while (!(CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP));
-		do {
-		} while (CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP);
+			do {} while (!(CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP));
+			do {} while (CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP);
 
-		/* Read cycle counter exactly on falling edge of update flag */
-		cc1 = rpcc();
+			/* Read cycle counter exactly on falling edge of update flag */
+			cc1 = rpcc();
 
-		/* If our cycle frequency isn't valid, go another round and give
-		   a guess at what it should be.  */
-		if (hwrpb->cycle_freq == 0) {
-			do {
-			} while (!(CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP));
-			do {
-			} while (CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP);
-			cc2 = rpcc();
-			hwrpb->cycle_freq = cc2 - cc1;
-			printk
-			    ("HWRPB cycle frequency estimated at %lu Hz\n",
-			     hwrpb->cycle_freq);
+			/* If our cycle frequency isn't valid, go another round and give
+			   a guess at what it should be.  */
+			if (hwrpb->cycle_freq == 0) {
+				do {} while (!(CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP));
+				do {} while (CMOS_READ(RTC_FREQ_SELECT) & RTC_UIP);
+				cc2 = rpcc();
+				hwrpb->cycle_freq = cc2 - cc1;
+				printk
+				    ("HWRPB cycle frequency estimated at %lu Hz\n",
+				     hwrpb->cycle_freq);
+			}
 		}
 #endif				/* !RUFFIAN */
 

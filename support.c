@@ -44,11 +44,9 @@ your own risk.
 #include <asm/pgtable.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"
-
 
 void error(const char *x)
 {

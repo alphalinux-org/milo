@@ -79,3 +79,19 @@ struct proc_dir_entry *create_proc_entry(const char *name, mode_t mode,
 #endif
 	return NULL;
 }
+
+/* other dummies */
+
+int proc_register(struct proc_dir_entry *driver, struct proc_dir_entry *x)
+{
+	return 0;
+}
+
+int proc_unregister(struct proc_dir_entry *driver, int x)
+{
+	return 0;
+}
+
+struct inode_operations proc_scsi_inode_operations;
+struct proc_dir_entry *proc_scsi;
+

@@ -353,6 +353,8 @@
 **
 **	  Loc	Size	Name	    Function
 **	 -----	----	----	    ---------------------------------
+**	  <15>	  1	DOUBLE_INVAL EV45 - Set to invalidate both D-cache
+**				    blocks on assertion of dInvReq_h[0]
 **	  <14>	  1	NOCHK_PAR   EV45 - Set to disable checking of 
 **				    primary cache parity
 **	  <13>    1	F_TAG_ERR   EV45 - Set to generate bad primary 
@@ -369,6 +371,8 @@
 **	   <0>	  1	WB_DIS	    Write Buffer unload Disable
 */
 
+#define ABOX_V_DOUBLE_INVAL 15
+#define ABOX_M_DOUBLE_INVAL (1<<ABOX_V_DOUBLE_INVAL)
 #define ABOX_V_NOCHK_PAR    14
 #define ABOX_M_NOCHK_PAR    (1<<ABOX_V_NOCHK_PAR)
 #define ABOX_V_F_TAG_ERR    13

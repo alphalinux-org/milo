@@ -23,6 +23,15 @@ otherwise; and you rely on the software, documentation and results solely at
 your own risk. 
 
 ******************************************************************************/
+/* 1999/04/30 Modified by Loic Prylli:
+   - correct 16bit FAT handling, 12bit FAT was also wrong=>buffer overflows
+   - rewrite directory handling to handle those larger than a block (16 entries)
+   - bread should return 0 on success!!!
+   - remove some pseudo-inode and memory leaks (but not all)
+   - fix attribute parsing, long names are now ignored, and files without archive bit are not
+   - fix sizing of the fat table
+   - some sanity checks
+*/
 
 /* This is a set of functions that provides minimal msdos filesystem
  * functionality to the Linux bootstrapper.  All we can do is open
@@ -113,12 +122,22 @@ static void free_inode(int inode)
 static inline int msdos_build_root_inode(void)
 {
 	struct msdos_dir_entry root;
+	int ino, i, nbblock;
 
 	root.name[0] = 0;
-	root.attr = 0x10;
+	root.attr = ATTR_DIR;
 	root.start = sb->dir_start;
-	root.size = sb->dir_entries;
-	return allocate_inode(&root);
+	root.size = sb->dir_entries * sizeof(struct msdos_dir_entry);
+	ino = allocate_inode(&root);
+	nbblock = (root.size + sb->blocksize - 1) / sb->blocksize;
+	inode_table[ino].block_list =
+	    malloc(nbblock * sizeof(*inode_table[ino].block_list));
+	if (!inode_table[ino].block_list)
+		return -1;
+	for (i = 0; i < nbblock; i++) {
+		inode_table[ino].block_list[i] = sb->dir_start + i;
+	}
+	return ino;
 }
 
 /* ------------------------------------------------------------ */
@@ -145,7 +164,7 @@ static inline unsigned short int read_fat(unsigned char *tfat, int offset)
 #endif
 
 	value = get_unaligned((unsigned short *) &tfat[index]);
-	if (offset & 0x1)
+	if (sb->fat_bits == 12 && (offset & 0x1))
 		value = value >> 4;
 	value &= mask;
 #if 0
@@ -182,9 +201,9 @@ static inline int translate_fat(void)
 
 	/* now work out how big that fat table is in words (16 bits) */
 	if (sb->fat_bits == 16)
-		size_in_words = bytes_read;
+		size_in_words = bytes_read / 2;
 	else
-		size_in_words = (bytes_read * 3) / 2;
+		size_in_words = bytes_read * 2 / 3;	/* div by 1,5 */
 	if (fat != NULL)
 		free(fat);
 	fat = malloc(size_in_words * sizeof(short));
@@ -211,9 +230,9 @@ static inline int valid_entry(struct msdos_dir_entry *entry)
 {
 	if ((unsigned char) (entry->name[0]) == (unsigned char) 0x05)
 		return 0;
-	if ((unsigned char) (entry->name[0]) == (unsigned char) 0xe5)
+	if (IS_FREE(entry->name))
 		return 0;
-	if (entry->attr == 0)
+	if (entry->attr & ATTR_VOLUME)
 		return 0;
 	return 1;
 }
@@ -266,10 +285,11 @@ static inline int __convert_block_list(int inode)
 	return 0;
 }
 
-/* Generate the list of blocks that make up this file */
-static int fill_block_list(int inode)
+/* Generate the list of blocks that make up this file if alloc == 1*/
+/* just count them if alloc == 0 */
+static int fill_block_list(int inode, int alloc)
 {
-	int index;
+	int index, block;
 	int size_in_blocks;
 	unsigned int eof_mask;
 
@@ -281,33 +301,98 @@ static int fill_block_list(int inode)
 	if (inode_table[inode].block_list != NULL) {
 		free(inode_table[inode].block_list);
 	}
-	size_in_blocks = (inode_table[inode].entry.size + sb->blocksize) /
-	    sb->blocksize;
-	inode_table[inode].block_list = malloc(sizeof(short) *
-					       size_in_blocks);
-	if (inode_table[inode].block_list == NULL) {
-		printk
-		    ("MSDOS, fill_block_list error, failed to allocate block list\n");
-		return -1;
+
+	if (alloc) {
+		size_in_blocks =
+		    (inode_table[inode].entry.size + sb->blocksize -
+		     1) / sb->blocksize;
+		inode_table[inode].block_list =
+		    malloc(sizeof(short) * size_in_blocks);
+
+		if (inode_table[inode].block_list == NULL) {
+			printk
+			    ("MSDOS, fill_block_list error, failed to allocate block list\n");
+			return -1;
+		}
+
+		inode_table[inode].blocks = size_in_blocks;
 	}
-	inode_table[inode].blocks = size_in_blocks;
 
 	/* read the blocks into the list (checking for the end of the file) */
 	if (sb->fat_bits == 12)
 		eof_mask = 0xff8;
 	else
 		eof_mask = 0xfff8;
-	size_in_blocks = 0;
+
+	block = 0;
 	index = inode_table[inode].entry.start;
 	do {
-		inode_table[inode].block_list[size_in_blocks++] = index;
+		if (index - 2 >= sb->clusters || block >= sb->clusters) {
+			printk
+			    ("found invalid cluster num: invalid FAT??\n");
+			return -1;
+		}
+		if (alloc)
+			inode_table[inode].block_list[block] = index;
+		block += 1;
 		index = fat[index];
-	} while ((index & eof_mask) != eof_mask);
-	inode_table[inode].blocks = size_in_blocks;
+	}
+	while ((index & eof_mask) != eof_mask);
 
-	/* now convert the blocks into real block numbers in the device. */
-	return (__convert_block_list(inode));
+	if (alloc) {
+		inode_table[inode].blocks = block;
+		/* now convert the blocks into real block numbers in the device. */
+		return __convert_block_list(inode);
+	} else
+		return block;
+
 }
+
+/* allocate a buffer and copy directory entries */
+static void *msdos_readdir(int ino)
+{
+	struct msdos_dir_entry *dir = &inode_table[ino].entry;
+	int i, count;
+	char *buf;
+
+	/* compute the directory size by browsing the fat */
+	if (!dir->size) {
+		count = fill_block_list(ino, 0);
+		if (count < 0)
+			return 0;
+		dir->size = count * sb->blocksize * sb->cluster_size;
+		if (fill_block_list(ino, 1) < 0) {
+			dir->size = 0;
+			return 0;
+		}
+	}
+
+	/* allocate some memory to play with */
+	buf = malloc(dir->size);
+	if (buf == NULL) {
+		printk
+		    ("ERROR: msdos_readdir, failed to allocate buffer\n");
+		return 0;
+	}
+	memset(buf, 0, dir->size);
+
+	/* and read in the directory entry from disk */
+	for (i = 0; i < dir->size; i += sb->blocksize) {
+		int length =
+		    dir->size - i >
+		    sb->blocksize ? sb->blocksize : dir->size - i;
+		if (device_read
+		    (fd, buf + i, length,
+		     inode_table[ino].block_list[i / sb->blocksize] *
+		     sb->blocksize) != length) {
+			printk
+			    ("ERROR: msdos_readdir, failed to read a buffer\n");
+			return 0;
+		}
+	}
+	return buf;
+}
+
 
 /* convert an 8.3 DOS file name into a Unix one */
 static inline void __convert_name(char *array, char *name)
@@ -347,67 +432,6 @@ static inline void __convert_name(char *array, char *name)
 	*name++ = '\0';
 }
 
-/* search the root directory for an entry */
-static int msdos_search_root(char *entryname)
-{
-	/* start with the root */
-	int count, i;
-	int cluster_size = sb->cluster_size * sb->blocksize;
-	void *cluster;
-	struct msdos_dir_entry *dir;
-	unsigned char name[16];
-
-	cluster = malloc(cluster_size);
-	if (cluster == NULL) {
-		printk("MSDOS: msdos_find, failed to allocate cluster\n");
-		return -1;
-	}
-
-	for (count = 0; count < sb->dir_entries / MSDOS_DPS; count++) {
-		if (device_read
-		    (fd, cluster, cluster_size,
-		     (sb->dir_start + count) * sb->blocksize) !=
-		    cluster_size) {
-			printk
-			    ("ERROR: msdos_find, failed to read a buffer\n");
-			return -1;
-		}
-		dir = (struct msdos_dir_entry *) cluster;
-		for (i = 0;
-		     i < cluster_size / sizeof(struct msdos_dir_entry);
-		     i++) {
-			if (valid_entry(dir)) {
-				/* seach through it for this component */
-				__convert_name(dir->name, name);
-				/* does it match? */
-				if (strcmp(entryname, name) == 0) {
-					int ino;
-
-					ino = allocate_inode(dir);
-					if (ino >= 0) {
-						if (dir->attr == 0x10) {
-							/* translate the directory offset into a 
-							   block offset */
-							inode_table[ino].
-							    entry.start =
-							    __convert_dir
-							    (dir->start);
-							inode_table[ino].
-							    entry.size =
-							    (dir->size +
-							     1) * 512;
-						}
-					}
-					free(cluster);
-					return ino;
-				}
-			}
-			dir++;
-		}
-	}
-	return -1;
-}
-
 static int msdos_search_directory(int ino, char *entryname)
 {
 	unsigned char *buf;
@@ -416,24 +440,12 @@ static int msdos_search_directory(int ino, char *entryname)
 	char name[16];
 
 	/* we cannot search a file, only directories */
-	if (dir->attr != 0x10)
+	if (!(dir->attr & ATTR_DIR))
 		return -1;
 
-	/* allocate some memory to play with */
-	buf = malloc(dir->size);
-	if (buf == NULL) {
-		printk
-		    ("ERROR: msdos_search_directory, failed to read buffer\n");
+	buf = msdos_readdir(ino);
+	if (!buf)
 		return -1;
-	}
-
-	/* and read in the directory entry from disk */
-	if (device_read(fd, buf, dir->size, dir->start * sb->blocksize) !=
-	    dir->size) {
-		printk
-		    ("ERROR: msdos_search_directory, failed to read a buffer\n");
-		return -1;
-	}
 
 	/* now search the directory */
 	count = dir->size / sizeof(struct msdos_dir_entry);
@@ -445,16 +457,18 @@ static int msdos_search_directory(int ino, char *entryname)
 			if (strcmp(entryname, name) == 0) {
 				ino = allocate_inode(dir);
 				if (ino >= 0) {
-					if (dir->attr == 0x10) {
+					if (dir->attr & ATTR_DIR) {
 						/* translate the directory offset into a 
 						   block offset */
 						inode_table[ino].entry.
-						    start =
-						    __convert_dir(dir->
-								  start);
-						inode_table[ino].entry.
-						    size =
-						    (dir->size + 1) * 512;
+						    start = dir->start;
+						if (inode_table[ino].entry.
+						    size) {
+							printk
+							    ("directory has non-zero size!!\n");
+							return -1;
+						}
+
 					}
 				}
 				free(buf);
@@ -471,7 +485,7 @@ static int msdos_search_directory(int ino, char *entryname)
 
 static int msdos_find(char *entryname)
 {
-	int ino;
+	int ino, newino;
 	char namebuf[256];
 	char *current;
 
@@ -486,15 +500,24 @@ static int msdos_find(char *entryname)
 
 	/* look in the root directory */
 	current = strtok(namebuf, "/");
-	ino = msdos_search_root(current);
+
+	ino = msdos_build_root_inode();
 	if (ino < 0)
 		return ino;
 
+	newino = msdos_search_directory(ino, current);
+	free_inode(ino);
+	if (newino < 0)
+		return newino;
+	ino = newino;
+
 	current = strtok(NULL, "/");
 	while (current) {
-		ino = msdos_search_directory(ino, current);
-		if (ino < 0)
+		newino = msdos_search_directory(ino, current);
+		free_inode(ino);
+		if (newino < 0)
 			return -1;
+		ino = newino;
 		current = strtok(NULL, "/");
 	}
 
@@ -511,7 +534,7 @@ static inline void msdos_list_entry(struct msdos_dir_entry *entry)
 		printk("(0x%x/%d) ", entry->attr, entry->start);
 #endif
 		__convert_name(entry->name, name);
-		if (entry->attr != 0x10)
+		if (!(entry->attr & ATTR_DIR))
 			printk("%s: %d bytes", name, entry->size);
 		else
 			printk("%s/", name);
@@ -527,25 +550,14 @@ static inline void msdos_list_dir(int ino)
 	int i;
 
 	/* dir->start = first cluster, dir->size = size in bytes */
-	cluster = malloc(dir->size);
-	if (cluster == NULL) {
-		printk
-		    ("ERROR: msdos_list_dir, failed to allocate cluster\n");
+	cluster = msdos_readdir(ino);
+	if (!cluster)
 		return;
-	}
 
-	if (device_read(fd,
-			cluster,
-			dir->size,
-			dir->start * (sb->blocksize)) != dir->size) {
-		printk("ERROR: msdos_list_dir, failed to read a buffer\n");
-		return;
-	}
 
 	entry = (struct msdos_dir_entry *) cluster;
 	for (i = 0; i < dir->size / sizeof(struct msdos_dir_entry); i++) {
-		if (entry->attr != 0x0)
-			msdos_list_entry(entry);
+		msdos_list_entry(entry);
 		entry++;
 	}
 
@@ -619,11 +631,12 @@ static int msdos_read_super(unsigned long dev, int quiet)
 	sb->fat_start = CF_LE_W(b->reserved) * sector_mult;
 	sb->fat_length = CF_LE_W(b->fat_length) * sector_mult;
 	sb->dir_start =
-	    (CF_LE_W(b->reserved) + b->fats *
-	     CF_LE_W(b->fat_length)) * sector_mult;
+	    (CF_LE_W(b->reserved) +
+	     b->fats * CF_LE_W(b->fat_length)) * sector_mult;
 	sb->dir_entries =
 	    CF_LE_W(get_unaligned(((unsigned short *) &b->dir_entries)));
-	sb->data_start = sb->dir_start +
+	sb->data_start =
+	    sb->dir_start +
 	    ROUND_TO_MULTIPLE((sb->dir_entries << MSDOS_DIR_BITS) >>
 			      SECTOR_BITS, sector_mult);
 	data_sectors =
@@ -635,12 +648,10 @@ static int msdos_read_super(unsigned long dev, int quiet)
 		sb->clusters = b->cluster_size ? data_sectors /
 		    b->cluster_size / sector_mult : 0;
 		sb->fat_bits = sb->clusters > MSDOS_FAT12 ? 16 : 12;
-		fat_clusters = sb->fat_length * SECTOR_SIZE * 8 /
-		    sb->fat_bits;
-		error = !sb->fats ||
-		    (sb->dir_entries &
-		     (MSDOS_DPS - 1)) || sb->clusters + 2 > fat_clusters +
-		    MSDOS_MAX_EXTRA
+		fat_clusters =
+		    sb->fat_length * SECTOR_SIZE * 8 / sb->fat_bits;
+		error = !sb->fats || (sb->dir_entries & (MSDOS_DPS - 1))
+		    || sb->clusters + 2 > fat_clusters + MSDOS_MAX_EXTRA
 		    || (logical_sector_size & (SECTOR_SIZE - 1))
 		    || !b->secs_track || !b->heads;
 	}
@@ -749,17 +760,18 @@ static int msdos_bread(int fd, long blkno, char *buffer)
 	/* try and read the second half, but is there one? */
 	blkno++;
 	if (blkno >= inode_table[fd].blocks) {
-		return sb->blocksize;
+		return 0;
+/*		return sb->blocksize; */
 	}
 
 	dev_blkno = inode_table[fd].block_list[blkno];
 	if (device_read(fd, buffer + 512, 512, dev_blkno * 512) != 512) {
 		printk("MSDOS: error reading second half\n");
-		return 1024;
-		return -1;
+		return 0;
+/*		return -1; */
 	}
 
-	return 1024;
+	return 0;
 }
 
 static void msdos_ls(char *dirname, char *devname)
@@ -770,7 +782,7 @@ static void msdos_ls(char *dirname, char *devname)
 	if (ino < 0)
 		printk("No such file\n");
 	else {
-		if (inode_table[ino].entry.attr == 0x020)
+		if (!(inode_table[ino].entry.attr & ATTR_DIR))
 			msdos_list_entry(&inode_table[ino].entry);
 		else
 			msdos_list_dir(ino);
@@ -784,10 +796,10 @@ static int msdos_open(char *filename)
 
 	ino = msdos_find(filename);
 	if (ino < 0)
-		printk("MSDOS: No such file (%s)\n",filename);
+		printk("MSDOS: No such file (%s)\n", filename);
 	else {
 		/* fill in the block list for this file */
-		if (fill_block_list(ino) < 0) {
+		if (fill_block_list(ino, 1) < 0) {
 			free_inode(ino);
 			return -1;
 		}
@@ -797,6 +809,8 @@ static int msdos_open(char *filename)
 
 static void msdos_close(int fd)
 {
-	device_close(fd);
-	free_inode(fd);
+	if (fd < 0 || fd >= MAX_OPEN_FILES || inode_table[fd].free) {
+		printk("Oops: trying to close an non-open file!!\n");
+	} else
+		free_inode(fd);
 }

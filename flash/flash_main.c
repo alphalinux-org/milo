@@ -46,7 +46,6 @@ your own risk.
 #include <stdarg.h>
 
 #include "milo.h"
-#include "osfboot.h"
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"
@@ -85,6 +84,7 @@ void *vmalloc(const unsigned long size)
 	p = kmalloc(size, 1);
 	return p;
 }
+
 #endif
 
 #ifdef DEBUG_MALLOC
@@ -116,6 +116,7 @@ void *malloc(int size)
 {
 	return vmalloc(size);
 }
+
 #endif
 #ifdef CONFIG_TGA_CONSOLE
 void tga_console_init(void)

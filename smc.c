@@ -24,24 +24,13 @@ your own risk.
 
 ******************************************************************************/
 
-#if 0
-#ifndef LINT
-static char *rcsid = "$Id: smc.c,v 1.1 1996/02/20 18:42:48 cruz Exp $";
-#endif
-#endif
-
 /*
- * $Log: smc.c,v $
- * Revision 1.1  1996/02/20  18:42:48  cruz
- * Initial revision
- *
- *
  * Original author: Ken Curewitz
  * date: 7-aug-95
- *
  */
 
 #include <linux/config.h>
+#include <linux/delay.h>
 
 #include "smc.h"
 
@@ -55,14 +44,13 @@ static char *rcsid = "$Id: smc.c,v 1.1 1996/02/20 18:42:48 cruz Exp $";
 
 unsigned int static SMCUltraBase;
 
-static inline unsigned int SMCConfigState(unsigned int baseAddr);
-static inline unsigned int SMCdetectUltraIO(void);
-static inline void SMCrunState(unsigned int baseAddr);
+static inline unsigned long SMCConfigState(unsigned long baseAddr);
+static inline unsigned long SMCdetectUltraIO(void);
+static inline void SMCrunState(unsigned long baseAddr);
 static inline void SMCEnableCOM1(unsigned int baseAddr);
 static inline void SMCEnableCOM2(unsigned int baseAddr);
 static inline void SMCEnableIDE1(unsigned int baseAddr);
-static inline void
-SMCDisableIDE(unsigned int baseAddr, unsigned int ide_id);
+static inline void SMCDisableIDE(unsigned int baseAddr, unsigned int ide_id);
 static inline void SMCEnableRTC(unsigned int baseAddr);
 static inline void SMCEnableKeyboard(unsigned int baseAddr);
 static inline void SMCEnableFDC(unsigned int baseAddr);
@@ -72,14 +60,14 @@ inline void enable_offboard(void);
 inline void SMCInit(void);
 
 
-static inline unsigned int SMCConfigState(unsigned int baseAddr)
+static inline unsigned long SMCConfigState(unsigned long baseAddr)
 {
 	int devId;
 	int devRev;
 	int foundDev;
-	unsigned int configPort;
-	unsigned int indexPort;
-	unsigned int dataPort;
+	unsigned long configPort;
+	unsigned long indexPort;
+	unsigned long dataPort;
 
 	foundDev = FALSE;
 
@@ -97,6 +85,7 @@ static inline unsigned int SMCConfigState(unsigned int baseAddr)
 		printk("SMC devRev=%x\n", devRev);
 #endif				/* DEBUG_SMC */
 	} else {
+		udelay(100);
 		baseAddr = 0;
 	}
 #ifdef DEBUG_SMC
@@ -106,9 +95,9 @@ static inline unsigned int SMCConfigState(unsigned int baseAddr)
 	return (baseAddr);
 }
 
-static inline unsigned int SMCdetectUltraIO()
+static inline unsigned long SMCdetectUltraIO()
 {
-	unsigned int baseAddr;
+	unsigned long baseAddr;
 
 	baseAddr = 0x3f0;
 	if ((baseAddr = SMCConfigState(baseAddr)) == 0x3f0) {
@@ -118,10 +107,10 @@ static inline unsigned int SMCdetectUltraIO()
 	if ((baseAddr = SMCConfigState(baseAddr)) == 0x370) {
 		return baseAddr;
 	}
-	return (unsigned int) 0;
+	return (unsigned long) 0;
 }
 
-static inline void SMCrunState(unsigned int baseAddr)
+static inline void SMCrunState(unsigned long baseAddr)
 {
 	outb(CONFIG_OFF_KEY, baseAddr);
 }
@@ -346,7 +335,7 @@ inline void disable_onboard()
 	outcfgb(0, 19, 0x4e, 0xc0);	/* disable keyboard and RTC access thru sio */
 #else
 	outcfgb(0, 19, 0x4e, 0xc1);	/* disable keyboard access thru sio */
-#endif
+#endif /* OFFBOARD_RTC */
 	outcfgb(0, 19, 0x4f, 0xff);	/* (was 7f) disable all but port 92 */
 #endif
 }
@@ -408,3 +397,15 @@ inline void SMCInit(void)
 	}
 }
 #endif
+
+void SMCEnableKYBD(unsigned long baseAddr)
+{
+	SMCEnableKeyboard(baseAddr);
+}
+
+int SMC93x_Init(void)
+{
+	SMCInit();
+	return 0;
+}
+

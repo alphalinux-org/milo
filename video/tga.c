@@ -71,6 +71,7 @@ static int col;
 static int row;
 static int nrows;
 static int ncols;
+static int cursor_xoffset, cursor_yoffset;
 
 static void video_scrollscreen(void)
 {
@@ -240,10 +241,26 @@ void tga_init_video(void)
 {
 	int i, j, temp;
 	unsigned char *cbp;
+	unsigned int vhcr, vvcr, xres, yres, right_margin, lower_margin;
+	unsigned int hsync_len, vsync_len, left_margin, upper_margin;
 
 	tga_regs_base = ((unsigned long) tga_mem_base + TGA_REGS_OFFSET);
 	tga_fb_base =
 	    ((unsigned long) tga_mem_base + fb_offset_presets[tga_type]);
+
+	/* decode board configuration */
+	vhcr = TGA_READ_REG(TGA_HORIZ_REG);
+	vvcr = TGA_READ_REG(TGA_VERT_REG);
+	xres =
+	    ((vhcr & TGA_HORIZ_ACT_LSB) |
+	     ((vhcr & TGA_HORIZ_ACT_MSB) >> 19)) * 4;
+	yres = (vvcr & TGA_VERT_ACTIVE);
+	right_margin = ((vhcr & TGA_HORIZ_FP) >> 9) * 4;
+	lower_margin = ((vvcr & TGA_VERT_FP) >> 11);
+	hsync_len = ((vhcr & TGA_HORIZ_SYNC) >> 14) * 4;
+	vsync_len = ((vvcr & TGA_VERT_SYNC) >> 16);
+	left_margin = ((vhcr & TGA_HORIZ_BP) >> 21) * 4;
+	upper_margin = ((vvcr & TGA_VERT_BP) >> 22);
 
 	/* first, disable video timing */
 	TGA_WRITE_REG(0x03, TGA_VALID_REG);	/* SCANNING and BLANK */
@@ -263,25 +280,10 @@ void tga_init_video(void)
 	TGA_WRITE_REG(mode_presets[tga_type], TGA_MODE_REG);
 	TGA_WRITE_REG(base_addr_presets[tga_type], TGA_BASE_ADDR_REG);
 
-	/* write the PLL for 640x480 @ 60Hz */
-	for (i = 0; i <= 6; i++) {
-		for (j = 0; j <= 7; j++) {
-			temp = (PLLbits[i] >> (7 - j)) & 1;
-			if (i == 6 && j == 7)
-				temp |= 2;
-			TGA_WRITE_REG(temp, TGA_CLOCK_REG);
-		}
-	}
-
-	/* write some more registers */
 	TGA_WRITE_REG(0xffffffff, TGA_PLANEMASK_REG);
 	TGA_WRITE_REG(0xffffffff, TGA_PIXELMASK_REG);
 	TGA_WRITE_REG(0x12345678, TGA_BLOCK_COLOR0_REG);
 	TGA_WRITE_REG(0x12345678, TGA_BLOCK_COLOR1_REG);
-
-	/* init video timing regs for 640x480 @ 60 Hz */
-	TGA_WRITE_REG(0x018608a0, TGA_HORIZ_REG);
-	TGA_WRITE_REG(0x084251e0, TGA_VERT_REG);
 
 	if (tga_type == 0) {	/* 8-plane */
 
@@ -467,14 +469,17 @@ void tga_init_video(void)
 		TGA_WRITE_REG(0x3c00, TGA_CURSOR_BASE_REG);
 	}
 
-	/* finally, enable video scan & cursor
-	   (and pray for the monitor... :-) */
+	/* finally, enable video scan & cursor */
 	TGA_WRITE_REG(0x05, TGA_VALID_REG);	/* SCANNING and CURSOR */
 
-	/* oh, and set the globals describing the resolution... :-) */
-	tga_fb_width = 640 * tga_bpp;
-	tga_fb_height = 480;
+	/* describe the board */
+	tga_fb_width = xres * tga_bpp;
+	tga_fb_height = yres;
 	tga_fb_stride = tga_fb_width / sizeof(int);
+	nrows = yres / TGA_F_HEIGHT_PADDED;
+	ncols = xres / TGA_F_WIDTH;
+	cursor_xoffset = left_margin + hsync_len;
+	cursor_yoffset = upper_margin + vsync_len;
 }
 
 static void tga_clear_screen()
@@ -489,8 +494,6 @@ static void tga_clear_screen()
 		}
 	}
 
-	nrows = 25;
-	ncols = 80;
 	row = col = 0;
 }
 
@@ -517,8 +520,8 @@ static void tga_set_cursor(int row, int col)
 
 	} else {
 
-		xt = col * TGA_F_WIDTH + /*144 */ 136;	/* fudge it a bit */
-		yt = row * TGA_F_HEIGHT_PADDED + 35;
+		xt = (col - 1) * TGA_F_WIDTH + cursor_xoffset;
+		yt = row * TGA_F_HEIGHT_PADDED + cursor_yoffset;
 
 		TGA_WRITE_REG(0x05, TGA_VALID_REG);	/* SCANNING and CURSOR */
 		TGA_WRITE_REG(xt | (yt << 12), TGA_CURSOR_XY_REG);
@@ -626,4 +629,8 @@ static int tga_blitc(unsigned int charattr, int row, int col)
 		}
 	}
 	return (0);
+}
+
+void tga_console_init(void)
+{
 }

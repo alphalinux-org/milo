@@ -30,7 +30,6 @@ your own risk.
  */
 
 #include <linux/string.h>
-
 #include "milo.h"
 
 /*

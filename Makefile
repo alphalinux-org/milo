@@ -1,8 +1,8 @@
 #
-# Linux Alpha Miniloader make file.  Build this against the kernel.
+# Linux Alpha Mini Loader make file.  Build this against the kernel.
 # It produces:
 #
-# milo	- the Miniloader for Kernel 2.2
+# 		MILO	- the Mini Loader for Kernel 2.2
 #
 # This file is subject to the terms and conditions of the GNU General Public
 # License.  See the file "COPYING" in the main directory of this archive
@@ -11,7 +11,8 @@
 # This Makefile is made by  david.rusling@reo.mts.dec.com with
 # model from Linux original system Makefile.
 #
-# This stuff only compiles on an Linux/elf system - sorry.
+# Currently MILO 2.2 does only compile on a Linux/ELF system.
+# Old a.out/ecoff targets have been dropped. Sorry.
 #
 
 CONFIG_SHELL := $(shell if [ -x "$$BASH" ]; then echo $$BASH; \
@@ -54,7 +55,7 @@ OBJSTRIP = $(KSRC)/arch/alpha/boot/tools/objstrip
 LINKFLAGS =  -non_shared -N 
 
 CFLAGS	  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer -fno-strict-aliasing -mcpu=ev56 \
-             -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__  -D__linux__
+             -pipe -mno-fp-regs -ffixed-8 -Wa,-m21164a -D__KERNEL__ -D__linux__
 
 LIBS	  =   $(KSRC)/lib/lib.a $(KSRC)/arch/alpha/lib/lib.a
 
@@ -63,16 +64,24 @@ LIBS	  =   $(KSRC)/lib/lib.a $(KSRC)/arch/alpha/lib/lib.a
 #
 
 ifdef MINI_DIGITAL_BIOSEMU
-X86LIB	= video/x86-digital/biosem.o
+VGALIBS		:= video/decbiosvga.o video/x86-digital/biosem.o
 endif
 ifdef MINI_FREE_BIOSEMU
-X86LIB	= video/x86/libx86.a
+VGALIBS		:= video/freebiosvga.o video/x86/libx86.a $(VGALIBS)
+endif
+ifdef MINI_VGA_RAW
+VGALIBS := video/rawvga1.o $(VGALIBS)
+endif
+ifdef MINI_VGA_RAW2
+VGALIBS := video/rawvga2.o $(VGALIBS)
 endif
 
-MINI_LIBS	:= $(X86LIB) $(LIBS)
+ifdef VGALIBS
+VGALIBS := video/vgaprint.o $(VGALIBS)
+endif
 
 FSLIB  		= fs-milo.a
-MINI_LIBS	:= $(MINI_LIBS) fs/$(FSLIB)
+MINI_LIBS	:= $(VGALIBS) $(LIBS) fs/$(FSLIB)
 
 #
 #  Where do things go in memory?  Be careful with this as you need to have 
@@ -273,7 +282,7 @@ DEFINES = $(WHERE) $(SIZES) \
 	  $(MACHINE_TYPE) \
 	  $(SYSTEM_SPECIFIC)
 
-INCLUDES = -I. -Ivideo/x86 -Ifs -I$(KSRC)/include -I$(KSRC) -I$(PALCODE_DIR)/ -I$(KSRC)/include/linux
+INCLUDES = -I. -Ifs -I$(KSRC)/include -I$(KSRC) -I$(PALCODE_DIR)/ -I$(KSRC)/include/linux
 
 .c.s:
 	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -S -o $*.s $<
@@ -295,18 +304,10 @@ else
 FONTOBJECT = video/font.o
 endif
 
-COMMON_OBJECTS := video/video.o video/biosvga.o kbd.o printf.o lib.o support.o $(FONTOBJECT)
+COMMON_OBJECTS := video/video.o kbd.o printf.o lib.o support.o $(FONTOBJECT)
 
 ifdef MINI_SERIAL_ECHO
   COMMON_OBJECTS := $(COMMON_OBJECTS) uart.o
-endif
-
-ifdef MINI_DIGITAL_BIOSEMU
-  COMMON_OBJECTS := $(COMMON_OBJECTS) video/x86_sysenv.o 
-endif
-
-ifdef MINI_FREE_BIOSEMU
-  COMMON_OBJECTS := $(COMMON_OBJECTS) video/x86_sysenv.o 
 endif
 
 ifdef MINI_TGA_CONSOLE
@@ -315,20 +316,24 @@ endif
 
 ZIPOBJECTS = zip/misc.o zip/inflate.o zip/unzip.o
 
-# head.o MUST be the first entry!!
+# head.o MUST be the first entry !!
 OBJECTS := \
-	head.o entry.o version.o boot_main.o $(ZIPOBJECTS) hwrpb.o cpu.o milo.o \
+	head.o entry.o version.o boot.o $(ZIPOBJECTS) hwrpb.o cpu.o milo.o \
 	memory.o env.o flash/28f008sa.o timer.o devices.o kernel.o $(SPEC_OBJECTS) \
 	console.o \
-	$(KSRC)/init/version.o $(KSRC)/kernel/softirq.o \
-	$(KSRC)/arch/alpha/kernel/irq.o $(KSRC)/arch/alpha/kernel/setup.o $(KSRC)/kernel/sys.o
+	$(KSRC)/init/version.o \
+	$(KSRC)/kernel/softirq.o \
+	$(KSRC)/arch/alpha/kernel/irq.o \
+	$(KSRC)/arch/alpha/kernel/setup.o \
+	$(KSRC)/kernel/sys.o
+
 
 MILO_EXE_OBJECTS :=  milo.compressed.o uart.o printf.o generic.o
 
 FLASH_OBJECTS = head.o flash/flash_main.o flash/flash.o flash/noname.o flash/eb.o flash/28f008sa.o generic.o
 
 STUB_OBJECTS = \
-	head.o stub_main.o uart.o printf.o support.o generic.o \
+	head.o stub.o uart.o printf.o support.o generic.o \
         zip/inflate.o zip/unzip.o
 
 RELOCATE_OBJECTS = head.o relocate.o
@@ -345,7 +350,7 @@ endif
 
 ifdef CONFIG_ALPHA_LX164
 OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c93x.o $(OBJECTS)
-MILO_EXE_OBJECTS := $(MILO_EXE_OBJECTS) smc93x.o
+MILO_EXE_OBJECTS := $(MILO_EXE_OBJECTS) smc.o
 
 #FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
 STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
@@ -481,11 +486,6 @@ OBJECTS := $(OBJECTS) $(KSRC)/fs/namei.o
 #
 
 OBJECTS := $(OBJECTS) $(KSRC)/drivers/char/random.o
-#OBJECTS := $(OBJECTS) $(KSRC)/drivers/char/
-#OBJECTS := $(OBJECTS) $(KSRC)/drivers/char/
-#OBJECTS := $(OBJECTS) $(KSRC)/drivers/char/
-#OBJECTS := $(OBJECTS) $(KSRC)/drivers/char/
-#OBJECTS := $(OBJECTS) $(KSRC)/drivers/char/
 
 #
 #  The set of targets for this directory depends on what system we're 
@@ -496,14 +496,10 @@ all:	$(ALL)
 
 SUBDIRS	:= $(PALCODE_DIR) fs
 
-ifdef MINI_DIGITAL_BIOSEMU
-$(X86LIB):
+video/x86-digital/biosem.o:
 	(cd video/x86-digital && uudecode biosem.o.uu)
-endif
-
 ifdef MINI_FREE_BIOSEMU
-$(X86LIB):
-	(cd video/x86 && make )
+#	SUBDIRS	+=	video/x86
 endif
 
 subdirs: dummy
@@ -538,15 +534,12 @@ micropal.nh:	micropal $(OBJSTRIP)
 	strip micropal
 	$(OBJSTRIP) -v micropal micropal.nh
 
+
 relocate.o:	relocate.c
-
 smc.o:		smc.c
-
 pceb.o:		pceb.c
 
-smc93x.o:	smc93x.c
-
-milo.exe: $(RELOCATE_OBJECTS) milo.compressed.o smc93x.o
+milo.exe: $(RELOCATE_OBJECTS) milo.compressed.o # smc.o
 	$(LD) $(MILOLINKFLAGS) $(RELOCATE_OBJECTS) $(MILO_EXE_OBJECTS) $(LIBS) \
 		-o milo.exe || \
 		(rm -f milo.exe && exit 1)
@@ -559,12 +552,13 @@ milo.nh:	milo.exe $(OBJSTRIP)
 parblock.nh:
 	echo -n "MILO Init command=" > parblock.nh
 
-milo:	micropal.nh parblock.nh milo.nh tools/bin/sysgen tools/bin/miloctl $(X86LIB)
+milo:	micropal.nh parblock.nh milo.nh tools/bin/sysgen tools/bin/miloctl
 	tools/bin/sysgen -v \
 		-s -e$(DECOMP_PALBASE) micropal.nh \
 		-s -e$(DECOMP_PARAMS) parblock.nh \
 		-s -e$(DECOMP_BASE) milo.nh \
 		-o milo
+#	tools/bin/miloctl -v milo -S -V
 	tools/bin/miloctl -v milo +S +V
 
 # ----------------------------------------------------------------------------
@@ -616,8 +610,11 @@ milo.full.stripped: milo.full.exe
 milo.full:	milo.full.stripped $(OBJSTRIP)
 	$(OBJSTRIP) -v milo.full.stripped milo.full
 
-video/extfont.s:	tools/bin/data $(MINI_FONT_FILE)
-	tools/bin/data -vn -l console_font $(MINI_FONT_FILE) video/extfont.s
+video/font.tmp:	$(MINI_FONT_FILE)
+	zcat -f $^ > $@
+
+video/extfont.s:	tools/bin/data video/font.tmp
+	tools/bin/data -vn -l console_font video/font.tmp video/extfont.s
 
 video/extfont.o:	video/extfont.s
 
@@ -694,8 +691,8 @@ tools/common/commlib.a:	tools/common/c_32_64.c tools/common/disassm.c
 clean:
 	rm -f $(ALL) *.nh *.map *.lis *.exe *.o fs/*.o fs/*~ video/*.o flash/flash_image.s *.gz  \
 		mboot *~ milo.exe milo.full* milo.dd milo.rom milo.compressed* \
-		*.stripped *.i fmu micropal autoconf.h extfont.s \
-		version.h video/x86-digital/biosem.o
+		*.stripped *.i fmu micropal autoconf.h video/extfont.s \
+		version.h video/x86-digital/biosem.o video/font.tmp
 	$(MAKE) -C fs FSLIB=$(FSLIB) KSRC=$(KSRC) clean
 	for i in palcode/*; do $(MAKE) -C $$i clean; done
 	rm -f ./*/*.o ./*/*~ $(TOOLS)
@@ -714,7 +711,7 @@ dep:
 # ----------------------------------------------------------------------------
 
 version.h:
-	@echo "#define MILO_RELEASE	\"`pwd | sed -e 's/.*milo-//'`\"" > t
+	@echo "#define MILO_RELEASE	\"`bash -c 'pwd -P' | sed -e 's/.*milo-//'`\"" > t
 	@echo "#define MILO_BUILD_TIME	`date +%Y%m%d%H%M`" >> t
 	@echo "#define MILO_BUILD_DATE	\"`date`\"" >> t
 	@echo "#define MILO_BUILD_BY	\"`whoami`\"" >> t

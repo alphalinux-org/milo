@@ -11,6 +11,7 @@
  */
 
 #include <asm/system.h>
+#include <asm/pci.h>
 #include "milo.h"
 
 #ifdef MINI_ALPHA_ALCOR
@@ -163,3 +164,4 @@ void init_machvec(void)
 
 }
 
+struct linux_hose_info default_hose;

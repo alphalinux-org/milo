@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  07-JUN-1994
 **
-**  $Id: platform.h,v 1.9 1996/06/17 16:13:15 fdh Rel $
+**  $Id: platform.h,v 1.1 2000/03/21 03:56:30 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: platform.h,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.9  1996/06/17  16:13:15  fdh
 **  Added error status register definitions.
 **

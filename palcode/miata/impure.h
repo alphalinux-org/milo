@@ -52,11 +52,14 @@
 **
 **  CREATION DATE:  17-Jan-1994
 **
-**  $Id: impure.h,v 1.15 1997/08/18 18:30:01 fdh Exp $
+**  $Id: impure.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: impure.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.15  1997/08/18  18:30:01  fdh
 **  Merged in dc21164pc support.
 **

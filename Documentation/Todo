@@ -1,5 +1,4 @@
-
-* test and fix initrd support
-* fix strange boot hangs with 2.2.14+
-* convert v86bios stuff to kernel space
+* implement new soft vga booter based on x86emu-0.6
+* ufs support, reiserfs support?
+* boot netbsd?
 

@@ -27,11 +27,14 @@ your own risk.
 ******************************************************************************/
 
 /*
- *  $Id: regdefs.h,v 1.2 1995/02/24 16:00:18 fdh Rel $;
+ *  $Id: regdefs.h,v 1.1 2000/03/21 03:56:31 stepan Exp $;
  */
 
 /*
  * $Log: regdefs.h,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.2  1995/02/24  16:00:18  fdh
  * Conditional around #define AT.
  *

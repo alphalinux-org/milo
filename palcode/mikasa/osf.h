@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  29-Oct-1992
 **
-**  $Id: osf.h,v 2.6 1995/04/21 02:18:25 fdh Exp $
+**  $Id: osf.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: osf.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 2.6  1995/04/21  02:18:25  fdh
 **  Replaced C++ style comments with Standard C style comments.
 **

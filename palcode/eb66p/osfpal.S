@@ -53,6 +53,9 @@
 **  MODIFICATION HISTORY: 
 **
 **  $Log: osfpal.S,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 # Revision 1.1.1.1  1995/08/01  17:33:56  paradis
 # Linux 1.3.10 with NoName and miniloader updates
 #
@@ -163,7 +166,7 @@
 */
 #if !defined(lint)
         .data
-        .asciz "$Id: osfpal.S,v 1.1.1.1 1995/08/01 17:33:56 paradis Exp $"
+        .asciz "$Id: osfpal.S,v 1.1 2000/03/21 03:56:31 stepan Exp $"
 #endif
 
 	.set	noat

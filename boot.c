@@ -88,6 +88,11 @@ U64 kernel_pages;
 U64 kernel_filesize;		/* size of .text and .data section */
 U64 kernel_memsize;		/* size of .text, .data, and .bss
 				 * section */
+struct segment {
+	U64 addr, offset, size;
+} *chunks;
+int nchunks;
+
 /*
  *  Counting stuff.
  */
@@ -131,7 +136,6 @@ extern struct alpha_machine_vector alpha_mv;
 
 void __main(void);
 void boot_main_cont(void);
-// void trap_init(void);
 
 /*
  * The DeskStation Ruffian motherboard firmware does not place
@@ -299,7 +303,7 @@ static long extract_header_info(char *header)
 {
 	struct elfhdr *elf;
 	struct elf_phdr *phdr;
-	long offset;
+	int i;
 
 	elf = (struct elfhdr *) header;
 
@@ -309,67 +313,66 @@ static long extract_header_info(char *header)
 		printk("Not an ELF file\n");
 		return -1;
 	}
+
 	/* looks like an ELF binary: */
 	if (elf->e_type != ET_EXEC) {
 		printk("Not an executable ELF file\n");
 		return -1;
 	}
+
 	if (!elf_check_arch(elf->e_machine)) {
 		printk("ELF executable not for this machine\n");
 		return -1;
 	}
-	if (elf->e_phnum != 1) {
-		printk("Expected 1, not %d program headers\n",
-		       elf->e_phnum);
-		return -1;
-	}
+
 	if (elf->e_phoff + sizeof(*phdr) > IOBUF_SIZE) {
 		printk("ELF program header not in first block (%ld)\n",
 		       (long) elf->e_phoff);
 		return -1;
 	}
+
 	phdr = (struct elf_phdr *) (header + elf->e_phoff);
+	nchunks = elf->e_phnum;
+	chunks = malloc(sizeof(struct segment) * nchunks);
+
+	if (!chunks) {
+		printk("No memory for segments\n");
+		return -1;
+	}
 
 	kernel_entry = elf->e_entry;
-	kernel_at = phdr->p_vaddr;
-	offset = phdr->p_offset;
-	kernel_filesize = phdr->p_filesz;
-	kernel_memsize = phdr->p_memsz;
+	kernel_at = phdr[0].p_vaddr;	/* assume they are sorted */
+	kernel_filesize = 0;
+
+	for (i = 0; i < nchunks; i++) {
+		chunks[i].addr   = phdr[i].p_vaddr;
+		chunks[i].offset = phdr[i].p_offset;
+		chunks[i].size   = phdr[i].p_filesz;
+		kernel_filesize += phdr[i].p_filesz;
+	}
+
+	kernel_memsize = phdr[nchunks - 1].p_vaddr - kernel_at +
+					phdr[nchunks - 1].p_memsz;
 
 #ifdef DEBUG_BOOT
 	printk("   entry: %lx\n", kernel_entry);
 	printk("   text_start: %lx, ", kernel_at);
 	printk("   filesize: %lx\n", kernel_filesize);
 	printk("   memsize: %lx\n", kernel_memsize);
-	printk("   offset: %lx\n", offset);
+	printk("   offset: %lx\n", phdr[0].p_offset);
 #endif
 
-	/* work around ELF binutils bug: */
-	/* DO WE STILL NEED THIS?? */
-
-	if (kernel_at < kernel_entry) {
-		unsigned long delta = kernel_entry - kernel_at;
-
-		offset += delta;
-		kernel_filesize -= delta;
-		kernel_memsize -= delta;
-		kernel_at = kernel_entry;
 #ifdef DEBUG_BOOT
-		printk("   adjusted text_start: %lx, ", kernel_at);
-		printk("   adjusted filesize: %lx\n", kernel_filesize);
-		printk("   adjusted memsize: %lx\n", kernel_memsize);
-		printk("   adjusted offset: %lx\n", offset);
-#endif
-	}
-#ifdef DEBUG_BOOT
-	printk("   Text+Data: 0x%lx - 0x%lx\n",
-	       kernel_at, kernel_at + kernel_filesize - 1);
-	printk("   BSS: 0x%lx - 0x%lx\n",
-	       kernel_at + kernel_filesize,
-	       kernel_at + kernel_memsize - 1);
+	printk("   Text+Data: 0x%lx - 0x%lx\n",	kernel_at,
+				phdr[nchunks - 1].p_vaddr +
+				phdr[nchunks - 1].p_filesz - 1);
+	printk("   BSS: 0x%lx - 0x%lx\n", phdr[nchunks - 1].p_vaddr +
+				phdr[nchunks - 1].p_filesz, 
+				phdr[nchunks - 1].p_vaddr +
+				phdr[nchunks - 1].p_memsz);
 	printk("   Entry: 0x%lx\n", kernel_entry);
 #endif
-	return offset;
+	return chunks[0].offset;
 }
 
 /*
@@ -379,6 +382,7 @@ static long extract_header_info(char *header)
 U64 load_image_from_memory(char *address, unsigned int pages)
 {
 	long offset;
+	int i;
 
 #ifdef DEBUG_BOOT
 	printk("Loading image from memory (at 0x%p)\n", address);
@@ -394,8 +398,7 @@ U64 load_image_from_memory(char *address, unsigned int pages)
 	 */
 
 	kernel_pages = (kernel_memsize + PAGE_SIZE - 1) >> PAGE_SHIFT;
-	kernel_pages +=
-	    ((kernel_entry - KERNEL_START + PAGE_SIZE - 1) >> PAGE_SHIFT);
+	kernel_pages +=	(kernel_entry & 0xf0000) >> PAGE_SHIFT;
 
 #ifdef DEBUG_BOOT
 	printk("Kernel uses %ld page(s)\n", kernel_pages);
@@ -408,8 +411,9 @@ U64 load_image_from_memory(char *address, unsigned int pages)
 	printk("...copying the Kernel into physical memory @ 0x%lx\n",
 	       kernel_at);
 #endif
-
-	memcpy((char *) kernel_at, address + offset, kernel_filesize);
+	for(i = 0; i < nchunks; i++)
+		memcpy((void *)chunks[i].addr, address + chunks[i].offset,
+				chunks[i].size);
 /*
  *  Zero the bss part of the image.
  */
@@ -418,8 +422,8 @@ U64 load_image_from_memory(char *address, unsigned int pages)
 	       (char *) kernel_at + kernel_filesize,
 	       (char *) kernel_at + kernel_memsize);
 #endif
-//	memset((char *) kernel_at + kernel_filesize, 0,
-//	       kernel_memsize - kernel_filesize);
+	memset((char *) kernel_at + kernel_filesize, 0,
+	       kernel_memsize - kernel_filesize);
 #ifdef DEBUG_BOOT
 	printk("... done.\n");	
 #endif
@@ -745,11 +749,7 @@ static void build_mm(void)
 	printk("Building the Page Tables\n");
 #endif
 
-	/* use the same pfn that Linux will use later (SWAPPER_PGD (0x300000)).
-	 * This is the first page in the kernel (KERNEL_START).  It saves us
-	 * allocating a page and then telling Linux that it isn't available. */
-
-	ptbr = _PHYSICAL_TO_PFN(SWAPPER_PGD);
+	ptbr = _ALLOCATE_PFN();
 	zeropage_phys(ptbr);
 #if defined(DEBUG_BOOT)
 	printk("...L1 PT (ptbr) at PFN 0x%lx, physical address 0x%lx\n",
@@ -771,7 +771,6 @@ static void build_mm(void)
 	       pte_val(pte));
 
 #if 0
-
 /*
  *  Just for now, add the debug monitor and this code in as virtual addresses
  *  matching their physical addresses.
@@ -920,7 +919,6 @@ void __main(void)
 
 #if !defined(MINI_ALPHA_RUFFIAN)
 	/* not sure about this, their source still has it active... ??? */
-	/* This will not work, since there's no mv yet?!? */
 	set_hae(alpha_mv.hae_cache);
 #endif				/* !RUFFIAN */
 
@@ -1038,7 +1036,8 @@ void boot_main_cont(void)
 	if (alpha_mv.init_arch)
 		alpha_mv.init_arch(&memory_start, &memory_end);
 
-//	trap_init();
+	outb(0x0b, 0x20);	// the 8259A is configured to return IRR 
+				// by default. Switch to ISR;
 
 /*****************************************************************************
  *  Startup any device drivers required                                      *
@@ -1101,6 +1100,7 @@ void load_ramdisk_from_device(char *fs_type, char *device, char *file)
 	if (where < (char *) (kernel_at + kernel_memsize)) {
 		printk("initdisk too large, would overwrite kernel.\n");
 		printk("aborting.\n");
+		return;
 	}
 	ramdisk_num_pages = (initdisk_size + PAGE_SIZE - 1) >> PAGE_SHIFT;
 	mark_many_pfn(_PHYSICAL_TO_PFN(where),
@@ -1128,25 +1128,10 @@ void load_ramdisk_from_device(char *fs_type, char *device, char *file)
 	/* tell the world (maybe) */
 	if (milo_verbose) {
 		printk
-		    ("...Ramdisk Image loaded into memory, starting @ 0x%p\n",
-		     where);
-		printk("...Ramdisk Image size is  0x%lx\n", initdisk_size);
+		    ("ramdisk image loaded into memory, starting @ 0x%p, size is 0x%lx bytes\n",
+		     		where,initdisk_size);
 	}
 
 	*(unsigned long *) (ZERO_PGE + 0x100) = (unsigned long) where;
 	*(unsigned long *) (ZERO_PGE + 0x108) = initdisk_size;
 }
-
-//void trap_init(void)
-//{
-//	/* Tell PAL-code what global pointer we want in the kernel. */
-
-//	register unsigned long gptr __asm__("$29");
-
-//	wrkgp(gptr);
-
-//	wrent(entMM, 2);
-//	wrent(entIF, 3);
-//	wrent(entUna, 4);
-//}
-

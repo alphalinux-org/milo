@@ -52,7 +52,10 @@
 **
 **  MODIFICATION HISTORY: 
 **
-**  $Log: platform.s,v $
+**  $Log: platform.S,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 // Revision 1.1  1995/07/26  17:24:54  paradis
 // Now either builds PAL from source or unpacks a pre-built PAL based on
 // configuration option
@@ -166,7 +169,7 @@
 */
 #if !defined(lint)
         .data
-        .asciz "$Id: platform.s,v 1.1 1995/07/26 17:24:54 paradis Exp $"
+        .asciz "$Id: platform.S,v 1.1 2000/03/21 03:56:31 stepan Exp $"
 #endif
 
 #include	"dc21064.h"	/* DECchip 21064 specific definitions 	*/

@@ -52,11 +52,14 @@
 **
 **  CREATION DATE:  23-Feb-1994
 **
-**  $Id: impure.h,v 2.4 1995/02/01 16:09:04 samberg Exp $
+**  $Id: impure.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: impure.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 2.4  1995/02/01  16:09:04  samberg
 **  Added comments on SAVE_GPRS, no code changes
 **

@@ -25,6 +25,7 @@ void srm_device_interrupt(unsigned long vector, struct pt_regs * regs)
 
 unsigned long loops_per_sec = 100000000UL;
 unsigned long _alpha_irq_masks[2] = {~0UL, ~0UL };
+unsigned long alpha_irq_mask;
 
 #if  defined(MINI_ALPHA_P2K) || defined(MINI_ALPHA_AVANTI) || defined(MINI_ALPHA_XL)
 #include <linux/tty.h>

@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  24-Nov-1993
 **
-**  $Id: osf.h,v 1.13 1996/06/17 15:51:02 fdh Rel $
+**  $Id: osf.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: osf.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.13  1996/06/17  15:51:02  fdh
 **  Modified the STACK_FRAME macro definition to resolve
 **  a register usage conflict by removing a case where the

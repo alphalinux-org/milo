@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  29-Oct-1992
 **
-**  $Id: dc21064.h,v 1.1.1.1 1995/08/01 17:33:56 paradis Exp $
+**  $Id: dc21064.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: dc21064.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
  * Revision 1.1.1.1  1995/08/01  17:33:56  paradis
  * Linux 1.3.10 with NoName and miniloader updates
  *

@@ -45,11 +45,11 @@ This is the Milo 2.2 release
 
  Software Requirements:
 
-   * Kernel 2.2.x. You should use at least a 2.2.14 Kernel.
-     I used 2.2.15pre14.
-   * binutils: Should work with any recent binutils. I used 2.9.5.0.16
-   * Compiler: egcs 1.1.2. Note: gcc 2.95 seems to have problems with
-     plain 2.2.14 and newer. Other compilers are untested.
+   * Kernel 2.2.x. You should use at least a 2.2.16 Kernel.
+     I used 2.2.16 with additional SuSE-Patches.
+   * binutils: Should work with any recent binutils. I used 2.9.5.0.24
+   * Compiler: egcs 1.1.2 or recent gcc 2.96 snapshots.
+     I used gcc 2.96 20000508
 
    The URL to get the current release of the MILO sources is:
               http://www.suse.de/~stepan/
@@ -58,6 +58,8 @@ This is the Milo 2.2 release
 
    Many thanks to Ruediger Oertel, Nikita Schmidt and Jay
    Estabrook for their never ending help :)
+
+   Thanks to Ivan Kokshaysky for his patches and testing.
 
    Thanks to Thorsten Kranzkowski and Nikolaos Ntarmos for intensive
    testing and bug reports.

@@ -26,11 +26,14 @@ your own risk.
 ******************************************************************************/
 
 #ifndef LINT
-static char *rcsid = "$Id: romhead.c,v 1.13 1995/02/27 19:22:33 fdh Rel $";
+static char *rcsid = "$Id: romhead.c,v 1.1 2000/03/21 03:56:31 stepan Exp $";
 #endif
 
 /*
  * $Log: romhead.c,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.13  1995/02/27  19:22:33  fdh
  * Print header->romh.V0.destination as two longwords instead of
  * a single quadword.

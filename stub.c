@@ -323,3 +323,12 @@ void __main(void)
 	STUBDEBUG("Jumping to Milo...\n");
 	(milo_address) ();
 }
+
+#ifndef DEBUG_STUB
+int printk(const char *fmt,...)
+{
+}
+void init_machvec(void)
+{
+} 
+#endif

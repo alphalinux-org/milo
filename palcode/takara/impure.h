@@ -52,11 +52,14 @@
 **
 **  CREATION DATE:  17-Jan-1994
 **
-**  $Id: impure.h,v 1.14 1996/06/24 15:18:17 fdh Rel fdh $
+**  $Id: impure.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: impure.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.14  1996/06/24 15:18:17  fdh
 **  Added the STORE_IPR macro for storing IPR's without
 **  the need for compensating for offset/base address

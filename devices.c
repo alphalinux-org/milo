@@ -432,6 +432,7 @@ void device_init(void)
 
 	if (milo_verbose)
 		printk("Initializing unaligned access traps\n");
+
 	wrent(entUna, 4);
 
 	current->pid = 0;
@@ -446,6 +447,7 @@ void device_init(void)
 	 */
 	start_mem = kmalloc(8 * PAGE_SIZE, 0);
 	end_mem = start_mem + (8 * PAGE_SIZE);
+
 #ifdef DEBUG_DEVICES
 	printk("...start_mem @ 0x%p, end_mem @ 0x%p\n", start_mem,
 	       end_mem);
@@ -468,10 +470,12 @@ void device_init(void)
 	alpha_mv.pci_fixup();
 #endif
 
+
 	init_timerirq();
+/*
 	init_IRQ();
 	init_timers();
-
+*/
 	/* initialise the keyboard */
 	if (milo_verbose)
 		printk("Initializing keyboard\n");
@@ -545,7 +549,6 @@ void show_devices(void)
 /*
  *  These device routines do not need locking (via cli() and sti()) as they
  *  are only called by Milo, which is single threaded.
- *  FIXME: Is this still true for Milo 2.2?
  */
 
 static struct file file;
@@ -658,10 +661,6 @@ int device_read(int fd, char *buffer, int size, unsigned long offset)
 
 		file.f_pos = offset;
 
-/* int block_read(struct inode * inode, struct file * filp, char * buf, int count) */
-/* ssize_t block_read(struct file *filp, char *buf, size_t count, loff_t *ppos)            */
-/*	count = (file.f_op->read)(&inode, &file, buffer, size);  */
-
 		count =
 		    (int) (file.f_op->read) (&file, buffer, size, &ppos);
 
@@ -754,7 +753,6 @@ void sleep_on(struct wait_queue **p)
 	restore_flags(flags);
 }
 
-
 int check_disk_change(kdev_t dev)
 {
 	struct file_operations *fops;
@@ -793,14 +791,21 @@ int check_disk_change(kdev_t dev)
 	return 1;
 }
 
-#define DEBUG_DEVICES
+#if 0
+void invalidate_buffers(kdev_t dev)
+{
+#ifdef DEBUG_DEVICES
+	printk("invalidate_buffers called\n");
+#endif
+}
+#endif
+
 void __invalidate_buffers(kdev_t dev, int i)
 {
 #ifdef DEBUG_DEVICES
 	printk("invalidate_buffers called\n");
 #endif
 }
-#undef DEBUG_DEVICES
 
 void sync_dev(kdev_t dev)
 {
@@ -1029,9 +1034,6 @@ struct buffer_head *getblk(kdev_t dev, int block, int size)
 	bh->b_data = buf;
 	bh->b_state = 0;	/* Uptodate, Dirty, Lock, Req, Has_aged */
 
-/*    set_bit(BH_Touched, &bh->b_state); */
-/* BH_Touched is deprecated. Don't know if we really need this */
-
 	bh->b_end_io = buffer_end_io;
 	bh->b_next = NULL;
 	bh->b_prev_free = NULL;
@@ -1131,9 +1133,7 @@ void free_dma(unsigned int dmanr)
 #endif
 }
 
-
 /* ------------------------------------------------------------ */
-
 
 asmlinkage void schedule(void)
 {
@@ -1426,7 +1426,7 @@ asmlinkage void do_entUna(void *va, unsigned long opcode,
 {
 	static int cnt = 0;
 
-	if (++cnt < 5) {
+	if (++cnt < 5  && milo_verbose ) {
 		printk("kernel: unaligned trap at %016lx: %p %lx %ld\n",
 		       regs.pc - 4, va, opcode, reg);
 	}
@@ -1451,6 +1451,23 @@ asmlinkage void do_entUna(void *va, unsigned long opcode,
 	printk("Bad unaligned kernel access at %016lx: %p %lx %ld\n",
 	       regs.pc, va, opcode, reg);
 	panic("do_entUna");
+}
+
+struct buffer_head *breada(kdev_t dev, int block, int bufsize,
+				unsigned int pos, unsigned int filesize)
+{
+#ifdef DEBUG_DEVICES
+       printk("breada(): called\n");
+#endif
+	return 0;
+}
+
+void __bforget(struct buffer_head * buf)
+{
+#ifdef DEBUG_DEVICES
+	printk("bforget(): called\n");
+#endif
+	return;
 }
 
 /*****************************************************
@@ -1480,5 +1497,5 @@ void add_blkdev_randomness(int irq)
 
 void get_random_bytes(void *buf, int nbytes)
 {
-	// leave as is,.. random :-)
+	/* leave as is,.. random :-) */
 }

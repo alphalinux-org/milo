@@ -58,6 +58,8 @@ your own risk.
 
 static int vgabios_init(void);
 
+static int initcount=0;
+
 struct bootvideo decbiosvideo = {
 	"BIOS VGA (Digital)",
 
@@ -263,18 +265,21 @@ static int vgabios_init(void)
 	printk("vgabios_init (Digital BIOS emulation): entry\n");
 #endif				/* DEBUG_PRINT */
 
-	/* first, try and start the emulator */
-	printk("calling StartBiosEmulator()\n");
+	if (!initcount) {
+		/* first, try and start the emulator */
+		printk("calling StartBiosEmulator()\n");
 
-	bios_return_data[0]=0;
-	bios_return_data[1]=0;
-	bios_return_data[2]=0;
+		bios_return_data[0]=0;
+		bios_return_data[1]=0;
+		bios_return_data[2]=0;
 
-	if (!StartBiosEmulator(bios_return_data)) {
-		printk("...returned (failed)\n");
-		return FALSE;
+		if (!StartBiosEmulator(bios_return_data)) {
+			printk("...returned (failed)\n");
+			return FALSE;
+		}
+		printk("...returned (succeeded)\n");
+		initcount++;
 	}
-	printk("...returned (succeeded)\n");
 
 	/* now setup the graphics portion of the emulator */
 	printk("calling SetupBiosGraphics\n");
@@ -285,6 +290,7 @@ static int vgabios_init(void)
 	printk("calling clean_mem()\n");
 	clean_mem();
 #endif
+
 /*
  *  Place attribute controller into normal mode.
  *  i.e. Connected to CRT controller.

@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  11-Dec-1992
 **
-**  $Id: macros.h,v 2.2 1994/06/16 14:48:21 samberg Rel $
+**  $Id: macros.h,v 1.1 2000/03/21 03:56:30 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: macros.h,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 2.2  1994/06/16  14:48:21  samberg
 **  For ANSI, changed $ to _, except for pvc and reg def
 **

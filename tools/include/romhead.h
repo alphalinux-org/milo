@@ -27,11 +27,14 @@ your own risk.
 ******************************************************************************/
 
 /*
- *  $Id: romhead.h,v 1.16 1995/03/05 00:51:01 fdh Rel $;
+ *  $Id: romhead.h,v 1.1 2000/03/21 03:56:31 stepan Exp $;
  */
 
 /*
  * $Log: romhead.h,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.16  1995/03/05  00:51:01  fdh
  * Fixed up a couple of MACROS.
  *

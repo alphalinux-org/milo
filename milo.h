@@ -54,7 +54,7 @@ your own risk.
 #define NULL ((void *)0)
 #endif
 
-#define MILO_MIN_MEMORY_SIZE 0x1000000	/* 16Mb, seems reasonable... */
+#define MILO_MIN_MEMORY_SIZE 0x1500000	/* 21Mb, seems reasonable... */
 
 /*****************************************************************************
  * external routine declarations.                                            *
@@ -191,8 +191,10 @@ unsigned int allocate_many_pfn(unsigned int count, int type);
 #endif
 
 #ifndef MAX_KERNEL_SIZE
-// #define MAX_KERNEL_SIZE		0x400000
-#define MAX_KERNEL_SIZE		0x800000
+//#define MAX_KERNEL_SIZE	0x800000
+/* Milo must handle kernels with start addresses 0x310000 or 0x810000.
+   So simply add 5 Mb to MAX_KERNEL_SIZE... */
+#define MAX_KERNEL_SIZE		0xD00000
 #endif
 
 /*****************************************************************************

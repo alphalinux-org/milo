@@ -1,5 +1,5 @@
 #ifndef lint
-static char *RCSid = "$Id: disassm.c,v 4.2 1994/08/06 00:00:00 fdh Rel $";
+static char *RCSid = "$Id: disassm.c,v 1.1 2000/03/21 03:56:31 stepan Exp $";
 #endif
 /*****************************************************************************
 
@@ -49,6 +49,9 @@ your own risk.
 ** 
 **
 ** $Log: disassm.c,v $
+** Revision 1.1  2000/03/21 03:56:31  stepan
+** Check in current version which is a nearly a 2.2-16
+**
  * Revision 4.2  1994/08/06  00:00:00  fdh
  * Updated Copyright header
  *

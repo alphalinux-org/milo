@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  29-Nov-1993
 **
-**  $Id: macros.h,v 1.6 1996/06/17 16:08:46 fdh Rel $
+**  $Id: macros.h,v 1.1 2000/03/21 03:56:30 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: macros.h,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.6  1996/06/17  16:08:46  fdh
 **  Moved the cpu specific STALL definition to the cpu specific files.
 **

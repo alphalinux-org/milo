@@ -1,3 +1,51 @@
+*** 00/06/28 *** stepan@suse.de ***********************************************
+
+  * Allocate L1 pages properly to allow recent 2.4 kernels to use low
+    memory safely. Otherwise kernel could accidentally destroy it before 
+    build its own pagetables
+  * Added 5 MB to MILO_MIN_MEMORY_SIZE and MAX_KERNEL_SIZE to be on the safe
+    side with 2.4 kernels.
+
+    Thanks to Ivan Kokshaysky for his patches.
+
+*** 00/06/27 *** stepan@suse.de ***********************************************
+
+  * fixed initial ramdisk parameter handling
+  * Don't mark kernel pages allocated. Kernels since 2.2 do this themselves.
+
+*** 00/06/26 *** stepan@suse.de ***********************************************
+
+  * Add support for latest 2.4 kernels where the kernel start
+    address was moved from 0x310000 to 0x810000. Important
+    locations like command line address are now offsets to
+    the kernel start address taken from elf headers.
+  * Add support for multiple program headers (as in aboot-0.7). 
+    Such kernels are sometimes produced with various config/gcc/binutils 
+    combinations.
+
+    Thanks to Ivan Kokshaysky for his patches.
+
+*** 00/06/19 *** stepan@suse.de ***********************************************
+
+  * Stub and relocate are now built without debugging output by default.
+    This safes us 2 complete machine vector structs and makes milo much
+    smaller.
+
+*** 00/06/14 *** stepan@suse.de ***********************************************
+
+  * Added linker scripts to build with recent binutils.
+
+*** 00/05/18 *** stepan@suse.de ***********************************************
+
+  * initrd works now. changes to make it runtime configurable,
+    but this will not work correctly yet.
+  * backed out a patch from 2.2-14 that made milo crash almost all the time.
+
+*** 00/03/13 *** stepan@suse.de ***********************************************
+
+  * After a reboot the vga adapters are not initialized again, when using the dec
+    bios vga emulation.
+
 *** 00/03/12 *** stepan@suse.de ***********************************************
 
   * threw out new x86emu stuff temporarily and put in old but fixed x86

@@ -50,11 +50,14 @@
 ** 
 **  CREATION-DATE: 16-Dec-1993
 **
-**  $Id: platform.s,v 1.27 1997/03/27 19:03:18 fdh Exp fdh $
+**  $Id: platform.S,v 1.1 2000/03/21 03:56:31 stepan Exp $
 ** 
 **  MODIFICATION HISTORY: 
 **
-**  $Log: platform.s,v $
+**  $Log: platform.S,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.27  1997/03/27 19:03:18  fdh
 **  Added the DISABLE_MACHINE_CHECKS conditional for the System
 **  Machine Checks enabled in the CIA Control register.
@@ -200,7 +203,7 @@
 */
 #if !defined(lint)
 	.data
-	.asciz "$Id: platform.s,v 1.27 1997/03/27 19:03:18 fdh Exp fdh $"
+	.asciz "$Id: platform.S,v 1.1 2000/03/21 03:56:31 stepan Exp $"
 #endif
 
 #include	"dc21164.h"	// DECchip 21164 specific definitions

@@ -26,7 +26,7 @@ your own risk.
 
 #if 0
 .data
-.asciz "$Id: micropal.s,v 1.13 1995/12/14 00:17:49 fdh Exp $"
+.asciz "$Id: micropal.S,v 1.1 2000/03/21 03:56:30 stepan Exp $"
 #endif
 .text
 
@@ -56,7 +56,10 @@ your own risk.
 **	a work area of 32K.
 **
 **
-** $Log: micropal.s,v $
+** $Log: micropal.S,v $
+** Revision 1.1  2000/03/21 03:56:30  stepan
+** Check in current version which is a nearly a 2.2-16
+**
 ** Revision 1.13  1995/12/14  00:17:49  fdh
 ** Added LEDWRREG macro that is used to print register
 ** contents to the LED card.

@@ -50,11 +50,14 @@
 ** 
 **  CREATION-DATE: 16-Dec-1993
 **
-**  $Id: platform.s,v 1.29 1997/08/21 20:14:27 pbell Exp $
+**  $Id: platform.S,v 1.1 2000/03/21 03:56:31 stepan Exp $
 ** 
 **  MODIFICATION HISTORY: 
 **
-**  $Log: platform.s,v $
+**  $Log: platform.S,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.29  1997/08/21  20:14:27  pbell
 **  Turned on byte/word instructions for pc164.
 **
@@ -206,7 +209,7 @@
 */
 #if !defined(lint)
 	.data
-	.asciz "$Id: platform.s,v 1.29 1997/08/21 20:14:27 pbell Exp $"
+	.asciz "$Id: platform.S,v 1.1 2000/03/21 03:56:31 stepan Exp $"
 #endif
 
 #include	"dc21164.h"	// DECchip 21164 specific definitions

@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  21-JUN-1994
 **
-**  $Id: cserve.h,v 1.7 1996/06/17 16:05:00 fdh Rel fdh $
+**  $Id: cserve.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: cserve.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.7  1996/06/17 16:05:00  fdh
 **  Added definitions to support the SROM Serial
 **  port cserve functions.

@@ -18,6 +18,8 @@
 int alpha_using_srm=0, alpha_use_srm_setup=0;
 #endif
 
+unsigned long alpha_irq_masks;
+
 /*****************************************************
  *     Shutdown functions                            *
  *****************************************************/
@@ -149,3 +151,8 @@ do_entIF(unsigned long type, unsigned long a1,
 #endif
 }
 #endif
+
+int srmcons_output = 0;
+void unregister_srm_console(void) 
+{
+}

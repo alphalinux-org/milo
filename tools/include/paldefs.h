@@ -27,11 +27,14 @@ your own risk.
 ******************************************************************************/
 
 /*
- *  $Id: paldefs.h,v 1.1 1995/02/24 15:54:10 fdh Rel $;
+ *  $Id: paldefs.h,v 1.1 2000/03/21 03:56:31 stepan Exp $;
  */
 
 /*
  * $Log: paldefs.h,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.1  1995/02/24  15:54:10  fdh
  * Initial revision
  *

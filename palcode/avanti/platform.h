@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  17-Nov-1992
 **
-**  $Id: platform.h,v 2.10 1995/04/21 02:18:25 fdh Exp $
+**  $Id: platform.h,v 1.1 2000/03/21 03:56:30 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: platform.h,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 2.10  1995/04/21  02:18:25  fdh
 **  Replaced C++ style comments with Standard C style comments.
 **

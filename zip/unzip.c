@@ -18,7 +18,7 @@
 
 #if 0
 static char rcsid[] =
-    "$Id: unzip.c,v 1.1 1995/08/03 13:58:07 rusling Exp $";
+    "$Id: unzip.c,v 1.1 2000/03/21 03:56:32 stepan Exp $";
 #endif
 
 #include "gzip.h"

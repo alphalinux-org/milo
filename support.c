@@ -72,7 +72,6 @@ void __panic(char *where, const char *fmt, ...)
 }
 
 extern void init_machvec(void);
-
 void doinitdata(void)
 {
 	extern unsigned long long _edata, _end;

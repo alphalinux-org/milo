@@ -1,6 +1,9 @@
 /*
  * HISTORY
  * $Log: a_out.h,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 4.0  1993/10/18  15:37:42  rusling
  * Include file.
  *

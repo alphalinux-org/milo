@@ -1,6 +1,9 @@
 /*
  * HISTORY
  * $Log: aout.h,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.1  1994/01/31  11:27:45  rusling
  * Initial revision
  *

@@ -27,11 +27,14 @@ your own risk.
 ******************************************************************************/
 
 /*
- *  $Id: local.h,v 1.3 1995/02/27 21:27:56 fdh Rel $;
+ *  $Id: local.h,v 1.1 2000/03/21 03:56:31 stepan Exp $;
  */
 
 /*
  * $Log: local.h,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.3  1995/02/27  21:27:56  fdh
  * Include <ctype.h>
  *

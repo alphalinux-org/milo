@@ -1,9 +1,12 @@
 # 
-# $Id: Makefile,v 1.1.1.1 1995/08/01 17:33:53 paradis Exp $
+# $Id: Rules.make,v 1.1 2000/03/21 03:56:30 stepan Exp $
 #
 # Revision History:
 #
-# $Log: Makefile,v $
+# $Log: Rules.make,v $
+# Revision 1.1  2000/03/21 03:56:30  stepan
+# Check in current version which is a nearly a 2.2-16
+#
 # Revision 1.1.1.1  1995/08/01  17:33:53  paradis
 # Linux 1.3.10 with NoName and miniloader updates
 #

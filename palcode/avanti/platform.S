@@ -52,7 +52,10 @@
 **
 **  MODIFICATION HISTORY: 
 **
-**  $Log: platform.s,v $
+**  $Log: platform.S,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 2.15  1995/02/27  18:14:06  samberg
 **  In comments, don't make a0-a2 available to sys_crd_logout
 **
@@ -162,7 +165,7 @@
 */
 #if !defined(lint)
         .data
-        .asciz "$Id: platform.s,v 2.15 1995/02/27 18:14:06 samberg Exp $"
+        .asciz "$Id: platform.S,v 1.1 2000/03/21 03:56:30 stepan Exp $"
 #endif
 
 #include	"dc21064.h"	/* DECchip 21064 specific definitions 	*/

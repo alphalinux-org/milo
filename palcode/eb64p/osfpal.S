@@ -52,7 +52,10 @@
 ** 
 **  MODIFICATION HISTORY: 
 **
-**  $Log: osfpal.s,v $
+**  $Log: osfpal.S,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 2.12  1995/02/27  18:12:48  samberg
 **  Both dc21064 and dc21066 crd logout flows save frame address to pt4
 **
@@ -150,7 +153,7 @@
 */
 #if 0
         .data
-        .asciz "$Id: osfpal.s,v 2.12 1995/02/27 18:12:48 samberg Exp $"
+        .asciz "$Id: osfpal.S,v 1.1 2000/03/21 03:56:30 stepan Exp $"
 #endif
 
 	.set	noat

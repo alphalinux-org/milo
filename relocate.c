@@ -83,10 +83,14 @@ void boot_main_cont(void)
 {
 }
 
+#ifdef DEBUG_RELOCATE
 extern void init_machvec(void);
+#endif
 void doinitdata(void)
 {
+#ifdef DEBUG_RELOCATE
 	init_machvec();
+#endif
 }
 
 void __panic(void)

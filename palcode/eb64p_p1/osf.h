@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  29-Oct-1992
 **
-**  $Id: osf.h,v 1.1.1.1 1995/08/01 17:33:54 paradis Exp $
+**  $Id: osf.h,v 1.1 2000/03/21 03:56:30 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: osf.h,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
  * Revision 1.1.1.1  1995/08/01  17:33:54  paradis
  * Linux 1.3.10 with NoName and miniloader updates
  *

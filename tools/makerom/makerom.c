@@ -48,11 +48,14 @@ your own risk.
 */
 #ifndef lint
 static char *RCSid = 
-  "$Id: makerom.c,v 1.18 1995/02/27 15:34:24 fdh Rel $";
+  "$Id: makerom.c,v 1.1 2000/03/21 03:56:31 stepan Exp $";
 #endif
 
 /*
  * $Log: makerom.c,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.18  1995/02/27  15:34:24  fdh
  * Modified to not use 64 bit ints for portability.
  *

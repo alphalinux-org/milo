@@ -1,5 +1,3 @@
-#define LOAD_RAMDISK 1
-
 /*****************************************************************************
 
        Copyright © 1995, 1996 Digital Equipment Corporation,
@@ -53,6 +51,9 @@ your own risk.
 #include "impure.h"
 #include "uart.h"
 #include "fs.h"
+
+#define	KERNEL_CMDLINE	-0x6000
+#define	KERNEL_STACK	-0xe000
 
 /* From hwrpb.c - it ought not to be here, but just for now... */
 extern struct hwrpb_struct *hwrpb;
@@ -277,11 +278,10 @@ static void boot_cmd(char *fs_type,
 {
 	U64 entry, milo_rd_start=0, milo_rd_size=0;
 	U64 *kernel_args;
+	U64 init_kstack, kernel_start;
+	void *kernel_cmdline;
 	char *where;
-
-#if 0
-	int milo_rd_num_pages;
-#endif
+	char *initrd_path, *endpath;
 
 	entry = load_image_from_device(fs_type, devname, filename);
 
@@ -290,24 +290,28 @@ static void boot_cmd(char *fs_type,
 		return;
 	}
 
-	/* now we've loaded the kernel, mark the memory that it occupies as in use
-	 */
-#ifdef DEBUG_BOOT
-	printk("...freeing original marked kernel pages: ");
-#endif
-	mark_many_pfn(_PHYSICAL_TO_PFN(KERNEL_START),
-		      _PHYSICAL_TO_PFN(MAX_KERNEL_SIZE), FREE_PAGE);
-#ifdef DEBUG_BOOT
-	printk("...marking real kernel pages as occupied: ");
-#endif
-	mark_many_pfn(_PHYSICAL_TO_PFN(KERNEL_START),
-		      kernel_pages, ALLOCATED_PAGE);
+	kernel_cmdline = (void *)kernel_at + KERNEL_CMDLINE;
+	init_kstack = kernel_at + KERNEL_STACK;
+	kernel_start = kernel_at & ~0xfffffUL;
 
-#if LOAD_RAMDISK
-	load_ramdisk_from_device(fs_type, devname, "initdisk.gz");
+	initrd_path=boot_string;
+	while ( strncmp(initrd_path,"initrd=",7) && (*initrd_path) )
+		initrd_path++;
+
+	/* We only want to load an initrd, if we find a valid statement in boot_string */
+
+	if (*initrd_path!=0) {
+		initrd_path+=7;
+		endpath=strchr(initrd_path,' ');
+		if ( endpath ) *endpath='\0';
+		printk("Loading initial ramdisk from file '%s'\n",initrd_path);
+		load_ramdisk_from_device(fs_type, devname, initrd_path);
+		if ( endpath ) *endpath=' ';
+	}
+
 	milo_rd_start = *(unsigned long *) (ZERO_PGE + 0x100);
 	milo_rd_size = *(unsigned long *) (ZERO_PGE + 0x108);
-#endif
+
 /*****************************************************************************
  *  Setup the reboot block for when we reboot.                               *
  *****************************************************************************/
@@ -335,7 +339,7 @@ static void boot_cmd(char *fs_type,
 
 	/* Set hwrpb->cycle_freq according to CPU_CLOCK, if any */
 	if ((where = getenv("CPU_CLOCK")))
-	hwrpb->cycle_freq = atoi(where) * 1000000L;
+		hwrpb->cycle_freq = atoi(where) * 1000000L;
 
 /*****************************************************************************
  *  Build the final memory map                                               *
@@ -350,24 +354,24 @@ static void boot_cmd(char *fs_type,
  *****************************************************************************/
 
 	/* for now, just make sure that it is zero */
-	memset((void *) ZERO_PGE, 0, PAGE_SIZE);
+	memset(kernel_cmdline, 0, PAGE_SIZE);
 
-	strcat((char *) ZERO_PGE, "bootdevice=");
-	strcat((char *) ZERO_PGE, devname);
-	strcat((char *) ZERO_PGE, " bootfile=");
-	strcat((char *) ZERO_PGE, filename);
+	strcat((char *)kernel_cmdline, "bootdevice=");
+	strcat((char *)kernel_cmdline, devname);
+	strcat((char *)kernel_cmdline, " bootfile=");
+	strcat((char *)kernel_cmdline, filename);
 	if (boot_string != NULL) {
-		strcat((char *) ZERO_PGE, " ");
-		strcat((char *) ZERO_PGE, boot_string);
+		strcat((char *)kernel_cmdline, " ");
+		strcat((char *)kernel_cmdline, boot_string);
 	}
-#if LOAD_RAMDISK
-	*(unsigned long *) (ZERO_PGE + 0x100) =
+
+	*(unsigned long *) (kernel_cmdline + 0x100) =
 	    (unsigned long) milo_rd_start;
-	*(unsigned long *) (ZERO_PGE + 0x108) =
+	*(unsigned long *) (kernel_cmdline + 0x108) =
 	    (unsigned long) milo_rd_size;
-#endif
+
 	if (milo_verbose)
-		printk("Boot line is %s\n", (char *) ZERO_PGE);
+		printk("Boot line is %s\n", (char *)kernel_cmdline);
 
 /*****************************************************************************
  *  Set up the Kernel calling information block                              *
@@ -384,7 +388,7 @@ static void boot_cmd(char *fs_type,
 
 	if (milo_verbose)
 		printk("Bootstrap complete, kernel @ 0x%lx, sp @ 0x%lx\n",
-		       entry, (U64) (INIT_STACK + PAGE_SIZE));
+		       entry, (U64) (init_kstack + PAGE_SIZE));
 
 /*****************************************************************************
  *  Swap to the new page tables and jump to the Linux Kernel                 *
@@ -396,7 +400,7 @@ static void boot_cmd(char *fs_type,
 		    ("...turning on virtual addressing and jumping to the Linux Kernel\n");
 
 	/* build the pcb */
-	boot_pcb.ksp = INIT_STACK + PAGE_SIZE;
+	boot_pcb.ksp = init_kstack + PAGE_SIZE;
 	boot_pcb.usp = 0;
 	boot_pcb.ptbr = ptbr;
 	boot_pcb.pcc = 0;
@@ -411,7 +415,7 @@ static void boot_cmd(char *fs_type,
 	printk
 	    ("\n--------------------------------------------------------------------------------\n");
 	swap_to_palcode((void *) PALCODE_AT, (void *) entry,
-			(void *) INIT_STACK + PAGE_SIZE, ptbr,
+			(void *) init_kstack + PAGE_SIZE, ptbr,
 			(void *) vptbr);
 /*
  *  If we ever get to this point, something has gone seriously wrong!!!

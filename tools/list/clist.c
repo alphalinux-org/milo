@@ -50,6 +50,9 @@ your own risk.
 **	-----	-----------	---------------------------------------------
 **	DAR	   Nov-1992	First version.
 ** $Log: clist.c,v $
+** Revision 1.1  2000/03/21 03:56:31  stepan
+** Check in current version which is a nearly a 2.2-16
+**
  * Revision 4.2  1994/08/06  00:00:23  fdh
  * Updated Copyright header
  *
@@ -59,7 +62,7 @@ your own risk.
  *
 */
 #ifndef lint
-static char *RCSid = "$Id: clist.c,v 4.2 1994/08/06 00:00:23 fdh Rel $";
+static char *RCSid = "$Id: clist.c,v 1.1 2000/03/21 03:56:31 stepan Exp $";
 #endif
 
 /*

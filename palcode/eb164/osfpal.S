@@ -50,11 +50,14 @@
 ** 
 **  CREATION-DATE: 09-Dec-1993
 **
-**  $Id: osfpal.s,v 1.46 1997/05/23 20:47:05 fdh Exp $
+**  $Id: osfpal.S,v 1.1 2000/03/21 03:56:30 stepan Exp $
 ** 
 **  MODIFICATION HISTORY: 
 **
-**  $Log: osfpal.s,v $
+**  $Log: osfpal.S,v $
+**  Revision 1.1  2000/03/21 03:56:30  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.46  1997/05/23  20:47:05  fdh
 **  For obsolete platform.
 **
@@ -245,7 +248,7 @@
 */
 #if !defined(lint)
 	.data
-	.asciz "$Id: osfpal.s,v 1.46 1997/05/23 20:47:05 fdh Exp $"
+	.asciz "$Id: osfpal.S,v 1.1 2000/03/21 03:56:30 stepan Exp $"
 #endif
 
 	.set	noat

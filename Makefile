@@ -55,7 +55,7 @@ OBJSTRIP = $(KSRC)/arch/alpha/boot/tools/objstrip
 # Set up some of our own linkflags, libraries and so on.
 #
 
-LINKFLAGS =  -non_shared -N 
+LINKFLAGS =  -non_shared -N -T milo.lds 
 CFLAGS	  =	-Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 		-fno-strict-aliasing -mcpu=ev5 -pipe -mno-fp-regs \
 		-ffixed-8 -Wa,-mev6 -D__KERNEL__ -D__linux__ \
@@ -280,7 +280,7 @@ SYSTEM_SPECIFIC =
 ASFLAGS   	=  -m21064
 ALL		:= $(ALL) mboot  milo.dd
 PLATFORM_OBJECTS  := $(KPATH)/sys_mikasa.o  $(KPATH)/core_apecs.o
-#unwanted
+#unwanted 
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_cia.o 
 endif
 
@@ -346,10 +346,11 @@ KERNEL_OBJECTS := $(KSRC)/kernel/softirq.o $(KSRC)/arch/alpha/kernel/irq.o
 FLASH_OBJECTS = head.o flash/flash_main.o flash/flash.o \
 		flash/noname.o flash/eb.o flash/28f008sa.o generic.o dumbflash.o
 
-STUB_OBJECTS =	head.o stub.o uart.o printf.o support.o \
-		dumbirq.o zip/inflate.o zip/unzip.o generic.o
+STUB_OBJECTS =	head.o stub.o support.o \
+		zip/inflate.o zip/unzip.o # dumbirq.o generic.o uart.o printf.o 
 
-RELOCATE_OBJECTS = head.o relocate.o uart.o printf.o dumbirq.o generic.o
+
+RELOCATE_OBJECTS = head.o relocate.o # uart.o printf.o dumbirq.o generic.o
 
 # **********************************************************
 #
@@ -359,36 +360,36 @@ RELOCATE_OBJECTS = head.o relocate.o uart.o printf.o dumbirq.o generic.o
 ifdef MINI_ALPHA_PC164
 OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
+#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+#RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_CABRIOLET
 OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
+#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+#RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_EB66P
 OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
+#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+#RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_EB164
 OBJECTS		:= $(OBJECTS) smc.o
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
+#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+#RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_LX164
 KERNEL_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c93x.o $(KERNEL_OBJECTS)
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
-STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
-RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
+#STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
+#RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_MIATA
@@ -397,8 +398,8 @@ endif
 
 ifdef MINI_ALPHA_SX164
 PLATFORM_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(PLATFORM_OBJECTS)
-RELOCATE_OBJECTS	:= $(RELOCATE_OBJECTS) smc.o
-STUB_OBJECTS		:= $(STUB_OBJECTS) smc.o
+#RELOCATE_OBJECTS	:= $(RELOCATE_OBJECTS) smc.o
+#STUB_OBJECTS		:= $(STUB_OBJECTS) smc.o
 #FLASH_OBJECTS		:= $(FLASH_OBJECTS) smc.o
 endif
 
@@ -493,7 +494,7 @@ micropal.o:	micropal.i
 	$(AS) $(ASFLAGS) -o micropal.o micropal.i
 
 micropal:	micropal.o
-	$(LD) -e Start $(LINKFLAGS) -o $@ micropal.o
+	$(LD) -e Start -o $@ micropal.o
 
 micropal.nh:	micropal $(OBJSTRIP)
 	strip micropal
@@ -534,7 +535,7 @@ milo.full.s:	tools/bin/data milo.full
 milo.full.o:	milo.full.s
 
 milo.compressed.exe: $(STUB_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.full.o
-	$(LD) $(STUBLINKFLAGS) $(STUB_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.full.o \
+	$(LD) $(STUBLINKFLAGS) $(STUB_OBJECTS) $(LIBS) milo.full.o \
 		-o milo.compressed.exe || \
 		(rm -f milo.compressed.exe && exit 1)
 	$(NM) milo.compressed.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > stub.map
@@ -560,7 +561,7 @@ milo.compressed.s:	tools/bin/data milo.compressed
 milo.compressed.o:	milo.compressed.s
 
 milo.exe: $(RELOCATE_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.compressed.o
-	$(LD) $(MILOLINKFLAGS) $(RELOCATE_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.compressed.o \
+	$(LD) $(MILOLINKFLAGS) $(RELOCATE_OBJECTS)  $(LIBS) milo.compressed.o \
 		-o milo.exe || \
 		(rm -f milo.exe && exit 1)
 	$(NM) milo.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > relocate.map
@@ -690,6 +691,7 @@ version.h: dummy
 	@echo "#define MILO_BUILD_DATE	\"`date`\"" >> t
 	@echo "#define MILO_BUILD_BY	\"`whoami`\"" >> t
 	@echo "#define MILO_COMPILER	\"`$(CC) -v 2>&1 | tail -1`\"" >> t
+	@echo "#define MILO_BINUTILS	\"`$(AS) -v --version 2>&1|head -1|cut -f7- -d\ `\"" >> t
 	@mv -f t $@
 
 version.o: version.c version.h

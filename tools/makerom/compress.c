@@ -47,11 +47,14 @@ your own risk.
 **
 */
 #ifndef lint
-static char *RCSid = "$Id: compress.c,v 1.9 1995/03/04 05:54:15 fdh Rel $";
+static char *RCSid = "$Id: compress.c,v 1.1 2000/03/21 03:56:31 stepan Exp $";
 #endif
 
 /*
  * $Log: compress.c,v $
+ * Revision 1.1  2000/03/21 03:56:31  stepan
+ * Check in current version which is a nearly a 2.2-16
+ *
  * Revision 1.9  1995/03/04  05:54:15  fdh
  * Keep track of output size.
  * Use the pre-defined macros for computing checksum.

@@ -51,11 +51,14 @@
 **
 **  CREATION DATE:  24-Nov-1993
 **
-**  $Id: dc21164.h,v 1.19 1997/08/18 18:28:06 fdh Exp $
+**  $Id: dc21164.h,v 1.1 2000/03/21 03:56:31 stepan Exp $
 **
 **  MODIFICATION HISTORY:
 **
 **  $Log: dc21164.h,v $
+**  Revision 1.1  2000/03/21 03:56:31  stepan
+**  Check in current version which is a nearly a 2.2-16
+**
 **  Revision 1.19  1997/08/18  18:28:06  fdh
 **  Merged in dc21164pc support.
 **

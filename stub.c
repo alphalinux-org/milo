@@ -327,6 +327,7 @@ void __main(void)
 #ifndef DEBUG_STUB
 int printk(const char *fmt,...)
 {
+	return 0;
 }
 void init_machvec(void)
 {

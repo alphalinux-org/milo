@@ -88,11 +88,17 @@ extern void bcopy(char *dst, char *src, int count);
 /*
  *  Use Digital's BIOS emulation technology to set up the video device.
  */
+
+#ifdef MINI_SERIAL_ECHO
+#include "uart.h"
 extern int uart_enabled;
+#endif
 
 void abort(void)
 {
+#ifdef MINI_SERIAL_ECHO
 	uart_enabled = 1;
+#endif
 	printk("Aborted\n");
 	for (;;);
 }
@@ -223,7 +229,7 @@ void msleep(int ms)
 	udelay(ms * 1000);
 }
 
-extern struct timeval xtime;	/* The current time */
+extern volatile struct timeval xtime;	/* The current time */
 unsigned long gettime(void)
 {
 	return xtime.tv_sec;

@@ -25,7 +25,8 @@ choice 'Alpha system type' \
 	 Alcor			MINI_ALPHA_ALCOR		\
 	 Miata			MINI_ALPHA_MIATA		\
 	 Ruffian		MINI_ALPHA_RUFFIAN		\
-	 Platform2000		MINI_ALPHA_P2K			"
+	 Platform2000		MINI_ALPHA_P2K			\
+	 UDB			MINI_ALPHA_UDB			"
 
 # clear all implied options (don't want default values for those):
 unset MINI_ALPHA_EV4 MINI_ALPHA_EV5 MINI_ALPHA_EV6
@@ -33,7 +34,7 @@ unset MINI_ALPHA_LCA MINI_ALPHA_APECS MINI_ALPHA_CIA
 unset MINI_ALPHA_T2 MINI_ALPHA_PYXIS MINI_ALPHA_POLARIS
 unset MINI_ALPHA_TSUNAMI MINI_ALPHA_MCPCIA
 
-if [ "$MINI_ALPHA_BOOK1" = "y" ]
+if [ "$MINI_ALPHA_BOOK1" = "y" -o "$MINI_ALPHA_UDB" = "y" ]
 then
 	define_bool MINI_ALPHA_NONAME y
 fi
@@ -49,6 +50,10 @@ then
 	define_bool MINI_ALPHA_EV4 y
 	define_bool MINI_ALPHA_APECS y
 fi
+if [ "$MINI_ALPHA_CABRIOLET" = "y" ]
+then
+        define_bool MINI_ALPHA_EB64P y
+fi
 if [ "$MINI_ALPHA_EB164" = "y" -o "$MINI_ALPHA_PC164" = "y" \
 	-o "$MINI_ALPHA_ALCOR" = "y" -o "$MINI_ALPHA_XLT" = "y" \
 	-o "$MINI_ALPHA_TAKARA" = "y" ]
@@ -56,7 +61,6 @@ then
 	define_bool MINI_ALPHA_EV5 y
 	define_bool MINI_ALPHA_CIA y
 fi
-
 if [ "$MINI_ALPHA_MIKASA" = "y" -o "$MINI_ALPHA_NORITAKE" = "y" ]
 then
 #	bool 'EV5 CPU daughtercard (model 5/xxx)?' MINI_ALPHA_PRIMO
@@ -69,7 +73,18 @@ then
 		define_bool MINI_ALPHA_EV4 y
 		define_bool MINI_ALPHA_APECS y
 	fi
-	define_bool CONFIG_PCI y
+fi
+if [ "$MINI_ALPHA_SABLE" = "y" ]
+then
+#       bool 'EV5 CPU(s) (model 5/xxx)?' MINI_ALPHA_GAMMA
+	define_bool MINI_ALPHA_GAMMA n
+	if [ "$MINI_ALPHA_GAMMA" = "y" ]
+        then
+                define_bool MINI_ALPHA_EV5 y
+        else
+                define_bool MINI_ALPHA_EV4 y
+        fi
+        define_bool MINI_ALPHA_T2 y
 fi
 if [ "$MINI_ALPHA_MIATA" = "y" -o "$MINI_ALPHA_LX164" = "y" \
 	-o "$MINI_ALPHA_SX164" = "y" -o "$MINI_ALPHA_RUFFIAN" = "y" ]
@@ -83,7 +98,25 @@ then
 	define_bool MINI_ALPHA_EV6 y
 	define_bool MINI_ALPHA_TSUNAMI y
 fi
-
+if [ "$MINI_ALPHA_RAWHIDE" = "y" ]
+then
+        define_bool MINI_ALPHA_EV5 y
+        define_bool MINI_ALPHA_MCPCIA y
+fi
+if [ "$MINI_ALPHA_RX164" = "y" ]
+then
+        define_bool MINI_ALPHA_EV5 y
+        define_bool MINI_ALPHA_POLARIS y
+fi
+if [ "$MINI_ALPHA_JENSEN" = "y" ]
+then
+        define_bool MINI_ALPHA_EV4 y
+fi
+if [ "$MINI_ALPHA_NAUTILUS" = "y" ]
+then
+	define_bool MINI_ALPHA_EV6 y
+	define_bool MINI_ALPHA_IRONGATE y
+fi
 if [ "$MINI_ALPHA_XL" = "y" ]
 then
 	define_bool MINI_ALPHA_AVANTI y
@@ -102,13 +135,17 @@ bool 'Use alternative raw vga initialisation' MINI_VGA_RAW2 n
 bool 'Enable TGA support' MINI_TGA_CONSOLE n
 bool 'Use external font' MINI_EXTERNAL_FONT y
 if [ $MINI_EXTERNAL_FONT = 'y' ]; then
-    string 'Font file name' MINI_FONT_FILE /usr/lib/kbd/consolefonts/def2_8x16.gz
+    string 'Font file name' MINI_FONT_FILE /usr/lib/kbd/consolefonts/default8x16.gz
 #    string 'Font file name' MINI_FONT_FILE /usr/lib/kbd/consolefonts/t
     if ! ls -l $MINI_FONT_FILE | egrep -q '4096|\.gz'; then
 	echo "Warning: this file name may be incorrect; the file must be a"
 	echo "(possibly compressed) binary image of an 8x16 VGA or TGA font (size 4096)."
     fi
 fi
+bool 'Enable ext2 filesystem support' MILO_CONFIG_EXT2FS y
+bool 'Enable msdos filesystem support' MILO_CONFIG_MSDOSFS n
+bool 'Enable reiser filesystem support' MILO_CONFIG_REISERFS n
+bool 'Enable iso9660fs support' MILO_CONFIG_ISOFS n
 bool 'Build PALcode from sources' MINI_BUILD_PALCODE_FROM_SOURCES y
 bool 'Setup devices on startup' AUTO_DEVICE_SETUP n
 string 'Startup device' MILO_BOOT_DEV sdb1
@@ -135,6 +172,11 @@ if [ $DEBUG_SETTINGS = 'y' ]; then
     bool 'Debug relocate code' DEBUG_RELOCATE n
 
     bool 'Extended 2' DEBUG_EXT2 n
-    bool 'MSDOS' DEBUG_MSDOS n
-    bool 'ISO9660' DEBUG_ISOFS n
+    if [ $MILO_CONFIG_MSDOSFS = 'y' ]; then
+	bool 'MSDOS' DEBUG_MSDOS n
+    fi
+    if [ $MILO_CONFIG_ISOFS = 'y' ]; then
+	bool 'ISO9660' DEBUG_ISOFS n
+    fi
+    bool 'Debug using the keyboard LEDS' DEBUG_USING_LEDS y
 fi

@@ -27,6 +27,8 @@ your own risk.
  *  Utility that the miniloader can load to update the flash (with new miniloaders?).
  *
  *  david.rusling@reo.mts.dec.com
+ *
+ * Modified and cleaned up to support UDB: Bill Carr <bill.carr@compaq.com> 2/01
  */
 #include <linux/kernel.h>
 #include <linux/config.h>
@@ -47,7 +49,9 @@ your own risk.
  */
 /* DEBUG_FLASH: this turns on much more printk() statements.  Defining this
  * *may* help you find a problem */
-#undef DEBUG_FLASH 1
+// #define DEBUG_FLASH 1
+
+#undef DEBUG_FLASH
 
 /*****************************************************************************/
 
@@ -189,6 +193,20 @@ unsigned int f_rom_base = 0xfff80000;
 #define FLASH_SIZE_512K      0x80000	/* 256K part 27F020 */
 #define FLASH_SIZE_256K      0x40000	/* 256K part 27F020 */
 #define FLASH_SIZE_128K      0x20000	/* 256K part 27F020 */
+#define FLASH_SIZE_64K       0x10000
+
+/* All rom operations are based on rom port and count of rom ports */
+#ifdef MINI_ALPHA_UDB
+#define FIRST_FLASH_UNIT 0
+#define TOTAL_FLASH_UNIT_COUNT 3
+#define FLASH_UNIT_SIZE FLASH_SIZE_256K
+#define MODULE_ID "UDB"
+#else
+#define FIRST_FLASH_UNIT 2
+#define TOTAL_FLASH_UNIT_COUNT 2
+#define FLASH_UNIT_SIZE FLASH_SIZE_256K
+#define MODULE_ID "NONAME"
+#endif
 
 /* forward declarations */
 void flash(void);
@@ -200,18 +218,17 @@ void fl_wait(int usecs);
 int activate_vpp(void);
 void deactivate_vpp(void);
 #ifdef SERIAL_IO
-void flash_dump(unsigned int rom_port);
+void flash_dump(unsigned int rom_port, unsigned int rom_count);
 #endif
-void flash_program(unsigned int rom_port);
+void flash_program(unsigned int rom_port, unsigned int rom_count);
 
-/* -----------------------------------------------------------------------------------------------------------------------*/
-
-/*
+/* ------------------------------------------------------------------------- 
+ *
  *  Add a noname header.  This is of the format:
  *
- * ------------------------------------------------------------------------------------------
+ * -------------------------------------------------------------------------
  *  Size    Name  
- * ------------------------------------------------------------------------------------------
+ * -------------------------------------------------------------------------
  *   1      Width
  *   1      Stride
  *   1      size
@@ -230,7 +247,7 @@ void flash_program(unsigned int rom_port);
  *   12     ROM object name
  *   4      code edit
  *  
- * ------------------------------------------------------------------------------------------
+ * -------------------------------------------------------------------------
  */
 typedef struct nrh {
 	char width;
@@ -255,20 +272,20 @@ typedef struct nrh {
 extern char flash_image[];
 extern unsigned int flash_image_size;
 
-void *add_noname_flash_header(void *where)
+void *add_noname_flash_header(void *where, unsigned int rom_count)
 {
 	nrh_t *header = (nrh_t *) where;
 
 	header->width = 1;
 	header->stride = 1;
-	header->size = 8;
+	header->size = (rom_count * FLASH_UNIT_SIZE) / FLASH_SIZE_64K;
 	header->filler_1 = 0;
 
 	header->pattern = 0xffaa0055;
 
 	strcpy(header->format, "v.10");
 	strcpy(header->vendor, "DEC");
-	strcpy(header->module_id, "NONAME");
+	strcpy(header->module_id, MODULE_ID);
 	strcpy(header->fw_type, "ALPH");
 
 	header->flags = 0;
@@ -295,15 +312,101 @@ void *add_noname_flash_header(void *where)
 	where = where + sizeof(nrh_t);
 	return where;
 }
-
+
+int calc_rom_count(void)
+{
+	int needed_size;
+	int available_size;
+	int rom_count;
+
+	needed_size = sizeof(nrh_t) + flash_image_size;
+
+#ifdef MINI_ALPHA_UDB
+	/* The UDB SROM requires a checksum byte. */
+	needed_size++;
+#endif
+	available_size = FLASH_UNIT_SIZE * TOTAL_FLASH_UNIT_COUNT;
+
+	if (needed_size > available_size) {
+		printk ("ERROR: Flash data size (%d) exceeds avaiilable space (%d)\n",
+				needed_size, available_size);
+		return -1;
+	}
+
+#ifdef MINI_ALPHA_UDB
+	rom_count =  (needed_size + (FLASH_UNIT_SIZE - 1)) / FLASH_UNIT_SIZE;
+#else
+	/* For backward compatability, the NONAME always wrote 2 roms. */
+	rom_count = 2;
+#endif
+	return rom_count;
+}
+
+#ifdef MINI_ALPHA_UDB
+/*
+ * The UDB SROM/flash checksum algorithm is: take the first byte, left rotate
+ * it one bit, and add the next byte.  Repeat rotating and summing for all 
+ * bytes of the flash image.
+ */
+unsigned char checksum(unsigned char *buf, unsigned int len)
+{
+	unsigned char cs;
+	unsigned char *pbuf;
+	int highbit;
+	int ii;
+
+	pbuf = buf;
+
+	cs = *pbuf++;
+
+	for (ii = 1; ii < len; ii++) {
+		highbit = ((cs & 0x80) == 0x80) ? 1 : 0;
+		cs = cs << 1;
+		cs |= highbit;
+		cs += *pbuf++;
+	}
+
+	return cs;
+}
+
+/*
+ * The UDB SROM/flash image needs to be padded out to an even flash device
+ * size and have the last byte of the image be a checksum of the image.
+ */
+void pad_and_checksum_flash_image(unsigned long int bootadr,
+				  unsigned int actual_size,
+				  unsigned int rom_count)
+{
+	unsigned char *buffer;
+	int padded_size;
+	unsigned char cs;
+	int ii;
+
+	buffer = (unsigned char *) bootadr;
+
+	cs = checksum((unsigned char *) flash_image, flash_image_size);
+
+	padded_size = (FLASH_UNIT_SIZE * rom_count);
+
+	/* memset causes link errors.  zero out rest of flash by hand. */
+	for (ii = actual_size; ii < padded_size - 1; ii++)
+		buffer[ii] = 0;
+
+	buffer[padded_size - 1] = (char) cs;
+}
+#endif				/* MINI_ALPHA_UDB */
+
 /*
  *  Copy the raw data for the image someplace and add the appropriate header to it.
  */
 unsigned long int bootadr;
-void prepare_flash_image(void)
+void prepare_flash_image(unsigned int rom_count)
 {
 	extern unsigned long long _end;
 	void *where;
+#ifdef MINI_ALPHA_UDB
+	unsigned int actual_size;
+#endif
 
 	/* set up the image that we are going to load into flash. */
 	where = (void *) (&_end + 8);
@@ -313,12 +416,17 @@ void prepare_flash_image(void)
 #ifdef DEBUG_FLASH
 	printk("prepare_flash_image: adding board specific header\n");
 #endif
-	where = add_noname_flash_header(where);
+	where = add_noname_flash_header(where, rom_count);
 
 #ifdef DEBUG_FLASH
 	printk("prepare_flash_image: moving image to 0x%p\n", where);
 #endif
 	memmove(where, flash_image, flash_image_size);
+
+#ifdef MINI_ALPHA_UDB
+	actual_size = ((where - (void *)bootadr) + flash_image_size);
+	pad_and_checksum_flash_image(bootadr, actual_size, rom_count);
+#endif
 
 	return;
 }
@@ -364,6 +472,13 @@ int get_choice(void)
 #define KBD_WRITEABLE	    (unsigned int) 0x19
 #define KBD_VPP_ON	    (unsigned int) 0x10
 #define KBD_VPP_OFF	    (unsigned int) 0x10
+/*
+ * keyboard controller mode register bits
+ */
+#define KBD_EKI		    (unsigned int) 0x01
+#define KBD_SYS		    (unsigned int) 0x04
+#define KBD_DMS		    (unsigned int) 0x20
+#define KBD_KCC		    (unsigned int) 0x40
 
 void kbd_write(int address, int data)
 {
@@ -464,13 +579,12 @@ int activate_vpp()
 
 	/* Tell the kbd controller to disable interrupts, turn off SYS mode */
 	kbd_write(KBD_CNTL_REG, KBD_WRITE_MODE);
-	kbd_write(KBD_DATA_REG, 0x60);
+	kbd_write(KBD_DATA_REG, KBD_DMS | KBD_KCC);
 
 	kbd_write(KBD_CNTL_REG, KBD_SELF_TEST);
 	/* turn on kbd controller */
 	datab = (inb(KBD_STATUS_REG) & 0xff);
-	/* wait for the output buffer to clear
-	 */
+	/* wait for the output buffer to clear */
 	while (!(datab & KBD_OBF)) {
 		datab = (inb(KBD_STATUS_REG) & 0xff);
 		/* wait for self test to complete */
@@ -478,10 +592,10 @@ int activate_vpp()
 
 	resultb = inb(KBD_DATA_REG) & 0xff;
 	if (resultb == 0x55) {
-		printk("Keyboard self-test succeeded\n");
+		printk ("Keyboard self-test succeeded\n");
 	} else {
-		printk
-		    ("Keyboard self-test failed: result = 0x%x, expected 0x55\n",
+		printk 
+		  ("Keyboard self-test failed: result = 0x%x, expected 0x55\n",
 		     resultb);
 		return (0);
 	}
@@ -499,29 +613,25 @@ int activate_vpp()
 		return (0);
 	}
 #endif
-	datab = (inb(KBD_DATA_REG) & 0xff);	/*flush the input buffer */
+	datab = (inb(KBD_DATA_REG) & 0xff);	/* flush the input buffer */
 
 	/* now that kbd controller is initialized to a known state, enable Vpp */
 
 	kbd_write(KBD_CNTL_REG, KBD_OUTPORT_ON);
-	/* activate the bit so that we can
-	 * read*/
+	/* activate the bit so that we can read*/
 	datab = inb(KBD_STATUS_REG);
-	while (datab & KBD_OBF) {	/* loop until the output buffer is
-					   * empty */
-		datab = inb(KBD_DATA_REG);	/* flush the buffer
-						 *                   */
-		datab = inb(KBD_STATUS_REG) & 0xFF;
-		/*get the staus                 */
+	while (datab & KBD_OBF) {
+		/* loop until the output buffer is empty */
+		datab = inb(KBD_DATA_REG);	/* flush the buffer */
+		datab = inb(KBD_STATUS_REG) & 0xFF;	/*get the staus */
 	}
 
 	printk("Activate Programming...\n");
 	kbd_write(KBD_DATA_REG, KBD_VPP_ON);
-	/* FF means turn off and FE means turn 
-	 * on */
+	/* FF means turn off and FE means turn on */
 
-	datab = inb(KBD_STATUS_REG) & 0xFF;	/*loop until outbuf status shows */
-	while (datab & KBD_OBF) {	/*output buffer empty            */
+	datab = inb(KBD_STATUS_REG) & 0xFF;	/* loop until outbuf status shows */
+	while (datab & KBD_OBF) {		/* output buffer empty */
 		datab = inb(KBD_DATA_REG);	/* flush input buffer */
 		datab = inb(KBD_STATUS_REG) & 0xFF;
 		/* check outbuf status */
@@ -530,7 +640,7 @@ int activate_vpp()
 	return (1);
 
 }
-
+
 /*+
  * ===================================================
  * = deactivate - tap kbd controller to not send vpp to flash=
@@ -614,13 +724,17 @@ void deactivate_vpp()
 
 	datab = inb(KBD_STATUS_REG);	/* wait for OBF to clear */
 	while (datab & KBD_OBF) {
-		datab = inb(KBD_DATA_REG);	/*flush input */
-		datab = inb(KBD_STATUS_REG);	/*GET obf status */
+		datab = inb(KBD_DATA_REG);	/* flush input */
+		datab = inb(KBD_STATUS_REG);	/* GET obf status */
 	}
+
+	/* Tell the kbd controller to enable interrupts, turn on SYS mode */
+	kbd_write(KBD_CNTL_REG, KBD_WRITE_MODE);
+	kbd_write(KBD_DATA_REG, KBD_EKI | KBD_SYS | KBD_DMS | KBD_KCC);
 
 }
 
-/* -----------------------------------------------------------------------------------------------------------------------*/
+/* ------------------------------------------------------------------------- */
 #define USEC_DELAY 0x10
 
 void fl_wait(int usecs)
@@ -631,7 +745,7 @@ void fl_wait(int usecs)
 		j += i;
 }
 
-/*+
+/*
  * ===================================================
  * = flash_read - read a data byte from the flash    =
  * ===================================================
@@ -654,7 +768,7 @@ void fl_wait(int usecs)
  *
  * ARGUMENTS:
  *
-  *	rom_port - converts into the chip sel
+ *	rom_port - converts into the chip sel
  *	
  *	offset - address off of flash address 0
  *       
@@ -702,7 +816,7 @@ void fl_wait(int usecs)
  *									    
  *	  All of the above writes/read were to 1.D000.0200		    
  *
---*/
+ */
 
 
 
@@ -714,7 +828,7 @@ unsigned int flash_read(unsigned int rom_port,
 	unsigned long address = (unsigned long) FLASHBASE;
 
 	address =
-	    address + (rom_port * (FLASH_SIZE_256K * 8)) + (offset * 8);
+	    address + (rom_port * (FLASH_UNIT_SIZE * 8)) + (offset * 8);
 
 	data = (unsigned int) (*((unsigned long *) address) & 0xff);
 
@@ -723,7 +837,7 @@ unsigned int flash_read(unsigned int rom_port,
 
 }
 
-/*+
+/*
  * ===================================================
  * = write_command - write a command byte to the flash=
  * ===================================================
@@ -797,7 +911,8 @@ unsigned int flash_read(unsigned int rom_port,
  *									     
  * 	  All of the above write were to 1.D000.0200			    
  *
---*/
+ */
+
 void write_command(unsigned int rom_port,
 		   /*chip select */
 		   unsigned int offset,	/*offset from flash base of 0 */
@@ -807,12 +922,14 @@ void write_command(unsigned int rom_port,
 	unsigned long address = (unsigned long) FLASHBASE;
 
 	address =
-	    address + (rom_port * (FLASH_SIZE_256K * 8)) + (offset * 8);
+	    address + (rom_port * (FLASH_UNIT_SIZE * 8)) + (offset * 8);
 
 #ifdef DEBUG_FLASH
+#if 0
 	printk("write_command: writing cmd 0x%x to address 0x%lx\n",
 	       cmd, address);
 	fl_wait(1000000);
+#endif
 #endif
 	*((unsigned long *) address) = (unsigned long) (cmd & 0xff);
 	mb();
@@ -878,7 +995,7 @@ void get_flash_id(int rom_port, int *mfg_id, int *dev_id)
 }
 
 #ifdef SERIAL_IO
-void flash_dump(unsigned int rom_port)
+void flash_dump(unsigned int rom_port, unsigned int rom_count)
 {
 	unsigned int done;
 	unsigned int flash_data;
@@ -886,19 +1003,20 @@ void flash_dump(unsigned int rom_port)
 	unsigned int flash_size;
 	unsigned int location;
 	unsigned int part;
+	unsigned int flash_offset;
 
-
-/*    flash_size = rom_port?FLASH_SIZE_512K:FLASH_SIZE_128K;  */
-
-	flash_size = FLASH_SIZE_512K;
+	flash_size = FLASH_UNIT_SIZE * rom_count;
 
 	if (!activate_vpp())
 		return;
 
-	flash_reset(rom_port);
-	flash_reset(rom_port + 1);
-	write_command(rom_port, 0, READ_CMD);
-	write_command((rom_port + 1), 0, READ_CMD);
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		flash_reset(part);
+	}
+
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		write_command(part, 0, READ_CMD);
+	}
 
 	for (offset = 0; offset < 512; offset++) {
 		if (!(offset % 4096)) {
@@ -906,13 +1024,9 @@ void flash_dump(unsigned int rom_port)
 		}
 		done = FALSE;
 
-		if (offset >= FLASH_SIZE_256K) {	/* 2 256K parts make 1 rom port */
-			part = (rom_port + 1);
-			location = offset - FLASH_SIZE_256K;
-		} else {
-			part = rom_port;
-			location = offset;
-		}
+		flash_offset = offset / FLASH_UNIT_SIZE;
+		part = rom_port + flash_offset;
+		location = offset - (FLASH_UNIT_SIZE * flash_offset);
 		flash_data = flash_read(part, location);
 		printk("%x ", flash_data & 0xff);
 	}
@@ -920,11 +1034,10 @@ void flash_dump(unsigned int rom_port)
 
 	printk("%05x ", flash_size - offset);
 }
-
 #endif
-
 
-/*+
+
+/*
  * ===================================================
  * = flash_write - write a data byte to the flash    =
  * ===================================================
@@ -998,7 +1111,7 @@ void flash_dump(unsigned int rom_port)
  *									     
  * 	  All of the above write were to 1.D000.0200			    
  *
---*/
+ */
 
 void flash_write(unsigned int rom_port,
 		 /*chip select */
@@ -1011,15 +1124,14 @@ void flash_write(unsigned int rom_port,
 	write_command(rom_port, offset, WRITE_CMD);
 
 	address =
-	    address + (rom_port * (FLASH_SIZE_256K * 8)) + (offset * 8);
+	    address + (rom_port * (FLASH_UNIT_SIZE * 8)) + (offset * 8);
 
 	*((unsigned long *) address) = (unsigned long) (data & 0xff);
 	mb();
 }
 
 
-
-/*+
+/*
  * ===================================================
  * = flash_verify - verify roms against new image       =
  * ===================================================
@@ -1079,9 +1191,9 @@ void flash_write(unsigned int rom_port,
  *      
  *	  
  *
---*/
+ */
 
-void flash_verify(unsigned int rom_port)
+void flash_verify(unsigned int rom_port, unsigned int rom_count)
 {
 	unsigned int done;
 	unsigned int rom_data;
@@ -1091,16 +1203,19 @@ void flash_verify(unsigned int rom_port)
 	unsigned int flash_size;
 	unsigned int location;
 	unsigned int part;
-
+	unsigned int flash_offset;
 
 /*    flash_size = rom_port?FLASH_SIZE_512K:FLASH_SIZE_128K;  */
 
-	flash_size = FLASH_SIZE_512K;
+	flash_size = FLASH_UNIT_SIZE * rom_count;
 
-	flash_reset(rom_port);
-	flash_reset(rom_port + 1);
-	write_command(rom_port, 0, READ_CMD);
-	write_command((rom_port + 1), 0, READ_CMD);
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		flash_reset(part);
+	}
+
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		write_command(part, 0, READ_CMD);
+	}
 
 	for (offset = 0; offset < flash_size; offset++) {
 		rom_data = (unsigned int) ffm[offset];
@@ -1110,13 +1225,9 @@ void flash_verify(unsigned int rom_port)
 		}
 		done = FALSE;
 
-		if (offset >= FLASH_SIZE_256K) {	/* 2 256K parts make 1 rom port */
-			part = rom_port + 1;
-			location = offset - FLASH_SIZE_256K;
-		} else {
-			part = rom_port;
-			location = offset;
-		}
+		flash_offset = offset / FLASH_UNIT_SIZE;
+		part = rom_port + flash_offset;
+		location = offset - (FLASH_UNIT_SIZE * flash_offset);
 		flash_data = flash_read(part, location);
 		if ((flash_data & 0xFF) != rom_data) {
 			printk("blst vrfy err adr: %x exp: %x act: %x \n",
@@ -1126,7 +1237,7 @@ void flash_verify(unsigned int rom_port)
 	printk("%05x ", flash_size - offset);
 }
 
-/*+
+/*
  * ===================================================
  * = flash_update - flash the roms w/new image       =
  * ===================================================
@@ -1198,9 +1309,9 @@ void flash_verify(unsigned int rom_port)
  *      
  *	  
  *
---*/
+ */
 
-void flash_update(unsigned int rom_port)
+void flash_update(unsigned int rom_port, unsigned int rom_count)
 {
 	int plscnt;		/* write retry count */
 	int done, error;	/* a flag tells us if the write worked
@@ -1215,13 +1326,15 @@ void flash_update(unsigned int rom_port)
 	unsigned int flash_size;	/*either 128k or 256k */
 	unsigned int part;
 	unsigned int location;
+	unsigned int flash_offset;
 
 /*    flash_size = rom_port?FLASH_SIZE_512K:FLASH_SIZE_128K;  */
 
-	flash_size = FLASH_SIZE_512K;
+	flash_size = FLASH_UNIT_SIZE * rom_count;
 
-	flash_reset(2);
-	flash_reset(3);
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		flash_reset(part);
+	}
 	error = FALSE;
 
 	for (offset = 0; offset < flash_size; offset++) {
@@ -1234,13 +1347,10 @@ void flash_update(unsigned int rom_port)
 			printk("%05x ", flash_size - offset);
 		}
 		done = FALSE;
-		if (offset >= FLASH_SIZE_256K) {	/* 2 256K parts make 1 rom port */
-			part = (3);
-			location = offset - FLASH_SIZE_256K;
-		} else {
-			part = (2);
-			location = offset;
-		}
+
+		flash_offset = offset / FLASH_UNIT_SIZE;
+		part = rom_port + flash_offset;
+		location = offset - (FLASH_UNIT_SIZE * flash_offset);
 		while (!done) {
 			flash_write(part, location, rom_data);
 			/*write the data */
@@ -1274,9 +1384,9 @@ void flash_update(unsigned int rom_port)
 	}
 	printk("%05x ", flash_size - offset);
 }
-
 
-/*+
+
+/*
  * ===================================================
  * = flash_prep - precharge the flash roms =
  * ===================================================
@@ -1347,28 +1457,24 @@ void flash_update(unsigned int rom_port)
  *      
  *	  
  *
---*/
+ */
 
-void flash_prep(unsigned int rom_port)
+void flash_prep(unsigned int rom_port, unsigned int rom_count)
 {
 	register int plscnt;	/*retry count on failed writes */
 	register int done;	/* the write took */
 	register int i;		/* counter for locations in the flash
 				 */
 	unsigned int data;	/* data read back from the flash */
-	unsigned int flash_size;	/*set to either 128k or 256k depending 
-					 * on rom_port*/
 	unsigned int part;
 /*    flash_size = rom_port?FLASH_SIZE_512K:FLASH_SIZE_128K;  */
 
-	flash_size = FLASH_SIZE_256K;
-	flash_reset(rom_port);
-	flash_reset(rom_port + 1);	/* you have to reset the pair. */
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		flash_reset(part);
+	}
 
-
-	for (part = rom_port; part < (rom_port + 2); part++) {
-
-		for (i = flash_size - 1; i >= 0; i--) {
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		for (i = FLASH_UNIT_SIZE - 1; i >= 0; i--) {
 			plscnt = 0;
 			done = FALSE;
 			if (!(i % 4096)) {	/*print a dot every 4k locations */
@@ -1384,8 +1490,9 @@ void flash_prep(unsigned int rom_port)
 				fl_wait(10);	/*wait again */
 				data = flash_read(part, i);
 				/*get the data to verify */
-				if ((data & 0xFF) != 0) {	/*try the same location up to 25
-   * times *//*if it doesn't seem to be working */
+				if ((data & 0xFF) != 0) {	
+					/* try the same location up to 25 times */
+					/* if it doesn't seem to be working */
 					if (plscnt++ == 25) {
 						printk
 						    ("\nerror cannot write address: %x exp: %x act: %x \n",
@@ -1393,8 +1500,7 @@ void flash_prep(unsigned int rom_port)
 					}
 					printk
 					    ("Prep err - rom: %x offs: %x exp: %x act: %x ret: %x\n",
-					     part, i, 0, (data & 0xFF),
-					     plscnt);
+					     part, i, 0, (data & 0xFF), plscnt);
 				} else {
 					done = TRUE;	/* we are outta here... */
 				}
@@ -1459,30 +1565,25 @@ void flash_prep(unsigned int rom_port)
  *
 --*/
 
-int verify(unsigned int rom_port,	/*chip sel for the rom to be checked */
-	   char value)
+int verify(unsigned int rom_port, unsigned int rom_count, char value)
 {				/*value to test against */
-	register unsigned int address;	/*loop counter */
-	unsigned int flash_size;	/*either 128k or 256k */
+	unsigned int offset;
+	unsigned int flash_size;
 	unsigned int location;
 	unsigned int part;
+	unsigned int flash_offset;
 
 /*    flash_size = rom_port?FLASH_SIZE_512K:FLASH_SIZE_128K;  */
 
-	flash_size = FLASH_SIZE_512K;
+	flash_size = FLASH_UNIT_SIZE * rom_count;
 
 	value &= 0xff;		/*make sure there is not sign extension
 				 */
 
-	for (address = 0; address < flash_size; address++) {
-		if (address >= FLASH_SIZE_256K) {	/* 2 256K parts make 1 rom port */
-			part = (rom_port + 1);
-			location = address - FLASH_SIZE_256K;
-		} else {
-			part = rom_port;
-			location = address;
-		}
-
+	for (offset = 0; offset < flash_size; offset++) {
+		flash_offset = offset / FLASH_UNIT_SIZE;
+		part = rom_port + flash_offset;
+		location = offset - (FLASH_UNIT_SIZE * flash_offset);
 		if ((flash_read(part, location) & 0xFF) !=
 		    (unsigned int) value) {
 			return 0;	/*if there is a mismatch, return 0 */
@@ -1490,9 +1591,9 @@ int verify(unsigned int rom_port,	/*chip sel for the rom to be checked */
 	}
 	return 1;		/* success, return1 */
 }
-
 
-/*+
+
+/*
  * ===================================================
  * = flash_erase - erase the flash roms =
  * ===================================================
@@ -1558,35 +1659,27 @@ int verify(unsigned int rom_port,	/*chip sel for the rom to be checked */
  *	      -send ERASE command (to set up) to rom_port
  *	      -send ERASE command again to rom_port
  *
---*/
-int flash_erase(unsigned int rom_port)
+ */
+
+int flash_erase(unsigned int rom_port, unsigned int rom_count)
 {
-	register int i;		/* a counter for locations in the rom
-				 */
-	register int retry;	/* a counter for the number of erase
-				 * retries*/
-	register int done;	/* a flag to let us know when the erase
-				 * worked*/
-	unsigned int data;	/* a place to keep the data read from
-				 * *i */
-	unsigned int flash_size;	/* either 128k or 256k                 
-					 *       */
+	register int i;		/* a counter for locations in the rom */
+	register int retry;	/* a counter for the number of erase retries */
+	register int done;	/* a flag to let us know when the erase worked */
+	unsigned int data;	/* a place to keep the data read from *i */
 	unsigned int part;
 
-	flash_reset(rom_port);
-	flash_reset(rom_port + 1);
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		flash_reset(part);
+	}
 
-	flash_size = FLASH_SIZE_256K;
-	/*pick the right size for the max
-	 * location */
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
 
-	for (part = rom_port; part < (rom_port + 2); part++) {
-
-		for (i = 0; i < flash_size; i++) {
+		for (i = 0; i < FLASH_UNIT_SIZE; i++) {
 			retry = 0;
 			done = 0;
 			if (!(i % 4096)) {	/* every 4k locations, print a dot */
-				printk("%05x ", flash_size - i);
+				printk("%05x ", FLASH_UNIT_SIZE - i);
 			}
 			while ((retry < 3000) && (!done)) {
 				write_command(part, i, ERASE_VERIFY_CMD);
@@ -1615,9 +1708,9 @@ int flash_erase(unsigned int rom_port)
 	}
 	return 0;
 }
-
 
-/*+
+
+/*
  * ===================================================
  * = flash_program - overall flashing algorithm      =
  * ===================================================
@@ -1668,52 +1761,59 @@ int flash_erase(unsigned int rom_port)
  *     READ_CMD - sets the rom part into read mode
  *
  *
---*/
+ */
 
-void flash_program(unsigned int rom_port)
+void flash_program(unsigned int rom_port, unsigned int rom_count)
 {
+	unsigned int part;
 
 	if (!activate_vpp())
 		return;
 
-	flash_reset(rom_port);
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		flash_reset(part);
+	}
 
-	write_command(rom_port, 0, READ_CMD);
+	for (part = rom_port; part < (rom_port + rom_count); part++) {
+		write_command(part, 0, READ_CMD);
+	}
 	/* now setup for reads */
 	fl_wait(10000);
 
-	if (verify(rom_port, 0xff)) {	/* if the rom is filled with FF, then
-					   * just blast */
+	if (verify(rom_port, rom_count,  0xff)) {/* if the rom is filled with 
+						  * FF, then just blast */
 	} else {		/* if the rom has something in it... */
 
 		printk("\nzeroing\n");
-		if (!verify(rom_port, 0)) {	/*...check to see if it has been
-						   * precharged... */
-			flash_prep(rom_port);	/*...if not precharged, write 0's to
-						 * all locations...*/
+		if (!verify(rom_port, rom_count, 0)) {	/*...check to see if it
+						   * has been precharged...  */
+			flash_prep(rom_port, rom_count);/*...if not precharged,
+							 *  write 0's to
+							 * all locations...*/
 		}
 		printk("\nerasing\n");	/*...now erase the roms */
-		if (flash_erase(rom_port)) {
+		if (flash_erase(rom_port, rom_count)) {
 			printk("unable to erase ROM\n");
 			return;
 		}
 	}
 	printk("\nblasting\n");
-	flash_update(rom_port);	/* if you get here, you are about to
-				 * flash...*/
+	flash_update(rom_port, rom_count); /* if you get here, you are about to
+					    * flash...*/
 	printk("\nverifying\n");
-	flash_verify(rom_port);
+	flash_verify(rom_port, rom_count);
 	printk("\n done !\n");
 
 	deactivate_vpp();
 }
 
-/* ----------------------------------------------------------------------------------------*/
+/* ------------------------------------------------------------------------- */
 static void noname_program(void)
 {
 	int device, vendor;
 	int i, found;
-
+	unsigned int first_rom = FIRST_FLASH_UNIT;
+	unsigned int rom_count;
 
 	/* give the user a chance to quit.. */
 	if (!yes_no("Do you really want to do this (y/N)? ")) {
@@ -1722,8 +1822,14 @@ static void noname_program(void)
 
 	found = FALSE;
 
+	/* Figure out how many flash units we will write. */
+	rom_count = calc_rom_count();
+	if (rom_count == -1) {
+		return;
+	}
+
 	/* get the flash id */
-	for (i = 2; i < 4; i++) {
+	for (i = first_rom; i < first_rom + rom_count; i++) {
 		get_flash_id(i, &vendor, &device);
 		if ((vendor == 0x89) && (device == 0xBD)) {
 			printk("Intel 27f020 flash device\n");
@@ -1732,6 +1838,8 @@ static void noname_program(void)
 			printk("AMD flash device\n");
 			found = TRUE;
 		} else {
+			printk("vendor = 0x%02x, device = 0x%02x\n",
+			       vendor, device);
 			found = FALSE;
 		}
 	}
@@ -1744,20 +1852,88 @@ static void noname_program(void)
 	printk("Preparing flash image\n");
 	fl_wait(1000000);
 #endif
-	prepare_flash_image();
+	prepare_flash_image(rom_count);
 #ifdef DEBUG_FLASH
 	printk("Flashing program\n");
 	fl_wait(1000000);
 #endif
-	flash_program(2);
-	printk("Done. Now boot your system\n");
-	do;
-	while (1);
+	flash_program(first_rom, rom_count);
+	printk("Done. Flash programmed and verified\n");
 }
 
 static int noname_init(void)
 {
 	return 1;
+}
+
+static void read_flash_header(nrh_t *pheader, unsigned int rom_port)
+{
+	unsigned char *buffer = (unsigned char *) pheader;
+	int j;
+
+	if (!activate_vpp())
+		return;
+
+	flash_reset(rom_port);
+
+	write_command(rom_port, 0, READ_CMD);
+
+	for (j = 0; j < sizeof(nrh_t); j++) {
+		buffer[j] = flash_read(rom_port, j);
+	}
+
+	deactivate_vpp();
+}
+
+static void print_flash_header( nrh_t *pheader)
+{
+  printk("width: %d\n"
+	 "stride: %d\n"
+	 "size: %d\n"
+	 "filler_1: %d\n"
+	 "pattern: %08x\n"
+	 "format[8]: %8.8s\n"
+	 "vendor[8]: %8.8s\n"
+	 "module_id[8]: %8.8s\n"
+	 "fw_type[4]: %4.4s\n"
+	 "flags: %08x\n"
+	 "code_version: %d\n"
+	 "filler_2: %d\n"
+	 "pass_2_flag: %d\n"
+	 "pass_3_flag: %d\n"
+	 "code_length: %d\n"
+	 "object_name[12]: %12.12s\n"
+	 "code_edit: %08x\n",
+	 (int)pheader->width,
+	 (int)pheader->stride,
+	 (int)pheader->size,
+	 (int)pheader->filler_1,
+	 pheader->pattern,
+	 pheader->format,
+	 pheader->vendor,
+	 pheader->module_id,
+	 pheader->fw_type,
+	 pheader->flags,
+	 (int)pheader->code_version,
+	 (int)pheader->filler_2,
+	 (int)pheader->pass_2_flag,
+	 (int)pheader->pass_3_flag,
+	 pheader->code_length,
+	 pheader->object_name,
+	 pheader->code_edit);
+}
+
+static void noname_list(void)
+{
+	nrh_t header;
+
+	printk("Flash image header for rom 0.\n");
+	read_flash_header(&header, 0);
+	print_flash_header(&header);
+
+	printk("Flash image header for rom 2.\n");
+	read_flash_header(&header, 2);
+	print_flash_header(&header);
 }
 
 flash_t Flash = {
@@ -1766,11 +1942,10 @@ flash_t Flash = {
 	noname_init,
 	noname_program,
 
-	NULL,
+	noname_list,
 	NULL,
 	NULL,
 	NULL,
 };
-
 
 #endif

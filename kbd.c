@@ -60,7 +60,11 @@ int kbd_getc_with_timeout(int nsecs)
 		}
 	}
 }
-
+#if 0
+void kbd_init(void)
+{
+}
+#endif
 #else
 /* This is a *very* simple polled keyboard driver.  The scancode
  * processing is primitive, and it only understands CTRL and SHIFT

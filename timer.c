@@ -319,78 +319,67 @@ void do_gettimeofday(struct timeval *tv)
 	restore_flags(flags);
 }
 
-/* this will be accurate for machines rated at 200 BogoMIPS
- * it will be too long for slow machines, and too fast for others,
- * but...  this will be used by the <asm-alpha/delay.h> "udelay" 
- * macro whenever the "calibrate_delay" routine has *NOT* been 
- * called beforehand.
+/* *************************************************************** 
+ * The following is imported from the Linux kernel's init/main.c   
  */
-unsigned long loops_per_sec = 100000000UL;
 
-/*****************************************************************************/
-/* this is imported directly from init/main.c of the kernel                  */
+/* This should be approx. 2 Bo*oMips to start (note initial shift),
+ * and will still work even if initially too large, it will just
+ * take slightly longer
+ */
+unsigned long loops_per_jiffy = (1<<12);
 
-/* This is the number of bits of precision for the loops_per_second.  Each
-   bit takes on average 1.5/HZ seconds.  This (like the original) is a little
-   better than 1% */
+/*
+ * This is the number of bits of precision for the loops_per_jiffy. 
+ * Each bit takes on average 1.5/HZ seconds.  This (like the original)
+ * is a little better than 1% 
+ */
+
 #define LPS_PREC 8
 
 void calibrate_delay(void)
 {
-	unsigned long ticks;
-	int loopbit;
+	unsigned long ticks, loopbit;
 	int lps_precision = LPS_PREC;
 
-/* this should be approx 2 Bo*oMips to start (note initial shift), and will
- * still work even if initially too large, it will just take slightly longer
- */
-	loops_per_sec = (1UL << 12);
-
-	swpipl(0);
+	loops_per_jiffy = (1UL << 12);
 
 	if (milo_verbose)
 		printk("Calibrating delay loop.. ");
 
-	while (loops_per_sec <<= 1) {
+	while (loops_per_jiffy <<= 1) {
 		/* wait for "start of" clock tick */
 		ticks = jiffies;
 		while (ticks == jiffies)
-			mb();
-		/* nothing */
-
+			/* nothing */;
 		/* Go .. */
 		ticks = jiffies;
-		__delay(loops_per_sec);
+		__delay(loops_per_jiffy);
 		ticks = jiffies - ticks;
 		if (ticks)
 			break;
 	}
 
-/* Do a binary approximation to get loops_per_second set to equal one clock
+/* Do a binary approximation to get loops_per_jiffy set to equal one clock
    (up to lps_precision bits) */
-	loops_per_sec >>= 1;
-	loopbit = loops_per_sec;
-	while (lps_precision-- && (loopbit >>= 1)) {
-		loops_per_sec |= loopbit;
+	loops_per_jiffy >>= 1;
+	loopbit = loops_per_jiffy;
+	while ( lps_precision-- && (loopbit >>= 1) ) {
+		loops_per_jiffy |= loopbit;
 		ticks = jiffies;
 		while (ticks == jiffies);
 		ticks = jiffies;
-		__delay(loops_per_sec);
+		__delay(loops_per_jiffy);
 		if (jiffies != ticks)	/* longer than 1 tick */
-			loops_per_sec &= ~loopbit;
+			loops_per_jiffy &= ~loopbit;
 	}
 
-/* finally, adjust loops per second in terms of seconds instead of clocks */
-	loops_per_sec *= HZ;
-
-	/* Round the value and print it */
+/* Round the value and print it */
 	if (milo_verbose)
-		printk("ok - %lu.%02lu BogoMIPS\n",
-		       (loops_per_sec + 2500) / 500000,
-		       ((loops_per_sec + 2500) / 5000) % 100);
+		printk("%lu.%02lu BogoMIPS\n",
+                       loops_per_jiffy/(500000/HZ),
+                       (loops_per_jiffy/(5000/HZ)) % 100);
 }
-
-
 
 /* Needed by some kernel drivers */
 

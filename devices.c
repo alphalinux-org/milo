@@ -35,6 +35,7 @@ your own risk.
 #include <linux/locks.h>
 #include <linux/blkdev.h>
 #include <linux/interrupt.h>
+#include <linux/notifier.h>
 #include <asm/uaccess.h>
 #include "milo.h"
 #ifdef MINI_ALPHA_LCA
@@ -81,7 +82,7 @@ kdev_t ROOT_DEV = 0;
                 NULL,					\
                 ATOMIC_INIT(1), 1,			\
                 MUTEX,					\
-                0,					\
+                { 0, },					\
                 0, 0, 0, 0,				\
                 0, 0, 0,				\
                 0, 0, 0, 0,				\
@@ -137,6 +138,13 @@ static unsigned char *end_mem = 0;
 
 void buffer_end_io(struct buffer_head *bh, int uptodate);
 
+
+#ifndef CONFIG_SCSI
+int scsi_dev_init(void)
+{
+	return 0;
+}
+#endif
 
 /*
  * The the hostid of the INDEX-th SCSI controller according to
@@ -257,6 +265,7 @@ void dev_config(void)
 				    ("dev_config: don't know how to set host id "
 				     "of NCR device %x.\n", dev->device);
 #endif
+				break;
 			}
 			break;
 
@@ -480,10 +489,12 @@ void device_init(void)
 	if (milo_verbose)
 		printk("Initializing keyboard\n");
 
+#if !defined(MINI_SERIAL_IO)
 	kbd_init();
 
 	/* init the video */
 	video_init();
+#endif
 
 #if defined(CONFIG_RTC) && !defined(CONFIG_RTC_LIGHT)
 	rtc_init_pit();
@@ -1201,7 +1212,8 @@ void wake_up(struct wait_queue **p)
 	restore_flags(flags);
 }
 
-void __wake_up(struct wait_queue **p, unsigned int mode)
+
+void __wake_up(struct wait_queue **p, unsigned int mode, unsigned int wq_mode)
 {
 	wake_up(p);
 }
@@ -1467,7 +1479,6 @@ void __bforget(struct buffer_head * buf)
 #ifdef DEBUG_DEVICES
 	printk("bforget(): called\n");
 #endif
-	return;
 }
 
 /*****************************************************
@@ -1498,4 +1509,13 @@ void add_blkdev_randomness(int irq)
 void get_random_bytes(void *buf, int nbytes)
 {
 	/* leave as is,.. random :-) */
+}
+
+int register_reboot_notifier(struct notifier_block *foo)
+{
+	return 0; // dummy
+}
+int unregister_reboot_notifier(struct notifier_block *foo)
+{
+	return 0; // dummy
 }

@@ -57,6 +57,17 @@ void exit_mm(struct task_struct *tsk)
 }
 
 /*****************************************************
+ *     File management dummy functions               *
+ *****************************************************/
+
+void exit_files(struct task_struct *tsk)
+{
+#ifdef DEBUG_KERNEL
+        printk("exit_files()\n");
+#endif
+}
+
+/*****************************************************
  *     process handling                              *
  *****************************************************/
 

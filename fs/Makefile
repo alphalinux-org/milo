@@ -15,7 +15,7 @@ CFLAGS  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 
 LDFLAGS	= -O
 
-LOBJS	= ext2.o isofs.o fs.o dos.o
+LOBJS	= ext2.o dos.o isofs.o fs.o reiserfs.o
 
 FSLIB	= fs-milo.a
 
@@ -33,6 +33,9 @@ dos.o: dos.c
 	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<
 
 isofs.o: isofs.c 
+	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<
+
+reiserfs.o: reiserfs.c 
 	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<
 
 clean:

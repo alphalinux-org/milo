@@ -18,6 +18,8 @@
 
 #ifdef CONFIG_ALPHA_GENERIC
 int alpha_use_srm_setup, alpha_using_srm=0;
+#endif
+#if defined(CONFIG_ALPHA_GENERIC) || defined(CONFIG_ALPHA_NONAME)
 void srm_device_interrupt(unsigned long vector, struct pt_regs * regs)
 {
 }

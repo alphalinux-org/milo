@@ -222,6 +222,26 @@ void __main(void)
 
 	/* fix memory size at minimum. */
 	milo_memory_size = 8 * 1024 * 1024;
+
+#if 0
+/* This is only allowed after init_arch if we use a generic kernel image
+ * look below for more info
+ */
+#if defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
+/*
+ *  The PC164/LX164 employ the SMC FDC37C93X Ultra I/O Controller.
+ *  After reset all of the devices are disabled. SMC93x_Init() will
+ *  autodetect the FDC37C93X and enable each of the devices.
+ */
+	SMC93x_Init();
+#endif
+
+#ifdef MINI_SERIAL_ECHO
+	/* we can only output to the serial port *after* we initialise it */
+	uart_init();
+#endif
+#endif
+
 #if defined(DEBUG_FLASH)
 	printk("...memory size is 0x%lx\n", milo_memory_size);
 #endif
@@ -243,6 +263,25 @@ void __main(void)
 	if (alpha_mv.init_arch)
 		alpha_mv.init_arch(&memory_start, &memory_end);
 
+/* This is only allowed after init_arch. placing this here might loose
+ * early debug data. If you want to debug FMU you probably know what to
+ * do
+ */
+#if defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
+/*
+ *  The PC164/LX164 employ the SMC FDC37C93X Ultra I/O Controller.
+ *  After reset all of the devices are disabled. SMC93x_Init() will
+ *  autodetect the FDC37C93X and enable each of the devices.
+ */
+	SMC93x_Init();
+#endif
+
+#ifdef MINI_SERIAL_ECHO
+	/* we can only output to the serial port *after* we initialise it */
+	uart_init();
+#endif
+
+
 /*
  *  If we are setting up PCI, then do so.   
  */
@@ -252,6 +291,7 @@ void __main(void)
 	alpha_mv.pci_fixup();
 #endif
 
+#if !defined(MINI_SERIAL_IO)
 	/* init the video */
 	video_init();
 
@@ -260,6 +300,6 @@ void __main(void)
 	printk("Initializing keyboard\n");
 #endif
 	kbd_init();
-
+#endif
 	FMU();
 }

@@ -5,7 +5,7 @@
 #
 # Alpha Linux Miniloader setup
 #
-KSRC=/usr/src/milo-2.2-17/kernel/2.2.16.SuSE
+KSRC=/usr/src/linux
 # MINI_ALPHA_XLT is not set
 # MINI_ALPHA_XL is not set
 # MINI_ALPHA_BOOK1 is not set
@@ -25,8 +25,7 @@ KSRC=/usr/src/milo-2.2-17/kernel/2.2.16.SuSE
 # MINI_ALPHA_MIATA is not set
 # MINI_ALPHA_RUFFIAN is not set
 # MINI_ALPHA_P2K is not set
-MINI_ALPHA_EV5=y
-MINI_ALPHA_PYXIS=y
+# MINI_ALPHA_UDB is not set
 MINI_SERIAL_ECHO=y
 SERIAL_PORT=2
 SERIAL_SPEED=9600
@@ -37,7 +36,11 @@ MINI_DIGITAL_BIOSEMU=y
 # MINI_VGA_RAW2 is not set
 MINI_TGA_CONSOLE=y
 MINI_EXTERNAL_FONT=y
-MINI_FONT_FILE=/usr/lib/kbd/consolefonts/def2_8x16.gz
+MINI_FONT_FILE=/usr/lib/kbd/consolefonts/default8x16.gz
+MILO_CONFIG_EXT2FS=y
+MILO_CONFIG_MSDOSFS=y
+MILO_CONFIG_REISERFS=y
+MILO_CONFIG_ISOFS=y
 MINI_BUILD_PALCODE_FROM_SOURCES=y
 # AUTO_DEVICE_SETUP is not set
 MILO_BOOT_DEV=sda3

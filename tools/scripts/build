@@ -22,18 +22,20 @@ for i in \
 	"Alcor		ALCOR"		\
 	"Miata		MIATA"		\
 	"Ruffian	RUFFIAN"	\
-	"Platform2000	P2K"
+	"Platform2000	P2K"		\
+	"UDB		UDB"
 do
-	p=($i)
+	short=`echo $i | awk '{print $1}'`
+	long=`echo $i | awk '{print $2}'`
 
-	sed -e 1,\$s/^#\ \\\(MINI_ALPHA_${p[1]}\\\)\ is\ not.\*\$/\\\1=y/ \
-	    -e 1,\$s/^#\ \\\(MINI_ALPHA_${p[2]}\\\)\ is\ not.\*\$/\\\1=y/ \
+	sed -e 1,\$s/^#\ \\\(MINI_ALPHA_${short}\\\)\ is\ not.\*\$/\\\1=y/ \
+	    -e 1,\$s/^#\ \\\(MINI_ALPHA_${long}\\\)\ is\ not.\*\$/\\\1=y/ \
 		Documentation/defconfig.milo > .config
 	make clean
 	make oldconfig
 	make 
-	miloname=`echo milo-$RELEASE-${p[1]}|tr "A-Z" "a-z"`
-	fmuname=`echo fmu-$RELEASE-${p[1]}.gz|tr "A-Z" "a-z"`
+	miloname=`echo milo-$RELEASE-${short}|tr "A-Z" "a-z"`
+	fmuname=`echo fmu-$RELEASE-${short}.gz|tr "A-Z" "a-z"`
 	cp milo binaries/$miloname
 	if [ -f fmu.gz ]
 	then

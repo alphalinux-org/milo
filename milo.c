@@ -307,10 +307,12 @@ static void boot_cmd(char *fs_type,
 		printk("Loading initial ramdisk from file '%s'\n",initrd_path);
 		load_ramdisk_from_device(fs_type, devname, initrd_path);
 		if ( endpath ) *endpath=' ';
+		milo_rd_start = *(unsigned long *) (ZERO_PGE + 0x100);
+		milo_rd_size = *(unsigned long *) (ZERO_PGE + 0x108);
+	} else {
+		milo_rd_start = 0;
+		milo_rd_size = 0;
 	}
-
-	milo_rd_start = *(unsigned long *) (ZERO_PGE + 0x100);
-	milo_rd_size = *(unsigned long *) (ZERO_PGE + 0x108);
 
 /*****************************************************************************
  *  Setup the reboot block for when we reboot.                               *

@@ -1,4 +1,5 @@
 * implement new soft vga booter based on x86emu-0.6
-* ufs support, reiserfs support?
-* boot netbsd?
-
+* ufs support
+* boot netbsd
+* for more structural ToDo topics look in Nikita's Todo 
+  suggestions.

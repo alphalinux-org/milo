@@ -612,6 +612,6 @@ void get_new_mmu_context(struct task_struct *p, struct mm_struct *mm)
 		asn = (asn & ~HARDWARE_ASN_MASK) + ASN_FIRST_VERSION;
 	}
 	asn_cache = asn;
-	mm->context = asn;	/* full version + asn */
+	mm->context[0] = asn;	/* full version + asn */
 	p->tss.asn = asn & HARDWARE_ASN_MASK;	/* just asn */
 }

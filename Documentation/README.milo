@@ -14,19 +14,15 @@ This is the Milo 2.2 release
 
    This version is based on the Milo-2.0.35-c7b sources of Nikita
    Schmidt , which are available on ftp://genie.ucd.ie/pub/alpha/milo/
-   Since major changes were necessary, I won't release a patchfile to the
-   old 2.0 based MILO versions.
-
-   NOTE: Nikitas Milo 2.0 releases are much better tested. If you 
-   run a production machine, it might be wiser to use the "older"
-   Milo 2.0. Be prepared for some (minor) glitches when using this 
-   version. 
-   Please send me any positive or negative test reports since I can 
-   currently only test on a Ruffian (ev56).
+   Please do rather send me bug reports than using the Milo 2.0, as
+   there won't be any updates to the old version anymore.
+   Please send me any positive or negative test reports.
+   This version is known to work on LX164, SX164, Ruffian, Miata,
+   but no successful tests on XL/XLT until now?
 
    This is not really a generic milo, but it doesn't need a platform
-   specific kernel anymore. (Building for non-generic kernels is untested
-   and maybe needs a little fixing.)
+   specific kernel anymore. Building for non-generic kernels needs 
+   some minor makefile tweaks or rather a clean Makefile rewrite.
 
  To compile it:
 
@@ -45,11 +41,13 @@ This is the Milo 2.2 release
 
  Software Requirements:
 
-   * Kernel 2.2.x. You should use at least a 2.2.16 Kernel.
-     I used 2.2.16 with additional SuSE-Patches.
-   * binutils: Should work with any recent binutils. I used 2.9.5.0.24
-   * Compiler: egcs 1.1.2 or recent gcc 2.96 snapshots.
-     I used gcc 2.96 20000508
+   * Kernel 2.2.x. You should use at least a 2.2.18 Kernel.
+     Currently I use Linux 2.2.19 plus the SuSE patch set.
+   * binutils: Should work with any recent binutils. 
+     binutils 2.11.90.0.8 seemed to work fine for me. 
+   * Compiler: I suggest at least gcc 2.96 as it is packed
+     with SuSE 7.1 or Redhat 7.1. I used gcc 3.0 CVS during
+     development.
 
    The URL to get the current release of the MILO sources is:
               http://www.suse.de/~stepan/
@@ -59,10 +57,7 @@ This is the Milo 2.2 release
    Many thanks to Ruediger Oertel, Nikita Schmidt and Jay
    Estabrook for their never ending help :)
 
-   Thanks to Ivan Kokshaysky for his patches and testing.
-
-   Thanks to Thorsten Kranzkowski and Nikolaos Ntarmos for intensive
-   testing and bug reports.
+   Check out the Changes file for more credits.
 
    Regards,
        Stefan Reinauer, <stepan@suse.de>

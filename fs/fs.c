@@ -54,11 +54,21 @@ your own risk.
 extern struct bootfs ext2fs;
 extern struct bootfs iso9660fs;
 extern struct bootfs msdosfs;
+extern struct bootfs reiserfs;
 
 static struct bootfs *bootfs[] = {
+#ifdef MILO_CONFIG_EXT2FS
 	&ext2fs,
+#endif
+#ifdef MILO_CONFIG_REISERFS
+	&reiserfs,
+#endif
+#ifdef MILO_CONFIG_ISOFS
 	&iso9660fs,
+#endif
+#ifdef MILO_CONFIG_MSDOSFS
 	&msdosfs,
+#endif
 };
 
 int nr_super_blocks = 0;

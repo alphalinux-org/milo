@@ -1,3 +1,20 @@
+*** 01/07/19 *** stepan@suse.de ***********************************************
+
+  * Added support for putting MILO into the DEC UDB flash rom. 
+  * Created new utility (makeflash) that will write a UDB compatible flash
+    image suitable for burning into flash using the SRM "update" command.
+  * Added configuration options to remove support for some filesystems to make
+    milo smaller so that it can fit into the "arc" flash position (256k).
+    (you need at least one filesystem to boot your kernel from)
+  * Init video and keyboard only if MINI_SERIAL_IO is not defined.
+  * Fixed fmu for AlphaPC LX164
+  * Fixed bogomips calculation to use loops_per_jiffy instead loops_per_sec
+  * Added reiserfs (3.6.x) support.
+  * ...
+
+    Thanks to Bill Carr, Will Woods, Frederic. R. Roussel, Kazushige Goto,  
+    Vladimir Saveljev, and others for their patches. 
+
 *** 00/06/28 *** stepan@suse.de ***********************************************
 
   * Allocate L1 pages properly to allow recent 2.4 kernels to use low

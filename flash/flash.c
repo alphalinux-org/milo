@@ -53,7 +53,7 @@ your own risk.
 extern flash_t Flash;
 flash_t *flashdriver = &Flash;
 
-#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164)
+#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
 static void env_parse(void);
 static void delete_parse(void);
 static void bootopt_parse(void);
@@ -119,7 +119,7 @@ static struct command commands[] = {
 /*
  *  System specific commands
  */
-#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164)
+#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
 	{"delete",
 	 "image wnt|milo | block block-number",
 	 "Delete a flash image or a flash block",
@@ -148,7 +148,7 @@ static struct command commands[] = {
 char *tokens[10];
 int ntokens = 0;
 
-static char *__PULL()
+static char *__PULL(void)
 {
 	char *value = NULL;
 
@@ -187,7 +187,7 @@ static void program_parse(void)
 	__flash_program();
 }
 
-#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164)
+#if defined(MINI_ALPHA_CABRIOLET) || defined(MINI_ALPHA_EB66P) || defined(MINI_ALPHA_EB164) || defined(MINI_ALPHA_PC164) || defined(MINI_ALPHA_LX164)
 static void delete_parse(void)
 {
 	char *token;
@@ -335,7 +335,7 @@ static int compare(char *token, char *command)
 	return TRUE;
 }
 
-static void parse_command()
+static void parse_command(void)
 {
 	char *token;
 	int i;

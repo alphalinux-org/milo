@@ -140,7 +140,7 @@ static long iso9660_fdsize(int fd)
 static int isofs_bread(long blkno, char *buffer)
 {
 #ifdef DEBUG_ISOFS
-	printk("ISOFS: isofs_bread: reading block %d\n", blkno);
+	printk("ISOFS: isofs_bread: reading block %ld\n", blkno);
 #endif
 	if (device_read
 	    (fd, buffer, sb->s_blocksize,
@@ -461,8 +461,8 @@ static void isofs_list_entry(struct iso_inode *dir)
 		if (de->name[0] == 1 && de->name_len[0] == 1) {
 
 #ifdef DEBUG_ISOFS
-			printk("Doing .. (%d %d)",
-			       sb->s_firstdatazone, itp->i_inumber);
+			printk("Doing .. (%lu %d)",
+			       sb->s_firstdatazone, itp->inumber);
 #endif
 			if ((sb->s_firstdatazone) != itp->inumber)
 				inode_number = dir->i_backlink;
@@ -623,8 +623,8 @@ static int isofs_find_entry
 		if (de->name[0] == 1 && de->name_len[0] == 1) {
 
 #ifdef DEBUG_ISOFS
-			printk("Doing .. (%d %d)",
-			       sb->s_firstdatazone, itp->i_inumber);
+			printk("Doing .. (%lu %d)",
+			       sb->s_firstdatazone, itp->inumber);
 #endif
 			if ((sb->s_firstdatazone) != itp->inumber)
 				inode_number = dir->i_backlink;

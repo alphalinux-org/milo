@@ -853,11 +853,13 @@ clean:
 # Version number, build date, ...
 # ----------------------------------------------------------------------------
 
+SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct 2>/dev/null || echo 0)
+
 version.h: dummy
-	@echo "#define MILO_RELEASE	\"`bash -c 'pwd -P' | sed -e 's/.*milo-//'`\"" > t
-	@echo "#define MILO_BUILD_TIME	`date +%Y%m%d%H%M`" >> t
-	@echo "#define MILO_BUILD_DATE	\"`date`\"" >> t
-	@echo "#define MILO_BUILD_BY	\"`whoami`\"" >> t
+	@echo "#define MILO_RELEASE	\"2.2\"" > t
+	@echo "#define MILO_BUILD_TIME	`date -u -d @$(SOURCE_DATE_EPOCH) +%Y%m%d%H%M`" >> t
+	@echo "#define MILO_BUILD_DATE	\"`date -u -d @$(SOURCE_DATE_EPOCH)`\"" >> t
+	@echo "#define MILO_BUILD_BY	\"\"" >> t
 	@echo "#define MILO_COMPILER	\"`$(CC) -v 2>&1 | tail -1`\"" >> t
 	@echo "#define MILO_BINUTILS	\"`$(AS) -v --version 2>&1|head -1|cut -f7- -d\ `\"" >> t
 	@mv -f t $@

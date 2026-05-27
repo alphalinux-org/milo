@@ -1,4 +1,4 @@
-#ifndef _NFS_FS_i
+#ifndef _NFS_FS_I
 #define _NFS_FS_I
 
 #include <linux/list.h>

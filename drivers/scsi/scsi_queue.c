@@ -54,7 +54,6 @@
  *	7) Don't send down any more commands if the host/device is busy.
  */
 
-static const char RCSid[] = "$Header: /mnt/ide/home/eric/CVSROOT/linux/drivers/scsi/scsi_queue.c,v 1.1 1997/10/21 11:16:38 eric Exp $";
 
 /*
  * Lock used to prevent more than one process from frobbing the list at the

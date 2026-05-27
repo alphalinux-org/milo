@@ -51,10 +51,8 @@ int extended = 0;		/* set if extended local header */
  *   the compressed data, from offsets inptr to insize-1 included.
  *   The magic header has already been checked. The output buffer is cleared.
  */
-void unzip(in, out)
-int in, out;			/* input and output file descriptors */
+void unzip(int in, int out)
 {
-	unsigned long orig_crc = 0;	/* original crc */
 	unsigned long orig_len = 0;	/* original uncompressed length */
 	int n;
 	unsigned char buf[EXTHDR];	/* extended local header */
@@ -63,7 +61,6 @@ int in, out;			/* input and output file descriptors */
 	   ofd = out; */
 
 	if (pkzip && !extended) {	/* crc and length at the end otherwise */
-		orig_crc = LG(inbuf + LOCCRC);
 		orig_len = LG(inbuf + LOCLEN);
 	}
 
@@ -100,7 +97,6 @@ int in, out;			/* input and output file descriptors */
 		for (n = 0; n < 8; n++) {
 			buf[n] = get_byte();	/* may cause an error if EOF */
 		}
-		orig_crc = LG(buf);
 		orig_len = LG(buf + 4);
 
 	} else if (extended) {	/* If extended header, check it */
@@ -112,7 +108,6 @@ int in, out;			/* input and output file descriptors */
 		for (n = 0; n < EXTHDR; n++) {
 			buf[n] = get_byte();	/* may cause an error if EOF */
 		}
-		orig_crc = LG(buf + 4);
 		orig_len = LG(buf + 12);
 	}
 

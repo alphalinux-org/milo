@@ -56,15 +56,13 @@ static inline void run_bottom_halves(void)
 
 asmlinkage void do_bottom_half(void)
 {
-	int cpu = smp_processor_id();
-
-	if (softirq_trylock(cpu)) {
-		if (hardirq_trylock(cpu)) {
+	if (softirq_trylock(smp_processor_id())) {
+		if (hardirq_trylock(smp_processor_id())) {
 			__sti();
 			run_bottom_halves();
 			__cli();
-			hardirq_endlock(cpu);
+			hardirq_endlock(smp_processor_id());
 		}
-		softirq_endlock(cpu);
+		softirq_endlock(smp_processor_id());
 	}
 }

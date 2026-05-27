@@ -57,7 +57,6 @@
 #define HOST_RESET_SETTLE_TIME  10*HZ
 
 
-static const char RCSid[] = "$Header: /mnt/ide/home/eric/CVSROOT/linux/drivers/scsi/scsi_error.c,v 1.10 1997/12/08 04:50:35 eric Exp $";
 
 STATIC int         scsi_check_sense (Scsi_Cmnd * SCpnt);
 STATIC int         scsi_request_sense(Scsi_Cmnd *);
@@ -277,8 +276,6 @@ STATIC
 void scsi_eh_times_out (Scsi_Cmnd * SCpnt)
 {
   unsigned long flags;
-  int rtn = FAILED;
-
   spin_lock_irqsave(&io_request_lock, flags);
 
   SCpnt->eh_state = SCSI_STATE_TIMEOUT;
@@ -289,7 +286,7 @@ void scsi_eh_times_out (Scsi_Cmnd * SCpnt)
    * active, so we must give the low level driver a chance to abort it. (DB)
    */
   if (SCpnt->host->hostt->eh_abort_handler)
-     rtn = SCpnt->host->hostt->eh_abort_handler(SCpnt);
+     SCpnt->host->hostt->eh_abort_handler(SCpnt);
 
   SCpnt->request.rq_status = RQ_SCSI_DONE;
   SCpnt->owner = SCSI_OWNER_ERROR_HANDLER;
@@ -1923,7 +1920,6 @@ void
 scsi_error_handler(void * data)
 {
 	struct Scsi_Host     * host = (struct Scsi_Host *) data;
-	int	               rtn;
 	struct semaphore sem = MUTEX_LOCKED;
         unsigned long flags;
         struct fs_struct *fs;
@@ -1996,11 +1992,11 @@ scsi_error_handler(void * data)
 	     */
 	    if( host->hostt->eh_strategy_handler != NULL )
 	      {
-		rtn = host->hostt->eh_strategy_handler(host);
+		(void) host->hostt->eh_strategy_handler(host);
 	      }
 	    else
 	      {
-		rtn = scsi_unjam_host(host);
+		(void) scsi_unjam_host(host);
 	      }
 
             host->eh_active = 0;

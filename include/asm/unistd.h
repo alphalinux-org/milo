@@ -532,9 +532,9 @@ static inline off_t lseek(int fd, off_t off, int whense)
 }
 
 extern int sys_exit(int);
-static inline int _exit(int value)
+static inline void _exit(int value)
 {
-	return sys_exit(value);
+	sys_exit(value);
 }
 
 #define exit(x) _exit(x)

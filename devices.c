@@ -80,7 +80,7 @@ kdev_t ROOT_DEV = 0;
                 NULL,					\
                 ATOMIC_INIT(1), 1,			\
                 MUTEX,					\
-                { 0, },					\
+                CONTEXT_INIT,				\
                 0, 0, 0, 0,				\
                 0, 0, 0,				\
                 0, 0, 0, 0,				\
@@ -154,7 +154,7 @@ int scsi_dev_init(void)
 static void scsi_sethostid(unsigned char bus, unsigned char devfn,
 			   unsigned char where, int index)
 {
-	char buf[16], *val, cur;
+	char buf[32], *val, cur;
 	int hostid;
 
 	sprintf(buf, "SCSI%d_HOSTID", index);
@@ -571,7 +571,7 @@ struct inode *device_curr_inode(void)
 
 int device_open(const char *device)
 {
-	int number, major, minor, result;
+	int number, major, result;
 
 #ifdef DEBUG_DEVICES
 	printk ("device_open() called.");
@@ -589,7 +589,6 @@ int device_open(const char *device)
 
 	/* carry on, major is the index intothe blkdevs[] structure */
 	major = (number >> 8) & 0xff;
-	minor = (number >> 0) & 0xff;
 
 	/* get the set of things that this device can do for us */
 	file.f_op = blkdevs[major].fops;
@@ -1204,7 +1203,7 @@ void wake_up(struct wait_queue **p)
 }
 
 
-void __wake_up(struct wait_queue **p, unsigned int mode, unsigned int wq_mode)
+void __wake_up(struct wait_queue **p, unsigned int mode)
 {
 	wake_up(p);
 }

@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -382,10 +382,9 @@ static void isofs_list_entry(struct iso_inode *dir)
 {
 	unsigned long bufsize = sb->s_blocksize;
 	unsigned char bufbits = sb->s_blocksize_bits;
-	unsigned int block, i, f_pos, offset, inode_number;
+	unsigned int block, i, f_pos, offset;
 	void *cpnt = NULL;
 	unsigned int old_offset;
-	unsigned int backlink;
 	int dlen, rrflag;
 	char *dpnt;
 	struct iso_directory_record *de;
@@ -409,9 +408,6 @@ static void isofs_list_entry(struct iso_inode *dir)
 
 	while (f_pos < itp->size) {
 		de = (struct iso_directory_record *) (data_block + offset);
-		backlink = itp->inumber;
-		inode_number =
-		    (block << bufbits) + (offset & (bufsize - 1));
 
 		/* If byte is zero, this is the end of file, or time to move to
 		   the next sector. Usually 2048 byte boundaries. */
@@ -450,26 +446,6 @@ static void isofs_list_entry(struct iso_inode *dir)
 		}
 
 		/* Handle the '.' case */
-
-		if (de->name[0] == 0 && de->name_len[0] == 1) {
-			inode_number = itp->inumber;
-			backlink = 0;
-		}
-
-		/* Handle the '..' case */
-
-		if (de->name[0] == 1 && de->name_len[0] == 1) {
-
-#ifdef DEBUG_ISOFS
-			printk("Doing .. (%lu %d)",
-			       sb->s_firstdatazone, itp->inumber);
-#endif
-			if ((sb->s_firstdatazone) != itp->inumber)
-				inode_number = dir->i_backlink;
-			else
-				inode_number = itp->inumber;
-			backlink = 0;
-		}
 
 		dlen = de->name_len[0];
 		dpnt = de->name;
@@ -570,9 +546,6 @@ static int isofs_find_entry
 
 	while (f_pos < itp->size) {
 		de = (struct iso_directory_record *) (data_block + offset);
-		backlink = itp->inumber;
-		inode_number =
-		    (block << bufbits) + (offset & (bufsize - 1));
 
 		/* If byte is zero, this is the end of file, or time to move to
 		   the next sector. Usually 2048 byte boundaries. */
@@ -611,6 +584,9 @@ static int isofs_find_entry
 			memcpy((char *) cpnt + frag1, data_block, offset);
 		}
 
+		backlink = itp->inumber;
+		inode_number = (block << bufbits) + (offset & (bufsize - 1));
+
 		/* Handle the '.' case */
 
 		if (de->name[0] == 0 && de->name_len[0] == 1) {
@@ -621,11 +597,6 @@ static int isofs_find_entry
 		/* Handle the '..' case */
 
 		if (de->name[0] == 1 && de->name_len[0] == 1) {
-
-#ifdef DEBUG_ISOFS
-			printk("Doing .. (%lu %d)",
-			       sb->s_firstdatazone, itp->inumber);
-#endif
 			if ((sb->s_firstdatazone) != itp->inumber)
 				inode_number = dir->i_backlink;
 			else

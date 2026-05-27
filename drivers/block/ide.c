@@ -1626,7 +1626,6 @@ int ide_do_drive_cmd (ide_drive_t *drive, struct request *rq, ide_action_t actio
 int ide_revalidate_disk(kdev_t i_rdev)
 {
 	ide_drive_t *drive;
-	ide_hwgroup_t *hwgroup;
 	unsigned int p, major, minor;
 	int old_blksize;
 	extern int *blksize_size[];
@@ -1636,7 +1635,6 @@ int ide_revalidate_disk(kdev_t i_rdev)
 		return -ENODEV;
 	major = MAJOR(i_rdev);
 	minor = drive->select.b.unit << PARTN_BITS;
-	hwgroup = HWGROUP(drive);
 	old_blksize = blksize_size[major][minor];
 	spin_lock_irqsave(&io_request_lock, flags);
 	if (drive->busy || (drive->usage > 1)) {
@@ -1697,12 +1695,16 @@ static void revalidate_drives (void)
 
 static void ide_init_module (int type)
 {
+#ifdef CONFIG_KMOD
 	int found = 0;
+#endif
 	ide_module_t *module = ide_modules;
-	
+
 	while (module) {
 		if (module->type == type) {
+#ifdef CONFIG_KMOD
 			found = 1;
+#endif
 			(void) module->init();
 		}
 		module = module->next;
@@ -2185,7 +2187,7 @@ int ide_wait_cmd (ide_drive_t *drive, int cmd, int nsect, int feature, int secto
 static int ide_ioctl (struct inode *inode, struct file *file,
 			unsigned int cmd, unsigned long arg)
 {
-	int err, major, minor;
+	int err, minor;
 	ide_drive_t *drive;
 	struct request rq;
 	kdev_t dev;
@@ -2193,7 +2195,7 @@ static int ide_ioctl (struct inode *inode, struct file *file,
 
 	if (!inode || !(dev = inode->i_rdev))
 		return -EINVAL;
-	major = MAJOR(dev); minor = MINOR(dev);
+	minor = MINOR(dev);
 	if ((drive = get_info_ptr(inode->i_rdev)) == NULL)
 		return -ENODEV;
 

@@ -287,7 +287,6 @@ static void ext2_iput(struct ext2_inode *ip)
  */
 static int ext2_blkno(struct ext2_inode *ip, int blkoff, int allocate)
 {
-	unsigned int *lp;
 	unsigned int *ilp;
 	unsigned int *dlp;
 	int blkno;
@@ -303,8 +302,6 @@ static int ext2_blkno(struct ext2_inode *ip, int blkoff, int allocate)
 		    ("ext2_blkno: Cannot allocate on a readonly file system!\n");
 		return (0);
 	}
-
-	lp = (unsigned int *) blkbuf;
 
 	/* If it's a direct block, it's easy! */
 	if (blkoff <= directlim) {
@@ -620,10 +617,13 @@ static struct ext2_inode *ext2_namei(char *name)
 				ext2_breadi(dir_inode, 0, blkbuf);
 				strncpy(namebuf, blkbuf,
 					sizeof namebuf - 1);
-			} else
+				namebuf[sizeof namebuf - 1] = '\0';
+			} else {
 				strncpy(namebuf,
 					(char *) file_inode->i_block,
 					sizeof namebuf - 1);
+				namebuf[sizeof namebuf - 1] = '\0';
+			}
 			ext2_iput(file_inode);
 			if (*namebuf == '/') {	/* absolute */
 				ext2_iput(dir_inode);

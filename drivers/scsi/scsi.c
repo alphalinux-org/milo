@@ -190,7 +190,6 @@ static int  scan_scsis_single (int channel,int dev,int lun,int * max_scsi_dev ,
                  int * sparse_lun, Scsi_Device ** SDpnt, Scsi_Cmnd * SCpnt,
                  struct Scsi_Host *shpnt, char * scsi_result);
 void        scsi_build_commandblocks(Scsi_Device * SDpnt);
-static int scsi_unregister_device(struct Scsi_Device_Template * tpnt);
 
 /*
  * These are the interface to the old error handling code.  It should go away
@@ -3341,7 +3340,7 @@ void scsi_unregister_module(int module_type, void * ptr)
  *
  *              FIXME - some formatting of the output into tables would be very handy.
  */
-static void
+static void __attribute__((unused))
 scsi_dump_status(int level)
 {
 #if CONFIG_PROC_FS

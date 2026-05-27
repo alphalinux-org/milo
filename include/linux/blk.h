@@ -434,7 +434,7 @@ static void floppy_off(unsigned int nr);
 #define CURRENT_DEV DEVICE_NR(CURRENT->rq_dev)
 
 #ifdef DEVICE_INTR
-static void (*DEVICE_INTR)(void) = NULL;
+static void (*DEVICE_INTR)(void) __attribute__((unused)) = NULL;
 #endif
 
 #ifdef DEVICE_TIMEOUT
@@ -458,7 +458,7 @@ else \
 
 #endif /* DEVICE_TIMEOUT */
 
-static void (DEVICE_REQUEST)(void);
+static void (DEVICE_REQUEST)(void) __attribute__((unused));
   
 #ifdef DEVICE_INTR
 #define CLEAR_INTR SET_INTR(NULL)

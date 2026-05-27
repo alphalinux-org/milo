@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -171,7 +171,7 @@ void setenv(char *var, char *value)
 	len = strlen(var);
 
 	for (i = 1; i < ENVIRON_NVARS; i++) {
-		cp = &(environ[i * ENVIRON_CHUNK_SIZE]);
+		cp = (char *)&(environ[i * ENVIRON_CHUNK_SIZE]);
 		if ((firstfree == NULL) && (*cp == '\0')) {
 			firstfree = cp;
 		}
@@ -222,7 +222,7 @@ void unsetenv(char *var)
 	len = strlen(var);
 
 	for (i = 1; i < ENVIRON_NVARS; i++) {
-		cp = &(environ[i * ENVIRON_CHUNK_SIZE]);
+		cp = (char *)&(environ[i * ENVIRON_CHUNK_SIZE]);
 		if ((strncmp(cp, var, len) == 0) && (*(cp + len) == '=')) {
 
 			/* We found it!  Zap it... */
@@ -257,7 +257,7 @@ char *getenv(char *var)
 	len = strlen(var);
 
 	for (i = 1; i < ENVIRON_NVARS; i++) {
-		cp = &(environ[i * ENVIRON_CHUNK_SIZE]);
+		cp = (char *)&(environ[i * ENVIRON_CHUNK_SIZE]);
 		if ((strncmp(cp, var, len) == 0) && (*(cp + len) == '=')) {
 
 			/* We found it!  Return its value. */
@@ -279,7 +279,7 @@ void printenv()
 	}
 
 	for (i = 1; i < ENVIRON_NVARS; i++) {
-		cp = &(environ[i * ENVIRON_CHUNK_SIZE]);
+		cp = (char *)&(environ[i * ENVIRON_CHUNK_SIZE]);
 		if (*cp) {
 			printk("%s\n", cp);
 		}

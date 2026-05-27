@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -81,7 +81,7 @@ struct bootfs *milo_open_fs = NULL;
 
 char *fs_type_to_name(int type)
 {
-	if (type >= 0 && type < sizeof(bootfs) / sizeof(struct bootfs))
+	if (type >= 0 && type < (int)(sizeof(bootfs) / sizeof(bootfs[0])))
 		return bootfs[type]->name;
 	else
 		return NULL;

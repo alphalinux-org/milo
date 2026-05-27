@@ -245,14 +245,13 @@ void * memset(void * s,char c,size_t count)
 #endif
 
 #ifndef __HAVE_ARCH_BCOPY
-char * bcopy(const char * src, char * dest, int count)
+void bcopy(const void * src, void * dest, unsigned long count)
 {
-	char *tmp = dest;
+	char *tmp = (char *)dest;
+	const char *s = (const char *)src;
 
 	while (count--)
-		*tmp++ = *src++;
-
-	return dest;
+		*tmp++ = *s++;
 }
 #endif
 

@@ -242,7 +242,7 @@ static void fdacmd(char cmd[], int ncmd)
 
 static void floppy_init_hack(void)
 {
-	char cmd[1];
+	char cmd[3];
 
 #if defined(DEBUG_BOOT)
 	printk("hack alert! Initialising the floppy\n");
@@ -309,7 +309,7 @@ static long extract_header_info(char *header)
 
 	/* is at an elf object file? */
 	if (elf->e_ident[0] != 0x7f
-	    || strncmp(elf->e_ident + 1, "ELF", 3) != 0) {
+	    || strncmp((const char *)elf->e_ident + 1, "ELF", 3) != 0) {
 		printk("Not an ELF file\n");
 		return -1;
 	}

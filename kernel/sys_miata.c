@@ -51,7 +51,7 @@ miata_update_irq_hw(unsigned long irq, unsigned long mask, int unmask_p)
 static void 
 miata_device_interrupt(unsigned long vector, struct pt_regs *regs)
 {
-	unsigned long pld, tmp;
+	unsigned long pld;
 	unsigned int i;
 
 	/* Read the interrupt summary register of PYXIS */
@@ -81,7 +81,7 @@ miata_device_interrupt(unsigned long vector, struct pt_regs *regs)
 			handle_irq(16 + i, 16 + i, regs);
 		}
 		*(vulp)PYXIS_INT_REQ = 1UL << i; mb();
-		tmp = *(vulp)PYXIS_INT_REQ;
+		(void)*(vulp)PYXIS_INT_REQ;
 	}
 }
 

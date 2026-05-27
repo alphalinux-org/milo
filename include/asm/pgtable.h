@@ -48,7 +48,7 @@ extern void smp_imb(void);
  */
 
 #ifndef __EXTERN_INLINE
-#define __EXTERN_INLINE extern inline
+#define __EXTERN_INLINE static inline
 #define __MMU_EXTERN_INLINE
 #endif
 
@@ -73,7 +73,7 @@ ev5_flush_tlb_current(struct mm_struct *mm)
 __EXTERN_INLINE void
 ev5_flush_tlb_other(struct mm_struct *mm)
 {
-	long * mmc = &mm->context[smp_processor_id()];
+	unsigned long * mmc = &mm->context[smp_processor_id()];
 	/*
 	 * Check it's not zero first to avoid cacheline ping pong when
 	 * possible.

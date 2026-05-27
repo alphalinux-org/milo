@@ -80,7 +80,7 @@ extern unsigned long last_asn;
  */
 
 #ifndef __EXTERN_INLINE
-#define __EXTERN_INLINE extern inline
+#define __EXTERN_INLINE static inline
 #define __MMU_EXTERN_INLINE
 #endif
 

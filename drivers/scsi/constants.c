@@ -23,7 +23,7 @@
 #define CONST_HOST	0x40
 #define CONST_DRIVER	0x80
 
-static const char unknown[] = "UNKNOWN";
+static const char unknown[] __attribute__((unused)) = "UNKNOWN";
 
 #ifdef CONFIG_SCSI_CONSTANTS
 #ifdef CONSTANTS

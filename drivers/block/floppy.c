@@ -1467,7 +1467,7 @@ static int interpret_errors(void)
  */
 static void setup_rw_floppy(void)
 {
-	int i,r, flags,dflags;
+	int i,r, flags;
 	unsigned long ready_date;
 	timeout_fn function;
 
@@ -1491,7 +1491,6 @@ static void setup_rw_floppy(void)
 		if (wait_for_completion(ready_date,function))
 			return;
 	}
-	dflags = DRS->flags;
 
 	if ((flags & FD_RAW_READ) || (flags & FD_RAW_WRITE))
 		setup_DMA();
@@ -1757,11 +1756,10 @@ void floppy_interrupt(int irq, void *dev_id, struct pt_regs * regs)
 		} while ((ST0 & 0x83) != UNIT(current_drive) && inr == 2 && max_sensei);
 	}
 	if (handler) {
-		int cpu = smp_processor_id();
-		if(softirq_trylock(cpu)) {
+		if(softirq_trylock(smp_processor_id())) {
 			/* got the lock, call the handler immediately */
 			handler();
-			softirq_endlock(cpu);
+			softirq_endlock(smp_processor_id());
 		} else
 			/* we interrupted a bottom half. Defer handler */
 			schedule_bh( (void *)(void *) handler);
@@ -4487,13 +4485,12 @@ MODULE_SUPPORTED_DEVICE("fd");
  * resource contention. */
 void floppy_eject(void)
 {
-	int dummy;
 	if(have_no_fdc)
 		return;
 	if(floppy_grab_irq_and_dma()==0)
 	{
 		lock_fdc(MAXTIMEOUT,0);
-		dummy=fd_eject(0);
+		(void)fd_eject(0);
 		process_fd_request();
 		floppy_release_irq_and_dma();
 	}

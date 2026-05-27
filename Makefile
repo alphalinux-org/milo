@@ -92,9 +92,11 @@ PALCODE_SIZE =	0x10000
 LOADER_SIZE =	0x20000
 
 FULLLINKFLAGS := $(LINKFLAGS) -Ttext $(LOADER_AT) --defsym milo_global_flags=$(STUB_AT)-8
-STUBLINKFLAGS := $(LINKFLAGS) -Ttext $(STUB_AT) --defsym milo_global_flags=$(STUB_AT)-8
+STUBLINKFLAGS := $(LINKFLAGS) -Ttext $(STUB_AT) --defsym milo_global_flags=$(STUB_AT)-8 \
+		 --defsym get_new_mmu_context=0 --defsym last_asn=0
 FMULINKFLAGS  := $(LINKFLAGS) -Ttext $(FMU_AT) --defsym milo_global_flags=$(STUB_AT)-8
-MILOLINKFLAGS := $(LINKFLAGS) -Ttext $(DECOMP_BASE)
+MILOLINKFLAGS := $(LINKFLAGS) -Ttext $(DECOMP_BASE) \
+		 --defsym get_new_mmu_context=0 --defsym last_asn=0
 
 #
 # Local libraries that Milo needs

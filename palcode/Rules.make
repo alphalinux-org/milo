@@ -58,7 +58,7 @@ ifdef MINI_BUILD_PALCODE_FROM_SOURCES
 
 AS		= $(CROSS_COMPILE)as
 LD		= $(CROSS_COMPILE)ld
-CPP		= $(CROSS_COMPILE)gcc -E -traditional $(CPPFLAGS)
+CPP		= $(CROSS_COMPILE)gcc -E -x assembler-with-cpp $(CPPFLAGS)
 STRIP		= $(CROSS_COMPILE)strip
 CSTRIP		= ../../tools/strip/cstrip
 OBJSTRIP	= $(CROSS_COMPILE)objcopy -O binary --strip-debug

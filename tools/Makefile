@@ -2,7 +2,7 @@
 # build MILO tools
 #
 
-TOOLS	= common arc boot list data sysgen  makerom list strip
+TOOLS	= common data boot sysgen makerom
 
 all:
 	set -e; for i in $(TOOLS); do $(MAKE) -C $$i KSRC=$(KSRC); done

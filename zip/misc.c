@@ -20,7 +20,6 @@
 #include "fs.h"
 
 extern struct bootfs *bfs;
-extern char *dest_addr;
 extern long bytes_to_copy;
 
 unsigned char *inbuf;

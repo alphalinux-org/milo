@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -41,7 +41,7 @@ your own risk.
 
 #define MAX_OPEN_FILES		4
 
-int fd = -1;
+static int fd = -1;
 struct ext2_super_block sb;
 struct ext2_group_desc *gds = NULL;
 int ngroups = 0;

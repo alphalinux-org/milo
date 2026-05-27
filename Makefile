@@ -1,21 +1,23 @@
 #
-# Linux Alpha Mini Loader Makefile.  Build this against the kernel.
+# Linux Alpha Mini Loader Makefile.
 #
-# 		MILO - the Mini Loader for Linux Kernel v2.2
+# 		MILO - the Mini Loader for Linux/Alpha
 #
 # This file is subject to the terms and conditions of the GNU General Public
 # License.  See the file "COPYING" in the main directory of this archive
 # for more details.
 #
-# This Makefile is made by david.rusling@reo.mts.dec.com with
-# model from Linux original system Makefile.
-#
-# Rewritten for Linux Kernel v2.2 by Stefan Reinauer, <stepan@suse.de>
-#
+
+.DEFAULT_GOAL := all
 
 CONFIG_SHELL := $(shell if [ -x "$$BASH" ]; then echo $$BASH; \
           else if [ -x /bin/bash ]; then echo /bin/bash; \
           else echo sh; fi ; fi)
+
+#
+# Cross-compilation support.
+#
+CROSS_COMPILE ?= alpha-unknown-linux-gnu-
 
 #
 # Make "config" the default target if there is no configuration file.
@@ -23,47 +25,58 @@ CONFIG_SHELL := $(shell if [ -x "$$BASH" ]; then echo $$BASH; \
 
 ifeq (.config,$(wildcard .config))
   include .config
-  ifeq ($(KSRC)/.config,$(wildcard $(KSRC)/.config))
-    include $(KSRC)/.config
-    ifeq (autoconf.h,$(wildcard autoconf.h))
-      ALL	= subdirs milo
-    else
-      ALL	= oldconfig subdirs milo
-    endif
+  ifeq (autoconf.h,$(wildcard autoconf.h))
+    ALL	= subdirs milo
   else
-      ALL	= nokernel
+    ALL	= oldconfig subdirs milo
   endif
 else
   ALL	= config
 endif
 
-#
-# Now, what tools should we be using?
-# 
+# Kernel config variables used by MILO's Makefile.
+# These match the vendored 2.2.26 driver set we've included.
+CONFIG_PCI        = y
+CONFIG_PCI_QUIRKS = y
+CONFIG_PCI_OLD_PROC = y
+CONFIG_SCSI       = y
+CONFIG_BLK_DEV_FD = y
+CONFIG_BLK_DEV_SD = y
+CONFIG_BLK_DEV_IDE = y
+CONFIG_BLK_DEV_IDEDISK = y
+CONFIG_BLK_DEV_IDECD = y
+CONFIG_SCSI_NCR53C8XX = y
 
-AS     = as
-LD     = ld
-CC     = gcc
-CPP    = $(CC) -E
-NM     = nm
-STRIP  = strip
-OBJSTRIP = $(KSRC)/arch/alpha/boot/tools/objstrip
-
 #
-# Set up some of our own linkflags, libraries and so on.
+# What tools should we be using?
 #
 
-LINKFLAGS =  -non_shared -N -T milo.lds 
+AS      = $(CROSS_COMPILE)as
+LD      = $(CROSS_COMPILE)ld
+CC      = $(CROSS_COMPILE)gcc
+CPP     = $(CC) -E
+NM      = $(CROSS_COMPILE)nm
+STRIP   = $(CROSS_COMPILE)strip
+OBJCOPY = $(CROSS_COMPILE)objcopy
+AR      = $(CROSS_COMPILE)ar
+
+# objstrip: use objcopy to produce a raw binary
+OBJSTRIP = $(OBJCOPY) -O binary --strip-debug
+
+#
+# Set up our own linkflags, libraries and so on.
+#
+
+LINKFLAGS =  -non_shared -N
 CFLAGS	  =	-Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 		-fno-strict-aliasing -mcpu=ev5 -pipe -mno-fp-regs \
 		-ffixed-8 -Wa,-mev6 -D__KERNEL__ -D__linux__ \
-		-I$(KSRC)/include
+		-fgnu89-inline -Iinclude
 
-LIBS	  =   $(KSRC)/lib/lib.a $(KSRC)/arch/alpha/lib/lib.a
+LIBS	  =   lib_kernel/lib.a arch/alpha/lib/lib.a
 
 #
-#  Where do things go in memory?  Be careful with this as you need to have 
-#  things like relocate.S agree with these numbers.
+#  Where do things go in memory?
 #
 
 PALCODE_AT =     0xfffffc0000200000
@@ -92,7 +105,7 @@ MILOLINKFLAGS := $(LINKFLAGS) -Ttext $(DECOMP_BASE)
 #
 
 FSLIB  		= fs-milo.a
-VIDEOLIB	= video-milo.a 
+VIDEOLIB	= video-milo.a
 ifdef MINI_FREE_BIOSEMU
 VIDEOLIB	:= $(VIDEOLIB) video/x86/libx86.a
 endif
@@ -100,13 +113,10 @@ endif
 MINI_LIBS	:= fs/$(FSLIB) video/$(VIDEOLIB)
 
 #
-#  The kernel config utility tells us what sort of system it is.  Here we derive
-#  some more information from this, like where's the PALcode?  Some of these control 
-#  the things that get built later on.
+# Platform objects now built from vendored kernel/ sources.
 #
 
-KPATH	:= $(KSRC)/arch/alpha/kernel
-PLATFORM_OBJECTS	= 
+KPATH	:= kernel
 
 #
 # AlphaBook1 is a NONAME.
@@ -121,7 +131,7 @@ ALL		:= $(ALL) mboot milo.dd fmu.gz
 ASFLAGS   	=  -m21066
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_sio.o 
 # unwanted:
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_apecs.o
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_apecs.o
 endif
 
 # UDB flashing works for a non generic kernel only at the moment.
@@ -143,11 +153,11 @@ endif
 ifdef MINI_ALPHA_P2K
 MACHINE_TYPE 	=  -DDC21066
 PALCODE_DIR  	=  palcode/p2k
-SYSTEM_SPECIFIC = 
+SYSTEM_SPECIFIC =
 ASFLAGS   	=  -m21066
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_sio.o $(KPATH)/core_apecs.o
 # unwanted:
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) 
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o
 endif
 
 ifdef MINI_ALPHA_CABRIOLET
@@ -159,7 +169,7 @@ ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS  	=  -m21064
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_cabriolet.o 
 # unwanted
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_pyxis.o kernel/core_cia.o
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o $(KPATH)/core_pyxis.o $(KPATH)/core_cia.o
 endif
 
 ifdef MINI_ALPHA_EB164
@@ -171,7 +181,7 @@ ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS)  $(KPATH)/sys_cabriolet.o $(KPATH)/core_cia.o
 # unwanted
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o kernel/core_pyxis.o kernel/core_apecs.o
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o $(KPATH)/core_pyxis.o $(KPATH)/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_PC164
@@ -183,7 +193,7 @@ ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS   	= -m21164
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_cabriolet.o $(KPATH)/core_cia.o
 # unwanted
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o kernel/core_pyxis.o kernel/core_apecs.o
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o $(KPATH)/core_pyxis.o $(KPATH)/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_LX164
@@ -195,7 +205,7 @@ ALL		:= $(ALL) mboot  milo.dd milo.rom fmu.gz
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_cabriolet.o $(KPATH)/core_pyxis.o
 # unwanted
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o kernel/core_cia.o kernel/core_apecs.o
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o $(KPATH)/core_cia.o $(KPATH)/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_SX164
@@ -210,7 +220,7 @@ endif
 ifdef MINI_ALPHA_RUFFIAN
 MACHINE_TYPE	=  -DDC21164
 PALCODE_DIR 	=  palcode/pc164
-SYSTEM_SPECIFIC = 
+SYSTEM_SPECIFIC =
 ALL		:= $(ALL) mboot
 ASFLAGS		= -m21164a
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_ruffian.o $(KPATH)/core_pyxis.o
@@ -228,7 +238,7 @@ endif
 ifdef MINI_ALPHA_ALCOR
 MACHINE_TYPE 	=  -DDC21164
 PALCODE_DIR 	=  palcode/eb164
-SYSTEM_SPECIFIC = 
+SYSTEM_SPECIFIC =
 ALL		:= $(ALL) mboot  milo.dd
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_alcor.o $(KPATH)/core_cia.o
@@ -237,40 +247,40 @@ endif
 ifdef MINI_ALPHA_XLT
 MACHINE_TYPE	=  -DDC21164
 PALCODE_DIR	=  palcode/eb164
-SYSTEM_SPECIFIC	= 
+SYSTEM_SPECIFIC	=
 ALL		:= $(ALL) mboot  milo.dd
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_alcor.o $(KPATH)/core_cia.o
 endif
 
 ifdef MINI_ALPHA_MIATA
-MACHINE_TYPE	=  -DDC21164
+MACHINE_TYPE	=  -DDC21164 -DMINI_ALPHA_MIATA
 PALCODE_DIR 	=  palcode/miata
-SYSTEM_SPECIFIC = 
+SYSTEM_SPECIFIC =
 ALL		:= $(ALL) mboot  milo.dd
 ASFLAGS   	=  -m21164
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_miata.o $(KPATH)/core_pyxis.o
 endif
 
 ifdef MINI_ALPHA_EB66
-MACHINE_TYPE	=  -DDC21066 
+MACHINE_TYPE	=  -DDC21066
 PALCODE_DIR	=  palcode/eb66
-SYSTEM_SPECIFIC = 
+SYSTEM_SPECIFIC =
 ASFLAGS   	=  -m21066
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_eb64p.o 
 # unwanted
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_apecs.o 
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_apecs.o
 endif
 
 ifdef MINI_ALPHA_EB64P
 MACHINE_TYPE	=  -DDC21064
 PALCODE_DIR	=  palcode/eb64p
-#SYSTEM_SPECIFIC	= 
+SYSTEM_SPECIFIC	=
 ASFLAGS		=  -m21064
 ALL		:= $(ALL)
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_eb64p.o $(KPATH)/core_lca.o
 # unwanted
-# PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o 
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o
 endif
 
 #
@@ -280,23 +290,23 @@ endif
 ifdef MINI_ALPHA_AVANTI
 MACHINE_TYPE	=  -DDC21064
 PALCODE_DIR 	=  palcode/avanti
-SYSTEM_SPECIFIC =  
+SYSTEM_SPECIFIC =
 ASFLAGS   	=  -m21064
 ALL		:= $(ALL) mboot  milo.dd
 PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/sys_sio.o 
 # unwanted
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_lca.o 
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_lca.o
 endif
 
 ifdef MINI_ALPHA_MIKASA
 MACHINE_TYPE 	=  -DDC21064
 PALCODE_DIR	=  palcode/mikasa
-SYSTEM_SPECIFIC = 
+SYSTEM_SPECIFIC =
 ASFLAGS   	=  -m21064
 ALL		:= $(ALL) mboot  milo.dd
-PLATFORM_OBJECTS  := $(PLATFORM_OBJECTS) $(KPATH)/sys_mikasa.o 
-#unwanted 
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_cia.o 
+PLATFORM_OBJECTS  := $(PLATFORM_OBJECTS) $(KPATH)/sys_mikasa.o $(KPATH)/core_apecs.o
+#unwanted
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_cia.o
 endif
 
 ifdef MINI_ALPHA_EB66P
@@ -309,7 +319,7 @@ ALL		:= $(ALL) fmu.gz
 ASFLAGS   	=  -m21066
 PLATFORM_OBJECTS  := $(PLATFORM_OBJECTS) $(KPATH)/sys_cabriolet.o 
 # unwanted
-PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) kernel/core_cia.o kernel/core_pyxis.o kernel/core_apecs.o
+PLATFORM_OBJECTS   := $(PLATFORM_OBJECTS) $(KPATH)/core_cia.o $(KPATH)/core_pyxis.o $(KPATH)/core_apecs.o
 endif
 
 #
@@ -324,13 +334,17 @@ WHERE	=	-DPALCODE_AT=$(PALCODE_AT) \
 		-DDECOMP_BASE=$(DECOMP_BASE)
 
 SIZES	=	-DPALCODE_SIZE=$(PALCODE_SIZE) \
-		-DLOADER_SIZE=$(LOADER_SIZE) 
+		-DLOADER_SIZE=$(LOADER_SIZE)
 
 DEFINES	= $(WHERE) $(SIZES) \
 	  $(MACHINE_TYPE) \
 	  $(SYSTEM_SPECIFIC)
 
-INCLUDES = -I. -Ifs -Ivideo  -I$(PALCODE_DIR)
+ifdef MILO_BOOT_DEV
+DEFINES := $(DEFINES) -DMILO_BOOT_DEV='"$(MILO_BOOT_DEV)"'
+endif
+
+INCLUDES = -I. -Ifs -Ivideo  -I$(PALCODE_DIR) -Iinclude
 
 .c.s:
 	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -S -o $*.s $<
@@ -356,8 +370,7 @@ ifdef MINI_SERIAL_ECHO
 COMMON_OBJECTS	:= $(COMMON_OBJECTS) uart.o
 endif
 
-KERNEL_OBJECTS := $(KSRC)/kernel/softirq.o $(KSRC)/arch/alpha/kernel/irq.o \
-		  $(KSRC)/kernel/resource.o $(KSRC)/drivers/block/block.a
+KERNEL_OBJECTS := kernel/softirq.o kernel/irq.o
 
 FLASH_OBJECTS = head.o flash/flash_main.o \
 		flash/noname.o flash/eb.o flash/28f008sa.o generic.o dumbflash.o \
@@ -405,21 +418,20 @@ FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_LX164
-KERNEL_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c93x.o $(KERNEL_OBJECTS)
+KERNEL_OBJECTS	:= $(KPATH)/smc37c93x.o $(KERNEL_OBJECTS)
 FLASH_OBJECTS	:= $(FLASH_OBJECTS) smc.o
 #STUB_OBJECTS	:= $(STUB_OBJECTS) smc.o
 #RELOCATE_OBJECTS := $(RELOCATE_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_MIATA
-PLATFORM_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(PLATFORM_OBJECTS)
+PLATFORM_OBJECTS	:= $(KPATH)/smc37c669.o $(PLATFORM_OBJECTS)
 endif
 
 ifdef MINI_ALPHA_SX164
-PLATFORM_OBJECTS	:= $(KSRC)/arch/alpha/kernel/smc37c669.o $(PLATFORM_OBJECTS)
-#RELOCATE_OBJECTS	:= $(RELOCATE_OBJECTS) smc.o
-#STUB_OBJECTS		:= $(STUB_OBJECTS) smc.o
-#FLASH_OBJECTS		:= $(FLASH_OBJECTS) smc.o
+PLATFORM_OBJECTS	:= $(KPATH)/smc37c669.o $(PLATFORM_OBJECTS)
+RELOCATE_OBJECTS	:= $(RELOCATE_OBJECTS) smc.o
+STUB_OBJECTS		:= $(STUB_OBJECTS) smc.o
 endif
 
 ifdef MINI_ALPHA_MIKASA
@@ -432,56 +444,41 @@ endif
 
 # ************************************************************************************
 #
-#  What objects/libraries that we need from the Linux kernel depends on what 
-#  we're building.
+#  What objects/libraries we need depends on what we're building.
 
-ifdef CONFIG_PCI
+ifeq ($(CONFIG_PCI),y)
 
 KERNEL_OBJECTS := $(KERNEL_OBJECTS)  \
 		  $(KPATH)/bios32.o \
-		  $(KSRC)/drivers/pci/pci.o \
-		  $(KSRC)/drivers/pci/compat.o
+		  drivers/pci/pci.o \
+		  drivers/pci/compat.o
 
 FLASH_OBJECTS := $(FLASH_OBJECTS)  \
 		  $(KPATH)/bios32.o \
-		  $(KSRC)/drivers/pci/pci.o \
-		  $(KSRC)/drivers/pci/compat.o
+		  drivers/pci/pci.o \
+		  drivers/pci/compat.o
 
-ifdef CONFIG_PCI_OLD_PROC
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/pci/oldproc.o
+ifeq ($(CONFIG_PCI_OLD_PROC),y)
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) drivers/pci/oldproc.o
 endif
 
-ifdef CONFIG_PCI_QUIRKS
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/pci/quirks.o
-FLASH_OBJECTS := $(FLASH_OBJECTS) $(KSRC)/drivers/pci/quirks.o
+ifeq ($(CONFIG_PCI_QUIRKS),y)
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) drivers/pci/quirks.o
+FLASH_OBJECTS := $(FLASH_OBJECTS) drivers/pci/quirks.o
 endif
 
 endif
 
-ifdef CONFIG_SCSI
-ifdef CONFIG_SCSI_AIC7XXX
-AIC_OBJECTS := $(KSRC)/drivers/scsi/aic7xxx/aic7xxx.a
-endif
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/scsi/scsi.a
-#KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(AIC_OBJECTS)
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/cdrom/cdrom.a
+ifeq ($(CONFIG_SCSI),y)
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) kernel/resource.o
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) drivers/block/block.a
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) drivers/scsi/scsi.a
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) drivers/cdrom/cdrom.a
 endif
 
-
-
-
-
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/fs/reiserfs/hashes.o
-
-# ifdef CONFIG_REISERFS
-# endif
-
-
-
-
-ifdef CONFIG_BLOCK_DEV_FD
-ifndef CONFIG_SCSI
-KERNEL_OBJECTS := $(KERNEL_OBJECTS) $(KSRC)/drivers/block/block.a
+ifeq ($(CONFIG_BLK_DEV_FD),y)
+ifneq ($(CONFIG_SCSI),y)
+KERNEL_OBJECTS := $(KERNEL_OBJECTS) drivers/block/block.a
 endif
 endif
 
@@ -492,7 +489,135 @@ endif
 # ***********************************************************************
 
 #
-#  The set of targets for this directory depends on what system we're 
+# Rules for vendored kernel source in kernel/
+#
+
+KERNEL_CFLAGS = $(CFLAGS) -Ikernel -Idrivers/scsi -Idrivers/block
+
+kernel/%.o: kernel/%.c
+	$(CC) $(KERNEL_CFLAGS) $(DEFINES) -c -o $@ $<
+
+kernel/%.o: kernel/%.S
+	$(CC) -D__ASSEMBLY__ $(DEFINES) $(KERNEL_CFLAGS) -mcpu=ev56 -Wa,-m21164a \
+		-traditional -E -o $@_p $<
+	$(AS) $(ASFLAGS) -traditional -o $@ $@_p || rm $@_p
+	rm -f $@_p
+
+#
+# Rules for vendored drivers
+#
+
+DRIVER_CFLAGS = $(CFLAGS) -Ikernel -Idrivers/scsi -Idrivers/block \
+		-Idrivers/cdrom -Idrivers/pci
+
+drivers/pci/%.o: drivers/pci/%.c
+	$(CC) $(DRIVER_CFLAGS) $(DEFINES) -c -o $@ $<
+
+drivers/block/%.o: drivers/block/%.c
+	$(CC) $(DRIVER_CFLAGS) $(DEFINES) -c -o $@ $<
+
+drivers/scsi/%.o: drivers/scsi/%.c
+	$(CC) $(DRIVER_CFLAGS) $(DEFINES) -c -o $@ $<
+
+drivers/cdrom/%.o: drivers/cdrom/%.c
+	$(CC) $(DRIVER_CFLAGS) $(DEFINES) -c -o $@ $<
+
+# block.a: core block layer + IDE + floppy
+BLOCK_OBJS = drivers/block/ll_rw_blk.o drivers/block/genhd.o \
+	     drivers/block/floppy.o \
+	     drivers/block/ide.o drivers/block/ide-probe.o \
+	     drivers/block/ide-disk.o drivers/block/ide-cd.o
+
+drivers/block/block.a: $(BLOCK_OBJS)
+	$(AR) rcs $@ $(BLOCK_OBJS)
+
+# scsi.a: midlayer + NCR53C8XX + SCSI disk
+SCSI_OBJS = drivers/scsi/scsi.o drivers/scsi/hosts.o \
+	    drivers/scsi/scsi_ioctl.o drivers/scsi/constants.o \
+	    drivers/scsi/scsicam.o drivers/scsi/scsi_queue.o \
+	    drivers/scsi/scsi_error.o drivers/scsi/scsi_obsolete.o \
+	    drivers/scsi/sd.o drivers/scsi/sd_ioctl.o \
+	    drivers/scsi/ncr53c8xx.o
+
+drivers/scsi/scsi.a: $(SCSI_OBJS)
+	$(AR) rcs $@ $(SCSI_OBJS)
+
+# cdrom.a
+CDROM_OBJS = drivers/cdrom/cdrom.o
+
+drivers/cdrom/cdrom.a: $(CDROM_OBJS)
+	$(AR) rcs $@ $(CDROM_OBJS)
+
+#
+# Rules for vendored library sources
+#
+
+ARCH_LIB_CFLAGS = $(CFLAGS)
+
+arch/alpha/lib/%.o: arch/alpha/lib/%.c
+	$(CC) $(ARCH_LIB_CFLAGS) -c -o $@ $<
+
+arch/alpha/lib/%.o: arch/alpha/lib/%.S
+	$(CC) -D__ASSEMBLY__ $(ARCH_LIB_CFLAGS) -mcpu=ev56 -Wa,-m21164a \
+		-E -o $@_p $<
+	$(AS) $(ASFLAGS) -o $@ $@_p || rm $@_p
+	rm -f $@_p
+
+# divide.S must be compiled 4 times with different flags
+arch/alpha/lib/__divqu.o: arch/alpha/lib/divide.S
+	$(CC) -D__ASSEMBLY__ $(ARCH_LIB_CFLAGS) -mcpu=ev56 -Wa,-m21164a \
+		-DDIV -E -o $@_p $<
+	$(AS) $(ASFLAGS) -o $@ $@_p || rm $@_p
+	rm -f $@_p
+
+arch/alpha/lib/__remqu.o: arch/alpha/lib/divide.S
+	$(CC) -D__ASSEMBLY__ $(ARCH_LIB_CFLAGS) -mcpu=ev56 -Wa,-m21164a \
+		-E -o $@_p $<
+	$(AS) $(ASFLAGS) -o $@ $@_p || rm $@_p
+	rm -f $@_p
+
+arch/alpha/lib/__divlu.o: arch/alpha/lib/divide.S
+	$(CC) -D__ASSEMBLY__ $(ARCH_LIB_CFLAGS) -mcpu=ev56 -Wa,-m21164a \
+		-DDIV -DINTSIZE -E -o $@_p $<
+	$(AS) $(ASFLAGS) -o $@ $@_p || rm $@_p
+	rm -f $@_p
+
+arch/alpha/lib/__remlu.o: arch/alpha/lib/divide.S
+	$(CC) -D__ASSEMBLY__ $(ARCH_LIB_CFLAGS) -mcpu=ev56 -Wa,-m21164a \
+		-DINTSIZE -E -o $@_p $<
+	$(AS) $(ASFLAGS) -o $@ $@_p || rm $@_p
+	rm -f $@_p
+
+ARCH_LIB_OBJS = arch/alpha/lib/__divqu.o arch/alpha/lib/__remqu.o \
+		arch/alpha/lib/__divlu.o arch/alpha/lib/__remlu.o \
+		arch/alpha/lib/memcpy.o \
+		arch/alpha/lib/memset.o arch/alpha/lib/strcpy.o \
+		arch/alpha/lib/strlen.o arch/alpha/lib/strcat.o \
+		arch/alpha/lib/strchr.o arch/alpha/lib/strrchr.o \
+		arch/alpha/lib/strncat.o arch/alpha/lib/strncpy.o \
+		arch/alpha/lib/stxcpy.o arch/alpha/lib/stxncpy.o \
+		arch/alpha/lib/copy_user.o arch/alpha/lib/clear_user.o \
+		arch/alpha/lib/strncpy_from_user.o \
+		arch/alpha/lib/strlen_user.o \
+		arch/alpha/lib/semaphore.o \
+		arch/alpha/lib/strcasecmp.o arch/alpha/lib/io.o
+
+arch/alpha/lib/lib.a: $(ARCH_LIB_OBJS)
+	$(AR) rcs $@ $(ARCH_LIB_OBJS)
+
+LIB_KERNEL_CFLAGS = $(CFLAGS) -Iinclude
+
+lib_kernel/%.o: lib_kernel/%.c
+	$(CC) $(LIB_KERNEL_CFLAGS) -c -o $@ $<
+
+LIB_KERNEL_OBJS = lib_kernel/string.o lib_kernel/vsprintf.o \
+		  lib_kernel/ctype.o
+
+lib_kernel/lib.a: $(LIB_KERNEL_OBJS)
+	$(AR) rcs $@ $(LIB_KERNEL_OBJS)
+
+#
+#  The set of targets for this directory depends on what system we're
 #  building the miniloader for.
 #
 all:	$(ALL)
@@ -501,22 +626,22 @@ all:	$(ALL)
 
 SUBDIRS	:= $(PALCODE_DIR) fs video
 
-dummy:	
-	
+dummy:
+
 
 subdirs: dummy
-	set -e; for i in $(SUBDIRS); do $(MAKE) -C $$i KSRC=$(KSRC); done
+	set -e; for i in $(SUBDIRS); do $(MAKE) -C $$i KSRC=$(CURDIR) CROSS_COMPILE=$(CROSS_COMPILE); done
 
 config:	dummy
 	$(CONFIG_SHELL) Configure config.in
 
-oldconfig: 
+oldconfig:
 	$(CONFIG_SHELL) Configure -d config.in
 
 
 video/x86/libx86.a:
 	$(MAKE) -C video/x86
-	
+
 # ----------------------------------------------------------------------------
 #	milo (a relocatable image that can be loaded by _anything_!
 # ----------------------------------------------------------------------------
@@ -530,15 +655,15 @@ micropal.o:	micropal.i
 micropal:	micropal.o
 	$(LD) -e Start -o $@ micropal.o
 
-micropal.nh:	micropal $(OBJSTRIP)
-	strip micropal
+micropal.nh:	micropal
+	$(STRIP) micropal
 	$(OBJSTRIP) micropal micropal.nh
 
 # ----------------------------------------------------------------------------
 #	The miniloader itself (milo.full)
 # ----------------------------------------------------------------------------
 
-milo.full.exe: version.h $(OBJECTS) $(COMMON_OBJECTS) $(KERNEL_OBJECTS) $(PLATFORM_OBJETCS) $(MINI_LIBS) $(LIBS)
+milo.full.exe: version.h $(OBJECTS) $(COMMON_OBJECTS) $(KERNEL_OBJECTS) $(PLATFORM_OBJECTS) $(MINI_LIBS) $(LIBS)
 
 	$(LD) $(FULLLINKFLAGS) \
 		$(OBJECTS) $(COMMON_OBJECTS) \
@@ -552,7 +677,7 @@ milo.full.stripped: milo.full.exe
 	cp -f milo.full.exe milo.full.stripped
 	$(STRIP) milo.full.stripped
 
-milo.full:	milo.full.stripped $(OBJSTRIP)
+milo.full:	milo.full.stripped
 	$(OBJSTRIP) milo.full.stripped milo.full
 
 # ----------------------------------------------------------------------------
@@ -574,12 +699,12 @@ milo.compressed.exe: $(STUB_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.full.o
 		(rm -f milo.compressed.exe && exit 1)
 	$(NM) milo.compressed.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > stub.map
 
-milo.compressed.nh:	milo.compressed.exe $(OBJSTRIP)
+milo.compressed.nh:	milo.compressed.exe
 	cp -f milo.compressed.exe milo.compressed.stripped
 	$(STRIP) milo.compressed.stripped
 	$(OBJSTRIP) milo.compressed.stripped milo.compressed.nh
 
-milo.compressed: $(PALCODE_DIR)/osfpal.nh milo.compressed.nh tools/bin/sysgen 
+milo.compressed: $(PALCODE_DIR)/osfpal.nh milo.compressed.nh tools/bin/sysgen
 	@tools/bin/sysgen \
 		-s -e$(PALCODE_AT) $(PALCODE_DIR)/osfpal.nh \
 		-s -e$(STUB_AT) milo.compressed.nh \
@@ -599,12 +724,12 @@ milo.exe: $(RELOCATE_OBJECTS) $(PLATFORM_OBJECTS) $(LIBS) milo.compressed.o
 		-o milo.exe || \
 		(rm -f milo.exe && exit 1)
 	$(NM) milo.exe | grep -v '\(compiled\)\|\(\.o$$\)\|\( a \)' | sort > relocate.map
-	strip $@
+	$(STRIP) $@
 
-milo.nh:	milo.exe $(OBJSTRIP)
+milo.nh:	milo.exe
 	$(OBJSTRIP) milo.exe milo.nh
 
-parblock.nh: 
+parblock.nh:
 	echo -n "MILO Init command=" > parblock.nh
 
 milo:	micropal.nh parblock.nh milo.nh tools/bin/sysgen tools/bin/miloctl
@@ -613,18 +738,16 @@ milo:	micropal.nh parblock.nh milo.nh tools/bin/sysgen tools/bin/miloctl
 		-s -e$(DECOMP_PARAMS) parblock.nh \
 		-s -e$(DECOMP_BASE) milo.nh \
 		-o milo
-#	tools/bin/miloctl -v milo -S -V
 	tools/bin/miloctl -v milo +S +V
 
 # ----------------------------------------------------------------------------
-
 
 # ----------------------------------------------------------------------------
 #	boot block loadable milo.
 # ----------------------------------------------------------------------------
 
-mboot:	milo $(OBJSTRIP)
-	$(OBJSTRIP) -p milo mboot >/dev/null
+mboot:	milo
+	cp -f milo mboot
 
 milo.dd: mboot milo
 	cat mboot milo > milo.dd
@@ -641,7 +764,7 @@ milo.rom:	milo tools/bin/makerom
 # ----------------------------------------------------------------------------
 
 ifdef MINI_ALPHA_NONAME
-flash/flash_image.s:	tools/bin/data milo 
+flash/flash_image.s:	tools/bin/data milo
 	tools/bin/data -v milo flash/flash_image.s
 else
 flash/flash_image.s:	tools/bin/data milo.rom
@@ -701,13 +824,10 @@ tools/bin/miloctl:	tools/boot/miloctl.c
 	(cd tools/boot; make install)
 
 tools/common/commlib.a:	tools/common/c_32_64.c tools/common/disassm.c tools/common/romhead.c
-	(cd tools/common ; make all) 
-
-$(KSRC)/arch/alpha/boot/tools/objstrip:	$(KSRC)/arch/alpha/boot/tools/objstrip.c
-	(cd $(KSRC)/arch/alpha/boot/tools ; $(CC) objstrip.c -o objstrip
+	(cd tools/common ; make all)
 
 nokernel: dummy
-	@echo "Sorry, you need to configure and compile your kernel first.\n"
+	@echo "KSRC no longer needed; sources are vendored."
 
 
 # ----------------------------------------------------------------------------
@@ -718,7 +838,11 @@ clean:
 	rm -f $(ALL) *.nh *.map *.exe *.o flash/*.o flash/flash_image.s *.gz \
 		mboot *~ milo.exe milo.full* milo.dd milo.rom milo.compressed* \
 		*.stripped *.i fmu micropal autoconf.h version.h .config.old \
-		zip/*.o kernel/*.o
+		zip/*.o kernel/*.o drivers/pci/*.o drivers/block/*.o \
+		drivers/scsi/*.o drivers/cdrom/*.o \
+		arch/alpha/lib/*.o lib_kernel/*.o \
+		drivers/block/block.a drivers/scsi/scsi.a drivers/cdrom/cdrom.a \
+		arch/alpha/lib/lib.a lib_kernel/lib.a
 
 	$(MAKE) -C fs clean
 	$(MAKE) -C video clean

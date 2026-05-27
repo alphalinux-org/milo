@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -71,8 +71,6 @@ extern int *blk_size[];
 extern int *blksize_size[];
 
 int need_resched = 0;
-
-struct wait_queue *wait_for_request;
 
 kdev_t ROOT_DEV = 0;
 
@@ -802,14 +800,14 @@ int check_disk_change(kdev_t dev)
 	return 1;
 }
 
-#if 0
+
+#undef invalidate_buffers
 void invalidate_buffers(kdev_t dev)
 {
 #ifdef DEBUG_DEVICES
 	printk("invalidate_buffers called\n");
 #endif
 }
-#endif
 
 void __invalidate_buffers(kdev_t dev, int i)
 {
@@ -1000,13 +998,6 @@ void __wait_on_buffer(struct buffer_head *bh)
 #endif
 }
 
-int verify_area(int type, const void *where, unsigned long size)
-{
-#ifdef DEBUG_DEVICES
-	printk("verify_area: called\n");
-#endif
-	return 1;
-}
 
 static struct buffer_head *bh = NULL;
 static char *buf = NULL;
@@ -1278,12 +1269,6 @@ struct buffer_head *bread(kdev_t dev, int block, int size)
 
 /* Buffer functions */
 
-void unlock_buffer(struct buffer_head *bh)
-{
-	clear_bit(BH_Lock, &bh->b_state);
-	wake_up(&bh->b_wait);
-}
-
 void mark_buffer_uptodate(struct buffer_head *bh, int on)
 {
 	if (on)
@@ -1513,9 +1498,44 @@ void get_random_bytes(void *buf, int nbytes)
 
 int register_reboot_notifier(struct notifier_block *foo)
 {
-	return 0; // dummy
+	return 0;
 }
 int unregister_reboot_notifier(struct notifier_block *foo)
 {
-	return 0; // dummy
+	return 0;
 }
+
+/*****************************************************
+ *     Stubs for kernel symbols not in MILO          *
+ *****************************************************/
+#include <asm/pgtable.h>
+
+/* Page table cache â€” no-op in MILO's simple memory model */
+struct pgtable_cache_struct quicklists;
+
+pmd_t *get_pmd_slow(pgd_t *pgd, unsigned long address_premasked) { return NULL; }
+pte_t *get_pte_slow(pmd_t *pmd, unsigned long address_preadjusted) { return NULL; }
+void __bad_pte(pmd_t *pmd) { panic("__bad_pte"); }
+void __bad_pmd(pgd_t *pgd) { panic("__bad_pmd"); }
+
+/* Process management stubs */
+struct task_struct *pidhash[PIDHASH_SZ];
+struct task_struct **tarray_freelist;
+
+/* File locking stubs */
+int locks_mandatory_locked(struct inode *inode) { return 0; }
+int locks_mandatory_area(int read_write, struct inode *inode,
+			 struct file *filp, loff_t offset,
+			 size_t count) { return 0; }
+
+/* Buffer writetime */
+void set_writetime(struct buffer_head *bh, int flag) { }
+
+/* Unaligned access */
+void bad_unaligned_access_length(void) { panic("bad_unaligned_access_length"); }
+
+/* PCI list */
+int get_pci_list(char *buf) { return 0; }
+
+/* VFS superblock locking stub */
+void __wait_on_super(struct super_block *sb) { }

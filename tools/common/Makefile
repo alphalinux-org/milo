@@ -26,16 +26,3 @@ clean:
 		rm -f *.o *~ \#*\# *.bak core
 
 # DO NOT DELETE THIS LINE -- make depend depends on it.
-
-disassm.o: /usr/include/stdio.h /usr/include/libio.h /usr/include/_G_config.h
-disassm.o: /usr/include/ctype.h /usr/include/features.h
-disassm.o: /usr/include/sys/cdefs.h /usr/include/string.h
-disassm.o: /usr//include/linux/stddef.h
-disassm.o: /usr/include/stdlib.h /usr/include/errno.h
-disassm.o: /usr/include/linux/errno.h /usr/include/asm/errno.h
-disassm.o: /usr/include/alloca.h
-romhead.o: /usr/include/stdlib.h /usr/include/features.h
-romhead.o: /usr/include/sys/cdefs.h
-romhead.o: /usr/include/errno.h /usr/include/linux/errno.h
-romhead.o: /usr/include/asm/errno.h
-romhead.o: /usr/include/alloca.h

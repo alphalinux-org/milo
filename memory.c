@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -440,7 +440,8 @@ void init_mem(U64 Top)
 	size_mem();
 #endif
 
-	milo_memory_size = (U64) high_memory = Top;
+	high_memory = (void *)(unsigned long)(Top);
+	milo_memory_size = (U64)(unsigned long)high_memory;
 /*
  *  Work out the first and last pfns.  These are used all over the code to 
  *  allocate pages and to build memory maps for Linux itself.  Very important 
@@ -590,7 +591,8 @@ void reset_mem(U64 Top)
 	}
 
 	/* finally, reset the memory size */
-	milo_memory_size = (U64) high_memory = Top;
+	high_memory = (void *)(unsigned long)(Top);
+	milo_memory_size = (U64)(unsigned long)high_memory;
 	if (milo_reboot_block != NULL)
 		milo_reboot_block->memory_size =
 		    milo_memory_size / (1024 * 1024);

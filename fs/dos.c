@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -71,7 +71,7 @@ struct bootfs msdosfs = {
 
 /* fd is really an index into the inode table */
 
-int fd;
+static int fd;
 
 /* the inode table contains local copies of directories on the last
    MSDOS file system that we read */

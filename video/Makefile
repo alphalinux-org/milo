@@ -2,15 +2,15 @@
 # First, where's the linux kernel that we're building against?
 #
 include ../.config
-include $(KSRC)/.config
 
 DEFINES	=
-CC	= gcc
+CC	= $(CROSS_COMPILE)gcc
+AR	= $(CROSS_COMPILE)ar
 INCLUDES = -I. -I..  -I$(KSRC)/include -Ix86
 
 CFLAGS  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 	   -pipe -mno-fp-regs -ffixed-8  -Wa,-mev6 -D__KERNEL__ -D__linux__ \
-	   -mcpu=ev5 -fno-strict-aliasing
+	   -mcpu=ev5 -fno-strict-aliasing -fgnu89-inline
 
 LDFLAGS	= -O
 

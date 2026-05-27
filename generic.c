@@ -164,4 +164,3 @@ void init_machvec(void)
 
 }
 
-struct linux_hose_info default_hose;

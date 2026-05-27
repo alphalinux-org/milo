@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -35,7 +35,7 @@ your own risk.
 #include <linux/kernel_stat.h>
 #include <linux/pci.h>
 #include <linux/version.h>
-#include <linux/compile.h>
+#include "version.h"
 #include <linux/malloc.h>
 
 #include <asm/system.h>
@@ -1438,7 +1438,7 @@ static void milo_whatami(void)
 
 	printk("MILO (%s):\n", alpha_mv.vector_name);
 	printk("    Built against Linux " UTS_RELEASE "\n");
-	printk("    Using compiler " LINUX_COMPILER "\n");
+	printk("    Using compiler " MILO_COMPILER "\n");
 
 #if 0
 	/* what sort of video do we have? */

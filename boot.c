@@ -947,7 +947,8 @@ void __main(void)
 	wrfen();
 #endif				/* !RUFFIAN */
 
-	milo_memory_size = (U64) high_memory = memory_size();
+	high_memory = (void *)(unsigned long)memory_size();
+	milo_memory_size = (U64)(unsigned long)high_memory;
 
 #if defined(DEBUG_BOOT)
 	printk("Memory size is 0x%lx\n", milo_memory_size);

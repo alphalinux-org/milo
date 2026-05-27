@@ -4,18 +4,18 @@
 TOPDIR=..
 
 include $(TOPDIR)/.config
-include $(KSRC)/.config
 
-CC = gcc
+CC = $(CROSS_COMPILE)gcc
+AR = $(CROSS_COMPILE)ar
 DEFINES	=
 INCLUDES = -I. -I.. 
 CFLAGS  =  -Wall -Wstrict-prototypes -O2 -fomit-frame-pointer \
 	   -pipe -mno-fp-regs -ffixed-8  -Wa,-mev6 -D__KERNEL__ -D__linux__ \
-	   -mcpu=ev5 -fno-strict-aliasing -I$(KSRC)/include
+	   -mcpu=ev5 -fno-strict-aliasing -fgnu89-inline -I$(TOPDIR)/include
 
 LDFLAGS	= -O
 
-LOBJS	= ext2.o dos.o isofs.o fs.o reiserfs.o
+LOBJS	= ext2.o dos.o isofs.o fs.o
 
 FSLIB	= fs-milo.a
 

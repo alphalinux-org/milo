@@ -26,7 +26,7 @@
 
 /* This should test for little-endianness, but why bother,
    the whole thing is Alpha-specific anyway. */
-#ifdef __alpha__	/* Little endian */
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__	/* Little endian */
 #define WORD(x)	 (*(u_int16_t *)(x))
 #define DWORD(x) (*(u_int32_t *)(x))
 #else			/* Big endian; in fact, generic stuff */
@@ -49,7 +49,7 @@ union full_bootsector {
 	} check;
 };
 
-#ifdef __alpha__	/* Should be test for little endian */
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__	/* Little endian */
 unsigned int get_fat_entry (unsigned char *fat, int fatbits, unsigned entry)
 {
 	unsigned i, a, b;

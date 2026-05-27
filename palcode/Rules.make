@@ -56,12 +56,12 @@ endif
 
 ifdef MINI_BUILD_PALCODE_FROM_SOURCES
 
-AS		= as
-LD		= ld
-CPP		= /lib/cpp -lang-c++ $(CPPFLAGS)
-STRIP		= quickstrip
+AS		= $(CROSS_COMPILE)as
+LD		= $(CROSS_COMPILE)ld
+CPP		= $(CROSS_COMPILE)gcc -E -traditional $(CPPFLAGS)
+STRIP		= $(CROSS_COMPILE)strip
 CSTRIP		= ../../tools/strip/cstrip
-OBJSTRIP 	= $(KSRC)/arch/alpha/boot/tools/objstrip
+OBJSTRIP	= $(CROSS_COMPILE)objcopy -O binary --strip-debug
 ECHO 		= echo
 
 # Intermediate files:
@@ -83,8 +83,8 @@ IFILES	= $(SFILES:.S=.i)
 	$(CPP) $(DEFINES) $< > $*.i
 
 osfpal.nh: osfpal
-	strip -R .mdebug osfpal
-	$(OBJSTRIP) -v osfpal $@
+	$(STRIP) -R .mdebug osfpal
+	$(OBJSTRIP) osfpal $@
 
 osfpal: osfpal.o 
 	$(LD) $(LDFLAGS) -o $@ osfpal.o

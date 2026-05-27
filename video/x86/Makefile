@@ -1,6 +1,5 @@
 ifeq (../../.config,$(wildcard ../../.config))
 include ../../.config
-include $(KSRC)/.config
 endif
 
 #DEFINES	= -D__KERNEL__ -D__linux__

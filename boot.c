@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -325,8 +325,8 @@ static long extract_header_info(char *header)
 		return -1;
 	}
 
-	if (elf->e_phoff + sizeof(*phdr) > IOBUF_SIZE) {
-		printk("ELF program header not in first block (%ld)\n",
+	if (elf->e_phoff + elf->e_phnum * sizeof(*phdr) > IOBUF_SIZE) {
+		printk("ELF program headers not in first block (%ld)\n",
 		       (long) elf->e_phoff);
 		return -1;
 	}

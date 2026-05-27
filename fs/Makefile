@@ -21,7 +21,8 @@ FSLIB	= fs-milo.a
 
 all:	$(FSLIB) 
 
-$(FSLIB): $(FSLIB)($(LOBJS))
+$(FSLIB): $(LOBJS)
+	$(AR) rcs $@ $^
 
 fs.o: 	fs.c 
 	$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c -o $*.o $<

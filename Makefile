@@ -25,11 +25,7 @@ CROSS_COMPILE ?= alpha-unknown-linux-gnu-
 
 ifeq (.config,$(wildcard .config))
   include .config
-  ifeq (autoconf.h,$(wildcard autoconf.h))
-    ALL	= subdirs milo
-  else
-    ALL	= oldconfig subdirs milo
-  endif
+  ALL	= subdirs milo
 else
   ALL	= config
 endif
@@ -488,6 +484,11 @@ endif
 
 # ***********************************************************************
 
+# All compiled objects depend on autoconf.h; declare this once so parallel
+# builds don't start compiling before it's generated.
+$(OBJECTS) $(COMMON_OBJECTS) $(STUB_OBJECTS) $(RELOCATE_OBJECTS) \
+$(KERNEL_OBJECTS) $(BLOCK_OBJS) $(SCSI_OBJS) $(CDROM_OBJS): autoconf.h
+
 #
 # Rules for vendored kernel source in kernel/
 #
@@ -629,14 +630,37 @@ SUBDIRS	:= $(PALCODE_DIR) fs video
 dummy:
 
 
-subdirs: dummy
-	set -e; for i in $(SUBDIRS); do $(MAKE) -C $$i KSRC=$(CURDIR) CROSS_COMPILE=$(CROSS_COMPILE); done
+fs/fs-milo.a: autoconf.h dummy
+	$(MAKE) -C fs KSRC=$(CURDIR) CROSS_COMPILE=$(CROSS_COMPILE)
+
+video/video-milo.a: autoconf.h dummy
+	$(MAKE) -C video KSRC=$(CURDIR) CROSS_COMPILE=$(CROSS_COMPILE)
+
+$(PALCODE_DIR)/osfpal.nh: dummy
+	$(MAKE) -C $(PALCODE_DIR) KSRC=$(CURDIR) CROSS_COMPILE=$(CROSS_COMPILE)
+
+subdirs: fs/fs-milo.a video/video-milo.a $(PALCODE_DIR)/osfpal.nh
 
 config:	dummy
 	$(CONFIG_SHELL) Configure config.in
 
 oldconfig:
 	$(CONFIG_SHELL) Configure -d config.in
+
+# Generate autoconf.h from .config plus the hardcoded CONFIG_* variables in
+# this Makefile.  Keeping this as a proper rule (not oldconfig) avoids the
+# interactive Configure prompt and fixes parallel-build races.
+CONFIG_y_VARS = \
+	CONFIG_PCI CONFIG_PCI_QUIRKS CONFIG_PCI_OLD_PROC \
+	CONFIG_SCSI CONFIG_BLK_DEV_FD CONFIG_BLK_DEV_SD \
+	CONFIG_BLK_DEV_IDE CONFIG_BLK_DEV_IDEDISK CONFIG_BLK_DEV_IDECD \
+	CONFIG_SCSI_NCR53C8XX
+
+autoconf.h: .config Makefile
+	@{ grep '^[A-Za-z][A-Za-z0-9_]*=y' .config | \
+	     sed 's/=y.*$$//' | sed 's/^/#define /' | sed 's/$$/ 1/'; \
+	   printf '#define %s 1\n' $(CONFIG_y_VARS); \
+	} | sort -u > $@
 
 
 video/x86/libx86.a:

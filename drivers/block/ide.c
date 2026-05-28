@@ -271,11 +271,11 @@ int drive_is_flashcard (ide_drive_t *drive)
 	struct hd_driveid *id = drive->id;
 
 	if (drive->removable && id != NULL) {
-		if (!strncmp(id->model, "KODAK ATA_FLASH", 15)	/* Kodak */
-		 || !strncmp(id->model, "Hitachi CV", 10)		/* Hitachi */
-		 || !strncmp(id->model, "SunDisk SDCFB", 13)	/* SunDisk */
-		 || !strncmp(id->model, "ATA_FLASH", 9)	/* Simple Tech */
-		 || !strncmp(id->model, "HAGIWARA HPC", 12))	/* Hagiwara */
+		if (!strncmp((char *)id->model, "KODAK ATA_FLASH", 15)	/* Kodak */
+		 || !strncmp((char *)id->model, "Hitachi CV", 10)		/* Hitachi */
+		 || !strncmp((char *)id->model, "SunDisk SDCFB", 13)	/* SunDisk */
+		 || !strncmp((char *)id->model, "ATA_FLASH", 9)	/* Simple Tech */
+		 || !strncmp((char *)id->model, "HAGIWARA HPC", 12))	/* Hagiwara */
 		{
 			return 1;	/* yes, it is a flash memory card */
 		}
@@ -971,7 +971,7 @@ int ide_wait_stat (ide_startstop_t *startstop, ide_drive_t *drive, byte good, by
  */
 static ide_startstop_t execute_drive_cmd (ide_drive_t *drive, struct request *rq)
 {
-	byte *args = rq->buffer;
+	byte *args = (byte *)rq->buffer;
 	if (args) {
 #ifdef DEBUG
 		printk("%s: DRIVE_CMD cmd=0x%02x sc=0x%02x fr=0x%02x xx=0x%02x\n",
@@ -2176,7 +2176,7 @@ int ide_wait_cmd (ide_drive_t *drive, int cmd, int nsect, int feature, int secto
 		buf = buffer;
 	memset(buf, 0, 4 + SECTOR_WORDS * 4 * sectors);
 	ide_init_drive_cmd(&rq);
-	rq.buffer = buf;
+	rq.buffer = (char *)buf;
 	*buf++ = cmd;
 	*buf++ = nsect;
 	*buf++ = feature;

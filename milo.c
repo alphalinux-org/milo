@@ -326,12 +326,12 @@ static void boot_cmd(char *fs_type,
 		    fs_name_to_type(fs_type);
 		milo_reboot_block->boot_device =
 		    device_name_to_number(devname);
-		strncpy(milo_reboot_block->boot_filename, filename,
+		strncpy((char *)milo_reboot_block->boot_filename, filename,
 			sizeof(milo_reboot_block->boot_filename));
 		if (boot_string == NULL)
 			milo_reboot_block->boot_string[0] = '\0';
 		else
-			strncpy(milo_reboot_block->boot_string,
+			strncpy((char *)milo_reboot_block->boot_string,
 				boot_string,
 				sizeof(milo_reboot_block->boot_string));
 
@@ -906,7 +906,7 @@ static void read_cmd(char *lsdev, int blknum)
 	}
 
 	do {
-		rc = device_read(dummyfd, buf, sizeof(buf), offset);
+		rc = device_read(dummyfd, (char *)buf, sizeof(buf), offset);
 
 		if (rc < 0) {
 			printk("\nRead of block from %s:[%d] failed\n",
@@ -1686,8 +1686,8 @@ static inline void reboot(void)
 	/* If boot_cmd returns, then the boot failed and we fall through to the
 	 * command loop. */
 	boot_cmd(fs_type_to_name(milo_reboot_block->boot_filesystem),
-		 bootdev, milo_reboot_block->boot_filename,
-		 milo_reboot_block->boot_string);
+		 bootdev, (char *)milo_reboot_block->boot_filename,
+		 (char *)milo_reboot_block->boot_string);
 }
 
 void milo(void)

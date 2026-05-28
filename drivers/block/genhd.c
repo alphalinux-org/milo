@@ -279,7 +279,7 @@ static void extended_partition(struct gendisk *hd, kdev_t dev, int sector_size)
 	   */
 		bh->b_state = 0;
 
-		if (!(msdos_magic_present(bh->b_data + 510)))
+		if (!(msdos_magic_present((unsigned char *)bh->b_data + 510)))
 			goto done;
 
 		p = (struct partition *) (bh->b_data + 0x1be);
@@ -583,7 +583,7 @@ read_mbr:
         else
                sector_size=1;
 
-	data = bh->b_data;
+	data = (unsigned char *)bh->b_data;
 	/* In some cases we modify the geometry    */
 	/*  of the drive (below), so ensure that   */
 	/*  nobody else tries to re-use this data. */

@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -57,7 +57,7 @@ extern struct bootfs *milo_open_fs;
 #define __fread(fd,buffer,size,offset) \
                device_read(fd,buffer,size,offset)
 #define __bread(fd,blkno,buf) \
-               (milo_open_fs->bread)((fd),(blkno),(buf))
+               (milo_open_fs->bread)((fd),(blkno),(char *)(buf))
 #define __ls(dir,dev) (milo_open_fs->ls)((dir),(dev))
 #define __close(fd) (milo_open_fs->close)((fd))
 

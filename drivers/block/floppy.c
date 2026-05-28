@@ -3468,7 +3468,7 @@ static int fd_ioctl(struct inode *inode, struct file *filp, unsigned int cmd,
 
 	/* convert the old style command into a new style command */
 	if ((cmd & 0xff00) == 0x0200) {
-		ECALL(normalize_ioctl(&cmd, &size));
+		ECALL(normalize_ioctl((int *)&cmd, &size));
 	} else
 		return -EINVAL;
 

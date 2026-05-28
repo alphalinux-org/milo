@@ -80,7 +80,7 @@ static struct inode_table_entry {
 	struct msdos_dir_entry entry;
 	int offset;
 	int free;
-	short *block_list;
+	unsigned short *block_list;
 	short blocks;
 } inode_table[MAX_OPEN_FILES];
 
@@ -452,7 +452,7 @@ static int msdos_search_directory(int ino, char *entryname)
 	dir = (struct msdos_dir_entry *) buf;
 	for (i = 0; i < count; i++) {
 		if (valid_entry(dir)) {
-			__convert_name(dir->name, name);
+			__convert_name((char *)dir->name, name);
 			/* does it match? */
 			if (strcmp(entryname, name) == 0) {
 				ino = allocate_inode(dir);
@@ -533,7 +533,7 @@ static inline void msdos_list_entry(struct msdos_dir_entry *entry)
 #ifdef DEBUG_MSDOS
 		printk("(0x%x/%d) ", entry->attr, entry->start);
 #endif
-		__convert_name(entry->name, name);
+		__convert_name((char *)entry->name, (char *)name);
 		if (!(entry->attr & ATTR_DIR))
 			printk("%s: %d bytes", name, entry->size);
 		else

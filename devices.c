@@ -154,7 +154,8 @@ int scsi_dev_init(void)
 static void scsi_sethostid(unsigned char bus, unsigned char devfn,
 			   unsigned char where, int index)
 {
-	char buf[32], *val, cur;
+	char buf[32], *val;
+	unsigned char cur;
 	int hostid;
 
 	sprintf(buf, "SCSI%d_HOSTID", index);

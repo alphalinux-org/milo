@@ -230,7 +230,7 @@ static int setup_boot_arguments(void)
 		/* check for the memory size being passed.   Linload v1.2 passes it at 
 		 * +512 bytes and v1.3 passes it at +768 bytes */
 		if (strncmp((char *) (ZERO_PGE + 768), "MILO", 4) == 0) {
-			unsigned int *sptr = (int *) (ZERO_PGE + 768 + 4);
+			unsigned int *sptr = (unsigned int *) (ZERO_PGE + 768 + 4);
 
 			milo_memory_mb = *sptr;
 			milo_memory_size = milo_memory_mb * 1024 * 1024;
@@ -245,7 +245,7 @@ static int setup_boot_arguments(void)
 			if (strncmp((char *) (ZERO_PGE + 512), "MILO", 4)
 			    == 0) {
 				unsigned char *sptr =
-				    (char *) (ZERO_PGE + 512 + 4);
+				    (unsigned char *) (ZERO_PGE + 512 + 4);
 
 				milo_memory_mb = *sptr;
 				milo_memory_size =
@@ -321,8 +321,8 @@ void init_HWRPB(void)
 		hwrpb->phys_addr = (U64) hwrpb & 0xffffffff;
 		hwrpb->size = sizeof(struct hwrpb_struct);
 
-		strcpy(hwrpb->ssn, "MILO-");
-		strncpy(hwrpb->ssn + 5, version, 10);
+		strcpy((char *)hwrpb->ssn, "MILO-");
+		strncpy((char *)hwrpb->ssn + 5, version, 10);
 		hwrpb->ssn[15] = '\0';
 		/* System serial number ?? */
 		hwrpb->sys_revision = 0;

@@ -890,4 +890,5 @@ version.h: dummy
 	@echo "#define MILO_BINUTILS	\"`$(AS) -v --version 2>&1|head -1|cut -f7- -d\ `\"" >> t
 	@mv -f t $@
 
-version.o: version.c version.h
+version.o hwrpb.o pceb.o memory.o milo.o: version.h
+version.o: version.c

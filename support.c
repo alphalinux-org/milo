@@ -1,6 +1,6 @@
 /*****************************************************************************
 
-       Copyright © 1995, 1996 Digital Equipment Corporation,
+       Copyright ï¿½ 1995, 1996 Digital Equipment Corporation,
                        Maynard, Massachusetts.
 
                         All Rights Reserved
@@ -76,7 +76,7 @@ void doinitdata(void)
 {
 	extern unsigned long long _edata, _end;
 
-	memset(&_edata, 0, (unsigned int) &_end - (unsigned int) &_edata);
+	memset(&_edata, 0, (char *)&_end - (char *)&_edata);
 
         init_machvec();
 }

@@ -85,3 +85,5 @@ $retnull:
 	ret			# .. e1 :
 
 	.end strrchr
+
+	.section .note.GNU-stack,"",@progbits

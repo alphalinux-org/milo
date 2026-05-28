@@ -327,3 +327,5 @@ $unaligned:
 	ret	(t9)		# .. e1 :
 
 	.end __stxncpy
+
+	.section .note.GNU-stack,"",@progbits

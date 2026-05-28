@@ -55,3 +55,5 @@ done:	subq	$0, $16, $0
 	ret	$31, ($26)
 
 	.end	strlen
+
+	.section .note.GNU-stack,"",@progbits

@@ -125,3 +125,5 @@ __memsetw:
 #else
  .weakext memset, __memset
 #endif
+
+	.section .note.GNU-stack,"",@progbits

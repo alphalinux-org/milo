@@ -193,3 +193,5 @@ sfunction:
 	addq	$30,STACK,$30
 	ret	$31,($23),1
 	.end	sfunction
+
+	.section .note.GNU-stack,"",@progbits

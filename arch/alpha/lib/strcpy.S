@@ -20,3 +20,5 @@ strcpy:
 	br	__stxcpy	# do the copy
 
 	.end strcpy
+
+	.section .note.GNU-stack,"",@progbits

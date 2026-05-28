@@ -82,3 +82,5 @@ $zerocount:
 	ret
 
 	.end strncat
+
+	.section .note.GNU-stack,"",@progbits

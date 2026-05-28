@@ -551,3 +551,5 @@ wrsp:
         bis a0, zero, sp
         ret     zero, (ra)
         .end wrsp
+
+	.section .note.GNU-stack,"",@progbits

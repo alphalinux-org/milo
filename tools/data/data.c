@@ -192,6 +192,7 @@ next_arg:
     fprintf(ofile, "%s:\n", label);
     output_image(ifile, ofile, size);
     fprintf(ofile, "\n");
+    fprintf(ofile, "\t.section .note.GNU-stack,\"\",@progbits\n");
 /*
  *  Close up shop and exit.
  */

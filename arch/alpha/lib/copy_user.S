@@ -144,3 +144,5 @@ $101:
 	ret $31,($28),1
 
 	.end __copy_user
+
+	.section .note.GNU-stack,"",@progbits

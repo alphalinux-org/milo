@@ -112,3 +112,5 @@ $exception:
 	ret	$31, ($28), 1	# .. e1 :
 
 	.end __do_clear_user
+
+	.section .note.GNU-stack,"",@progbits

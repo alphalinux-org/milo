@@ -30,3 +30,5 @@ strncpy:
 0:	ret
 
 	.end strncpy
+
+	.section .note.GNU-stack,"",@progbits

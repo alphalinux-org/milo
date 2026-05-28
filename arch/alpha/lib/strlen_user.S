@@ -82,3 +82,5 @@ $limit:
 	ret
 
 	.end __strnlen_user
+
+	.section .note.GNU-stack,"",@progbits

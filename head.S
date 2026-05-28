@@ -333,3 +333,5 @@ ___delay:
         .set at
         .end    ___delay
 
+
+	.section .note.GNU-stack,"",@progbits

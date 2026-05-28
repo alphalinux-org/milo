@@ -50,3 +50,5 @@ $found:	negq    $2, $3		# clear all but least set bit
 	br	__stxcpy
 
 	.end strcat
+
+	.section .note.GNU-stack,"",@progbits

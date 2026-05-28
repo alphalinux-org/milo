@@ -339,3 +339,5 @@ $exception:
 	ret
 
 	.end __strncpy_from_user
+
+	.section .note.GNU-stack,"",@progbits

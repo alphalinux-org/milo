@@ -181,3 +181,5 @@ __up_wakeup:
 	lda	$30, 20*8($30)
 	ret	$31, ($28), 0
 	.end	__up_wakeup
+
+	.section .note.GNU-stack,"",@progbits

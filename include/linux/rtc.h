@@ -1,5 +1,5 @@
 #ifndef _LINUX_RTC_H
-#define _LINUX_RTC_H_
+#define _LINUX_RTC_H
 
 
 /*

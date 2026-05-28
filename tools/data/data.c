@@ -229,9 +229,9 @@ void output_image(FILE *ifile, FILE *ofile, int size)
 	    }
 #else
 	    if (n % 32 == 7) {
-		fprintf(ofile, "\n\t.quad 0x%016lx", q);
+		fprintf(ofile, "\n\t.quad 0x%016llx", q);
 	    } else {
-		fprintf(ofile, ",0x%016lx", q);
+		fprintf(ofile, ",0x%016llx", q);
 	    }
 #endif
 	    q = 0;
@@ -247,9 +247,9 @@ void output_image(FILE *ifile, FILE *ofile, int size)
 	}
 #else
 	if (n % 32 == 7) {
-	    fprintf(ofile, "\n\t.quad 0x%016lx", q);
+	    fprintf(ofile, "\n\t.quad 0x%016llx", q);
 	} else {
-	    fprintf(ofile, ",0x%016lx", q);
+	    fprintf(ofile, ",0x%016llx", q);
 	}
 #endif
     }

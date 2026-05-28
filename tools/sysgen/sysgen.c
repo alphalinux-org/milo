@@ -194,7 +194,7 @@ int main(int argc, char **argv)
 			break;
 		    case 'e': 		/* entry point given. */
 			_SEEN(option) = TRUE;
-			sscanf(arg, "%X", &entry);
+			sscanf(arg, "%lX", &entry);
 			files[findex].newentry = entry;
 			files[findex].entrypoint_given = TRUE;
 			arg = arg + strlen(arg);
@@ -256,8 +256,8 @@ int main(int argc, char **argv)
 	    if (files[i].valid) {
 		fprintf(stderr, "\t%s: (", files[i].file);
 		print_filetype(files[i].type);
-		fprintf(stderr, "), entry = 0x%08X,", files[i].entry);
-		fprintf(stderr, "%d text, %d data\n", 
+		fprintf(stderr, "), entry = 0x%08llX,", files[i].entry);
+		fprintf(stderr, "%llu text, %llu data\n",
 		  files[i].tsize, 
 		  files[i].dsize);
 	    }
@@ -290,7 +290,7 @@ int main(int argc, char **argv)
 	    } else {
 		if (files[i].entrypoint_given) {
 		    if ((unsigned int)files[i].entry < offset) {
-			fprintf(stderr, "entry = 0x%X, offset = 0x%X\n", 
+			fprintf(stderr, "entry = 0x%llX, offset = 0x%lX\n",
 			  files[i].entry, offset);
 			_error("ERROR: image overlap", files[i].file);
 		    }
@@ -302,9 +302,9 @@ int main(int argc, char **argv)
 /*
  *  Tell the world what we're doing.
  */
-	    fprintf(stderr, "%08x %08x %08x\t%s pad, base/entry, size\n", 
-	      padding, files[i].entry, 
-	       files[i].size, files[i].file);
+	    fprintf(stderr, "%08lx %08llx %08llx\t%s pad, base/entry, size\n",
+	      padding, files[i].entry,
+	      files[i].size, files[i].file);
 
 	    put_padding(padding);
 	    output_file(i);

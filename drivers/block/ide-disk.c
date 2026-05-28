@@ -57,8 +57,8 @@ static void idedisk_bswap_data (void *buffer, int wcount)
 	u16 *p = buffer;
 
 	while (wcount--) {
-		*p++ = *p << 8 | *p >> 8;
-		*p++ = *p << 8 | *p >> 8;
+		u16 v0 = *p; *p++ = v0 << 8 | v0 >> 8;
+		u16 v1 = *p; *p++ = v1 << 8 | v1 >> 8;
 	}
 }
 

@@ -303,7 +303,7 @@ static long extract_header_info(char *header)
 {
 	struct elfhdr *elf;
 	struct elf_phdr *phdr;
-	int i;
+	int i, last_load;
 
 	elf = (struct elfhdr *) header;
 
@@ -332,8 +332,7 @@ static long extract_header_info(char *header)
 	}
 
 	phdr = (struct elf_phdr *) (header + elf->e_phoff);
-	nchunks = elf->e_phnum;
-	chunks = malloc(sizeof(struct segment) * nchunks);
+	chunks = malloc(sizeof(struct segment) * elf->e_phnum);
 
 	if (!chunks) {
 		printk("No memory for segments\n");
@@ -341,35 +340,47 @@ static long extract_header_info(char *header)
 	}
 
 	kernel_entry = elf->e_entry;
-	kernel_at = phdr[0].p_vaddr;	/* assume they are sorted */
 	kernel_filesize = 0;
+	nchunks = 0;
+	last_load = -1;
 
-	for (i = 0; i < nchunks; i++) {
-		chunks[i].addr   = phdr[i].p_vaddr;
-		chunks[i].offset = phdr[i].p_offset;
-		chunks[i].size   = phdr[i].p_filesz;
+	for (i = 0; i < elf->e_phnum; i++) {
+		if (phdr[i].p_type != PT_LOAD)
+			continue;
+		if (nchunks == 0)
+			kernel_at = phdr[i].p_vaddr;
+		chunks[nchunks].addr   = phdr[i].p_vaddr;
+		chunks[nchunks].offset = phdr[i].p_offset;
+		chunks[nchunks].size   = phdr[i].p_filesz;
 		kernel_filesize += phdr[i].p_filesz;
+		last_load = i;
+		nchunks++;
 	}
 
-	kernel_memsize = phdr[nchunks - 1].p_vaddr - kernel_at +
-					phdr[nchunks - 1].p_memsz;
+	if (nchunks == 0) {
+		printk("No PT_LOAD segments found\n");
+		return -1;
+	}
+
+	kernel_memsize = phdr[last_load].p_vaddr - kernel_at +
+					phdr[last_load].p_memsz;
 
 #ifdef DEBUG_BOOT
 	printk("   entry: %lx\n", kernel_entry);
 	printk("   text_start: %lx, ", kernel_at);
 	printk("   filesize: %lx\n", kernel_filesize);
 	printk("   memsize: %lx\n", kernel_memsize);
-	printk("   offset: %lx\n", phdr[0].p_offset);
+	printk("   offset: %lx\n", chunks[0].offset);
 #endif
 
 #ifdef DEBUG_BOOT
-	printk("   Text+Data: 0x%lx - 0x%lx\n",	kernel_at,
-				phdr[nchunks - 1].p_vaddr +
-				phdr[nchunks - 1].p_filesz - 1);
-	printk("   BSS: 0x%lx - 0x%lx\n", phdr[nchunks - 1].p_vaddr +
-				phdr[nchunks - 1].p_filesz, 
-				phdr[nchunks - 1].p_vaddr +
-				phdr[nchunks - 1].p_memsz);
+	printk("   Text+Data: 0x%lx - 0x%lx\n", kernel_at,
+				phdr[last_load].p_vaddr +
+				phdr[last_load].p_filesz - 1);
+	printk("   BSS: 0x%lx - 0x%lx\n", phdr[last_load].p_vaddr +
+				phdr[last_load].p_filesz,
+				phdr[last_load].p_vaddr +
+				phdr[last_load].p_memsz);
 	printk("   Entry: 0x%lx\n", kernel_entry);
 #endif
 	return chunks[0].offset;
